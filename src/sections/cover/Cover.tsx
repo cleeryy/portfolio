@@ -1,171 +1,129 @@
-import { useLayoutEffect, useRef } from 'react'
-import { gsap } from 'gsap'
+import { Fragment } from 'react'
+import type { CSSProperties } from 'react'
 import { useLang } from '../../lib/i18n'
-import { anchorClick } from '../../lib/anchors'
-import { MOTION, prefersReducedMotion } from '../../lib/reveal'
 import { site } from '../../content/site'
-import { ui } from '../../ui/copy'
+import { anchorClick } from '../../lib/anchors'
+import Reveal from '../../ui/Reveal'
 import Arrow from '../../ui/Arrow'
-import Motif from '../../ui/Motif'
-import StatusStamp from '../../chrome/StatusStamp'
-import Cartouche from './Cartouche'
+import ChapterFoot from '../../chrome/ChapterFoot'
 import './cover.css'
 
 /* ============================================================================
-   Cover — chapter 01, the claim in three clipped colour layers
+   Cover — chapter 01, Home template
    ----------------------------------------------------------------------------
-   Pure graphic composition: maroon ground, black patterned diagonal band,
-   orange patterned wedge. One accessible H1 (in the maroon zone) and two
-   aria-hidden copies clipped by the same diagonals: orange/maroon,
-   cream/pattern, black/orange. Short sticky pin (128svh desktop), no video.
+   Intro block (label, name H2 serif italic, availability, CTA), four readings
+   on the right, giant H1 claim in two sentences (sans, then EB Garamond
+   italic) revealed per character, footer. The rope canvas shows behind.
    ========================================================================== */
 
-function ClaimLines({ text, heading = false }: { text: string; heading?: boolean }) {
-  const sentences = text.match(/[^.!?]+[.!?]+/g)?.map((part) => part.trim()) ?? [text]
-  const lines = sentences.flatMap((sentence, index) => {
-    const line = (
-      <span className="claim__line" key={index}>
-        <span className="claim__mask">
-          <span className="claim__inner" data-claim-line="">
-            {sentence}
-          </span>
-        </span>
-      </span>
-    )
-    return index < sentences.length - 1 ? [line, ' '] : [line]
-  })
-
-  if (heading) {
-    return (
-      <h1 className="cover__claim" id="cover-title">
-        {lines}
-      </h1>
-    )
-  }
-
-  return (
-    <div className="cover__claim" aria-hidden="true">
-      {lines}
-    </div>
+function HeroWords({ text, startIndex }: { text: string; startIndex: number }) {
+  const words = text.trim().split(/\s+/)
+  const offsets = words.map((_, wordIndex) =>
+    startIndex +
+    words.slice(0, wordIndex).reduce((sum, previous) => sum + previous.length + 1, 0),
   )
+  return (
+    <>
+      {words.map((word, wordIndex) => (
+        <Fragment key={wordIndex}>
+          <span className="hero__word">
+            {Array.from(word).map((char, charIndex) => (
+              <span
+                key={charIndex}
+                className="hero__char scramble__char"
+                style={{ '--i': offsets[wordIndex] + charIndex } as CSSProperties}
+              >
+                {char}
+              </span>
+            ))}
+          </span>
+          {wordIndex < words.length - 1 ? ' ' : null}
+        </Fragment>
+      ))}
+    </>
+  )
+}
+
+function splitClaim(claim: string): [string, string] {
+  const parts = claim.match(/[^.!?]+[.!?]+/g)?.map((part) => part.trim()) ?? [claim]
+  if (parts.length < 2) return [parts[0] ?? claim, '']
+  return [parts[0], parts.slice(1).join(' ')]
 }
 
 export default function Cover() {
   const { pick } = useLang()
-  const rootRef = useRef<HTMLElement | null>(null)
   const claim = pick(site.profile.claim)
-  const cvLink = site.profile.links.find((link) => link.id === 'cv' && link.href !== null)
-  const stampWord = pick(ui.available)
-  const stampText = `${stampWord} — ${pick(ui.alternance)} ${pick(site.profile.availability.start)}`
-
-  useLayoutEffect(() => {
-    const root = rootRef.current
-    if (!root || prefersReducedMotion()) return
-
-    const ctx = gsap.context(() => {
-      const lines = gsap.utils.toArray<HTMLElement>('[data-claim-line]', root)
-      const top = gsap.utils.toArray<HTMLElement>('[data-cover-top]', root)
-      const cells = gsap.utils.toArray<HTMLElement>('[data-cover-read]', root)
-      const actions = root.querySelector<HTMLElement>('.cover__actions')
-
-      const tl = gsap.timeline({ defaults: { ease: MOTION.ease } })
-
-      if (lines.length > 0) {
-        tl.fromTo(
-          lines,
-          { yPercent: 112 },
-          { yPercent: 0, duration: 0.95, stagger: 0.07 },
-          0,
-        )
-      }
-
-      if (top.length > 0) {
-        tl.fromTo(
-          top,
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.6, stagger: 0.07 },
-          0.08,
-        )
-      }
-
-      if (actions) {
-        tl.fromTo(actions, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5 }, 0.34)
-      }
-
-      if (cells.length > 0) {
-        tl.fromTo(
-          cells,
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.45, stagger: 0.05 },
-          0.28,
-        )
-      }
-    }, root)
-
-    return () => ctx.revert()
-  }, [])
+  const [first, second] = splitClaim(claim)
+  const firstChars = Array.from(first).length
+  const coverLabel = pick(site.chapters[0].label)
 
   return (
-    <section className="cover" id="cover" aria-labelledby="cover-title" ref={rootRef}>
-      <div className="cover__sticky">
-        <div className="cover__top">
-          <div className="cover__id" data-cover-top="">
-            <p className="cover__kicker label">
-              <span className="cover__kicker-mark" aria-hidden="true" />
-              {pick(ui.kicker)}
+    <section className="chapter cover" id="cover" aria-labelledby="cover-title">
+      <div className="cover__top">
+        <div className="cover__intro">
+          <Reveal as="div" block delay={0.05}>
+            <p className="label cover__kicker">
+              <span aria-hidden="true">(</span>
+              {coverLabel}
+              <span aria-hidden="true">)</span>
             </p>
-            <h2 className="cover__name">{site.profile.name}</h2>
-          </div>
+          </Reveal>
 
-          <div className="cover__avail" data-cover-top="">
-            <StatusStamp text={stampText} accent={stampWord} />
-            <p className="cover__rhythm label">{pick(site.profile.availability.rhythm)}</p>
-          </div>
-        </div>
+          <h2 id="cover-title" className="cover__name serif" aria-label={site.profile.name}>
+            <Reveal delay={0.12}>
+              <span className="cover__name-in">{site.profile.name}</span>
+            </Reveal>
+          </h2>
 
-        <div className="cover__center">
-          <div className="cover__bg" aria-hidden="true">
-            <Motif className="cover__motif cover__motif--base" />
-            <span className="cover__band">
-              <Motif className="cover__motif" />
-            </span>
-            <span className="cover__wedge">
-              <Motif className="cover__motif" />
-            </span>
-          </div>
+          <Reveal as="div" block delay={0.2}>
+            <p className="cover__avail">{pick(site.profile.availability.line)}</p>
+          </Reveal>
 
-          <div className="cover__zone cover__zone--a">
-            <ClaimLines text={claim} heading />
-          </div>
-          <div className="cover__zone cover__zone--b">
-            <ClaimLines text={claim} />
-          </div>
-          <div className="cover__zone cover__zone--c">
-            <ClaimLines text={claim} />
-          </div>
-
-          <div className="cover__actions">
-            <a className="rect-btn cover__see" href="#network" onClick={anchorClick('network')}>
-              <span>{pick(ui.seeNetwork)}</span>
-              <Arrow />
+          <Reveal delay={0.28}>
+            <a className="rule-link cover__next" href="#lab" onClick={anchorClick('lab')}>
+              <span className="swap-rule" aria-hidden="true" />
+              <span className="rule-link__label">
+                <span className="cover__next-label">{pick(site.lab.title)}</span>
+              </span>
+              <span className="rule-link__end">
+                <Arrow dir="down" />
+              </span>
             </a>
-            {cvLink?.href ? (
-              <a
-                className="rect-btn rect-btn--cream cover__cv"
-                href={cvLink.href}
-                target="_blank"
-                rel="noreferrer"
-                download
-              >
-                <span>{pick(ui.cvPdf)}</span>
-                <Arrow />
-              </a>
-            ) : null}
-          </div>
+          </Reveal>
         </div>
 
-        <Cartouche />
+        <div className="cover__readings">
+          <dl className="cover__figures" data-color-scramble>
+            {site.readings.map((reading, index) => (
+              <div
+                className="cover__figure"
+                key={pick(reading.label)}
+                style={{ '--d': `${0.18 + index * 0.05}s` } as CSSProperties}
+              >
+                <dt className="label">{pick(reading.label)}</dt>
+                <dd>
+                  <span className="cover__value">{reading.value}</span>
+                  <span className="cover__read-note">{pick(reading.note)}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="cover__date label">{pick(site.readingsSource)}</p>
+        </div>
       </div>
+
+      <h1 className="cover__claim" id="cover-h1" aria-label={claim}>
+        <span className="hero__line" data-scramble="" aria-hidden="true">
+          <HeroWords text={first} startIndex={0} />
+        </span>
+        {second ? (
+          <span className="hero__line cover__claim-serif serif" data-scramble="" aria-hidden="true">
+            <HeroWords text={second} startIndex={firstChars} />
+          </span>
+        ) : null}
+      </h1>
+
+      <ChapterFoot chapter="cover" />
     </section>
   )
 }

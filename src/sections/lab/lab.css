@@ -1,0 +1,302 @@
+/* ============================================================================
+   lab.css — chapter 02: Work-index stage with the portrait lab map
+   ========================================================================== */
+
+.lab {
+  padding-bottom: 110px;
+}
+
+.lab__stage {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  align-items: start;
+  margin-top: 40px;
+}
+
+.lab__side {
+  grid-column: 1 / 4;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.lab__hosts {
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink-65);
+  max-width: 30ch;
+}
+
+.lab__numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1rem;
+  row-gap: 1.25rem;
+  margin: 0;
+}
+
+.lab__number {
+  margin: 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--ink-rule);
+  opacity: 0;
+}
+
+.is-arrived .lab__number {
+  opacity: 1;
+  transition: opacity 0.5s var(--ease-out) var(--d, 0s);
+}
+
+.lab__number dt {
+  margin: 0;
+}
+
+.lab__number dd {
+  margin: 0.25rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.lab__value {
+  font-size: clamp(2rem, 3vw, 2.9rem);
+  line-height: 0.9;
+  letter-spacing: var(--tracking-index);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab__note {
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: var(--ink-65);
+}
+
+/* 330×420 figure frame */
+.lab__figure {
+  grid-column: 4 / 7;
+  margin: 0;
+  justify-self: center;
+  width: min(100%, 330px);
+}
+
+.lab__cover {
+  aspect-ratio: 330 / 420;
+  width: 100%;
+  padding: 0.9rem;
+  background: var(--natural-bg);
+  color: var(--ink);
+}
+
+.lab-map {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lab-map text {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-sans);
+  letter-spacing: 0;
+}
+
+.lab-map__door {
+  font-size: 8.5px;
+  fill: var(--ink);
+}
+
+.lab-map__label {
+  font-size: 7.5px;
+  fill: var(--ink);
+  opacity: 0.65;
+}
+
+.lab-map__node {
+  font-size: 9px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.lab-map__spec {
+  font-size: 7px;
+  fill: var(--ink);
+  opacity: 0.65;
+}
+
+.lab-map__band-name {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.lab-map__meta {
+  font-size: 8.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab__caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.75rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--ink-rule);
+}
+
+.lab__legend {
+  font-size: 0.875rem;
+}
+
+/* Segment index */
+.lab__panel {
+  grid-column: 7 / 13;
+  padding-left: 1.875rem;
+}
+
+.lab__index {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+}
+
+.seg-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.35rem 0;
+  text-align: left;
+  color: var(--ink-55);
+  transition: color var(--duration-micro) var(--ease-out);
+}
+
+.seg-row:hover,
+.seg-row:focus-visible,
+.seg-row.is-active {
+  color: var(--ink);
+}
+
+.seg-row__index {
+  flex: none;
+  width: 1.5rem;
+  font-size: 1.0625rem;
+  opacity: 0.65;
+}
+
+.seg-row__glyph {
+  flex: none;
+  align-self: center;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--glyph, var(--blue));
+  transform: scale(0);
+  transition: transform var(--duration-spring) var(--ease-bounce);
+}
+
+.seg-row.is-active .seg-row__glyph,
+.seg-row:hover .seg-row__glyph,
+.seg-row:focus-visible .seg-row__glyph {
+  transform: scale(1);
+}
+
+.seg-row__name {
+  font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: var(--tracking-index);
+  white-space: nowrap;
+}
+
+.seg-row__meta {
+  margin-left: auto;
+  font-size: 1.1875rem;
+  letter-spacing: var(--tracking-accent);
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+.seg-row.is-active .seg-row__meta {
+  animation: seg-sub-in 0.35s var(--ease-bounce-soft);
+}
+
+@keyframes seg-sub-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-0.375rem);
+  }
+}
+
+.lab__readout {
+  margin-top: 1.4rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ink-rule);
+  font-size: var(--text-intro);
+  line-height: var(--leading-base);
+  letter-spacing: var(--tracking-intro);
+  min-height: 2.7em;
+}
+
+@media (max-width: 1024px) {
+  .lab__stage {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2rem;
+    margin-top: 0;
+  }
+
+  .lab__side,
+  .lab__figure,
+  .lab__panel {
+    grid-column: 1;
+    padding-left: 0;
+  }
+
+  .lab__figure {
+    order: 1;
+    width: min(100%, 330px);
+  }
+
+  .lab__panel {
+    order: 2;
+  }
+
+  .lab__side {
+    order: 3;
+  }
+
+  .lab__numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .seg-row__name {
+    font-size: 1.75rem;
+  }
+
+  .seg-row__meta {
+    font-size: 1rem;
+  }
+
+  .lab__readout {
+    min-height: 0;
+    font-size: 1.0625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seg-row__glyph {
+    transition: none;
+  }
+
+  .seg-row.is-active .seg-row__meta {
+    animation: none;
+  }
+}
+
+html[data-motion='reduced'] .seg-row__glyph {
+  transition: none;
+}
+
+html[data-motion='reduced'] .seg-row.is-active .seg-row__meta {
+  animation: none;
+}

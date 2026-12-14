@@ -1,13 +1,16 @@
 /* ============================================================================
-   seal.css — the survey mark, recoloured by its host theme
+   seal.css — ProjectSeal, recoloured for the v14 paper / ink system
    ========================================================================== */
 
 .seal {
   display: block;
   overflow: visible;
-  --seal-line: color-mix(in srgb, currentColor 34%, transparent);
-  --seal-ink: currentColor;
-  --seal-mark: var(--accent);
+  width: 100%;
+  height: 100%;
+  color: var(--ink);
+  --seal-line: rgb(14 14 14 / 0.24);
+  --seal-ink: var(--ink);
+  --seal-mark: var(--seal-accent, var(--blue));
 }
 
 .seal__frame,

@@ -1,0 +1,333 @@
+/* ============================================================================
+   services.css — chapter 03: filter chips + 2-column 7-group matrix
+   ========================================================================== */
+
+.services {
+  padding-bottom: 112px;
+}
+
+.services__toolbar {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  align-items: start;
+  row-gap: 1.25rem;
+  margin-top: 1.25rem;
+  margin-bottom: 2rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--ink-rule);
+}
+
+.services__counter-wrap {
+  grid-column: 1 / 4;
+}
+
+.services__counter {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+  margin: 0;
+}
+
+.services__number {
+  font-size: clamp(3.25rem, 6vw, 5.5rem);
+  line-height: 0.85;
+  letter-spacing: var(--tracking-number);
+}
+
+.services__unit {
+  font-size: var(--text-intro);
+  opacity: 0.65;
+}
+
+.services__total {
+  font-size: var(--text-label);
+  opacity: 0.65;
+}
+
+.services__filters {
+  grid-column: 4 / 13;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  align-items: center;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid transparent;
+  color: var(--ink-65);
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  transition:
+    color var(--duration-micro) var(--ease-out),
+    border-color var(--duration-micro) var(--ease-out),
+    background-color var(--duration-micro) var(--ease-out);
+}
+
+.chip__sq {
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--glyph, var(--blue));
+  opacity: 0.4;
+  transform: scale(0.8);
+  transition:
+    transform var(--duration-spring) var(--ease-bounce),
+    opacity var(--duration-micro) var(--ease-out);
+}
+
+.chip__n {
+  font-size: 1rem;
+  opacity: 0.7;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  color: var(--ink);
+}
+
+.chip:hover .chip__sq,
+.chip:focus-visible .chip__sq,
+.chip.is-active .chip__sq {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.chip.is-active {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+/* Matrix: 2 columns desktop, 1 column when filtered or mobile */
+.services__matrix {
+  column-count: 2;
+  column-gap: var(--grid-gutter);
+}
+
+.services__matrix[data-filtered='true'] {
+  column-count: 1;
+  max-width: 62rem;
+}
+
+.svc-group {
+  break-inside: avoid;
+  margin-bottom: 1.35rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--ink-rule);
+}
+
+.svc-group__head {
+  margin-bottom: 0.35rem;
+}
+
+.svc-group__ref {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  color: var(--ink-65);
+}
+
+.svc-group__title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  font-size: var(--text-intro);
+  font-weight: var(--weight-sans);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-intro);
+}
+
+.svc-group__sq {
+  width: 9px;
+  height: 9px;
+}
+
+.svc-group__desc {
+  margin: 0.2rem 0 0.45rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink-65);
+}
+
+.svc-rows {
+  margin: 0;
+}
+
+.svc-row {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  column-gap: 0.55rem;
+  align-items: baseline;
+  min-height: 0;
+  padding: 0.28rem 0 0.3rem;
+  border-top: 1px solid var(--ink-line);
+  opacity: 0;
+}
+
+.svc-rows .svc-row:first-child {
+  border-top: 0;
+}
+
+.is-arrived .svc-row,
+.services__matrix .svc-row {
+  animation: svc-in var(--duration-about-in) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 18ms);
+}
+
+@keyframes svc-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.svc-row__mark {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  min-height: 1.2em;
+}
+
+.svc-row__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.6rem;
+  row-gap: 0.05rem;
+  min-width: 0;
+}
+
+.svc-row__name {
+  font-size: 1rem;
+  font-weight: var(--weight-sans);
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.svc-row__line {
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink-65);
+}
+
+.svc-row__marks {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  justify-self: end;
+}
+
+.svc-tag {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  color: var(--ink-65);
+  white-space: nowrap;
+}
+
+.svc-tag--stopped {
+  padding: 0.14rem 0.38rem 0.1rem;
+  background: var(--red);
+  color: var(--ink);
+}
+
+.services__notes {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--ink-rule);
+  max-width: 62rem;
+}
+
+.services__notes p {
+  margin: 0;
+  opacity: 0.65;
+}
+
+@media (max-width: 1024px) {
+  .services__counter-wrap {
+    grid-column: 1 / 5;
+  }
+
+  .services__filters {
+    grid-column: 5 / 13;
+  }
+}
+
+@media (max-width: 767px) {
+  .services__toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 1.5rem;
+  }
+
+  .services__counter-wrap,
+  .services__filters {
+    grid-column: 1;
+  }
+
+  .services__filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    margin-inline: calc(var(--grid-margin) * -1);
+    padding-inline: var(--grid-margin);
+    scrollbar-width: none;
+  }
+
+  .chip {
+    flex: none;
+  }
+
+  .services__matrix {
+    column-count: 1;
+  }
+
+  .svc-row {
+    grid-template-columns: 12px minmax(0, 1fr);
+    row-gap: 0.15rem;
+  }
+
+  .svc-row__marks {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .svc-row__name {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-row {
+    opacity: 1;
+    animation: none !important;
+  }
+
+  .chip__sq {
+    transition: none;
+  }
+}
+
+html[data-motion='reduced'] .svc-row {
+  opacity: 1;
+  animation: none !important;
+}
+
+html[data-motion='reduced'] .chip__sq {
+  transition: none;
+}

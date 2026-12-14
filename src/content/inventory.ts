@@ -1,21 +1,22 @@
 import type { Bi } from '../lib/i18n'
 import { fr } from '../lib/typo'
+import { services as serviceEntries } from './services'
 
 /* ============================================================================
    inventory.ts — every number on the sheet, written once
    ----------------------------------------------------------------------------
-   The page has five chapters and one source of counts. This module is that
-   source: the cluster, the eight segments, the four doors, the three dated
-   operations, the security readings, the four projects and the twenty
-   repositories. A component may format a number from here; it may not restate
-   one.
+   The page has seven chapters and one source of counts. This module is that
+   source: the cluster, the eight segments, the four doors, the backups, the
+   security readings, the four projects, the twenty repositories and the ask.
+   The 47 services live in `services.ts`; their total is derived from there. A
+   component may format a number from here; it may not restate one.
 
    Rules that hold for every block:
 
    - `asOf` is the day the block was read and `source` is the surface it came
      from, because a number without a date is decoration;
    - counts that can be summed are summed from the rows beside them, so the
-     cover and the ledger cannot print different totals;
+     cover, the lab figure and the receipt cannot print different totals;
    - no address, no port and no hostname that draws a path to a service leaves
      this file: a segment is an id, a role, and how many things sit in it;
    - the TryHackMe reading is dated separately (`rankAsOf`): the rest of the
@@ -23,7 +24,8 @@ import { fr } from '../lib/typo'
 
    Where a fact is partial, the partiality is written here rather than smoothed
    over: preproduction is empty but not closed, `atlas-live` is stopped, the CVE
-   is mitigated and not patched, the CPTS exam is not taken.
+   is mitigated and not patched, the CPTS exam is not taken, one restore was
+   booted and no second one since.
    ========================================================================== */
 
 /** One reading: the day it was taken, and the surface that gave it. */
@@ -89,47 +91,31 @@ export type DoorsBlock = Reading & {
 }
 
 /* -------------------------------------------------------------------------- */
-/* The operations                                                             */
+/* The backups                                                                */
 /* -------------------------------------------------------------------------- */
 
-export type SegmentShare = {
-  segment: SegmentId
-  guests: number
-}
-
-export type BeforeAfter = {
-  /** The guests on VLAN 20 + 50 today, in one block before, two segments after. */
-  moved: number
-  /** The guests that never left their segment: LAN 1 + Admin 1 + Home 2. */
-  unmoved: number
-  before: { label: Bi; guests: number }
-  after: {
-    label: Bi
-    guests: number
-    /** Sums to `moved`; one entry per band the toggle has to draw. */
-    distribution: SegmentShare[]
-  }
-}
-
-export type Operation = {
-  date: string
-  title: Bi
-  body: Bi
-  lesson: Bi
-  scope: SegmentId[]
-  /** Only the VLAN migration has two states to replay. */
-  beforeAfter?: BeforeAfter
-}
-
-export type OperationsBlock = Reading & {
-  rows: Operation[]
-}
-
-/** Two backup tiers, and how many of them were ever booted back. */
+/** Two backup tiers, one booted restore, and the encrypted off-site copy. */
 export type BackupsBlock = Reading & {
   tiers: number
   restores: number
   lastRestore: string
+  offsite: {
+    files: number
+    gigabytes: number
+    /** The off-site count was read later than the PBS block. */
+    asOf: string
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* The front door                                                             */
+/* -------------------------------------------------------------------------- */
+
+/** Identity: the applications behind single sign-on. One account, many doors. */
+export type IdentityBlock = Reading & {
+  ssoApps: number
+  ssoOidc: number
+  ssoForward: number
 }
 
 /* -------------------------------------------------------------------------- */
@@ -158,8 +144,6 @@ export type ThmRank = {
 export type NoiseFilter = {
   before: number
   after: number
-  cells: number
-  perCell: number
   tests: string
 }
 
@@ -280,8 +264,8 @@ export type Inventory = {
   nodes: NodesBlock
   segments: SegmentsBlock
   doors: DoorsBlock
-  operations: OperationsBlock
   backups: BackupsBlock
+  identity: IdentityBlock
   security: SecurityBlock
   projects: ProjectsBlock
   annex: AnnexBlock
@@ -442,73 +426,6 @@ const doorRows: Door[] = [
       en: 'Inbound and outbound SMTP on one server.',
       fr: fr('SMTP entrant et sortant sur un seul serveur.'),
     },
-  },
-]
-
-/** Guests on a segment, read from the one distribution above. */
-const guestsOn = (id: SegmentId): number => segmentRows.find((row) => row.id === id)?.guests ?? 0
-
-/** The two bands the VLAN migration has to draw, and their counts. */
-const movedShares: SegmentShare[] = [
-  { segment: 'prod', guests: guestsOn('prod') },
-  { segment: 'mgmt', guests: guestsOn('mgmt') },
-]
-const movedTotal = movedShares.reduce((sum, share) => sum + share.guests, 0)
-const allGuests = segmentRows.reduce((sum, row) => sum + row.guests, 0)
-
-const operationRows: Operation[] = [
-  {
-    date: '26–28/09/2026',
-    title: { en: 'the migration', fr: 'la migration' },
-    body: {
-      en: '40+ guests moved onto the VLAN 20/50 plan. No service lost.',
-      fr: fr('40+ invités déplacés sur le plan VLAN 20/50. Aucun service perdu.'),
-    },
-    lesson: {
-      en: 'The vmbr1 trunk was recabled in the same window. Proxmox management and the NAS stay flat. The console survives a firewall failure.',
-      fr: fr('Le trunk vmbr1 a été recâblé dans la même fenêtre. Gestion Proxmox et NAS restent à plat. La console survit à une panne du pare-feu.'),
-    },
-    scope: ['prod', 'mgmt'],
-    // A plan replay, not a historical headcount: the guests that sit on
-    // VLAN 20 and 50 today, in one block before and two bands after. The
-    // others never moved — LAN, Admin and Home — so the toggle can place all
-    // 53 points: `moved` + `unmoved`.
-    beforeAfter: {
-      moved: movedTotal,
-      unmoved: allGuests - movedTotal,
-      before: { label: { en: 'untagged LAN', fr: 'LAN non taggé' }, guests: movedTotal },
-      after: {
-        label: { en: 'VLAN 20 + 50', fr: 'VLAN 20 + 50' },
-        guests: movedTotal,
-        distribution: movedShares,
-      },
-    },
-  },
-  {
-    date: '21/10/2026',
-    title: { en: 'the segmentation', fr: 'la segmentation' },
-    body: {
-      en: 'The untagged LAN blocked and logged. The Guest VLAN was isolated with a VPN kill-switch. Preproduction emptied.',
-      fr: fr('LAN non taggé bloqué et journalisé. Le VLAN Invités a été isolé avec un kill-switch VPN. Préproduction vidée.'),
-    },
-    lesson: {
-      en: 'A group rule (300000) beats an interface rule (400000): ungroup first.',
-      fr: fr('Une règle de groupe (300000) gagne sur une règle d’interface (400000)\u00a0: on dégroupe d’abord.'),
-    },
-    scope: ['lan', 'guest', 'preprod'],
-  },
-  {
-    date: '14→28/10/2026',
-    title: { en: 'the silent SIEM', fr: 'le SIEM muet' },
-    body: {
-      en: `The manager did not start for ${WAZUH_BLIND_DAYS} days. Found by accident, not by an alert.`,
-      fr: fr(`Le manager n’a pas démarré pendant ${WAZUH_BLIND_DAYS} jours. Trouvé par hasard, pas par une alerte.`),
-    },
-    lesson: {
-      en: 'Wazuh asks for 458752, above the container limit. The limit was raised to 524288. Four ghost agents removed.',
-      fr: fr('Wazuh demande 458752, au-dessus de la limite du conteneur. La limite a été relevée à 524288. Quatre agents fantômes supprimés.'),
-    },
-    scope: ['mgmt'],
   },
 ]
 
@@ -883,10 +800,9 @@ export const inventory: Inventory = {
   asOf: AS_OF,
 
   // 53 guests are all on site 1, so the total is summed from the segment
-  // distribution: the cover and the ledger cannot disagree. The 47 documented
-  // service pages are not all on site 1 — `checkmk` runs on the VPS and
-  // `wake-on-lan` on the Toulouse Pi — so the service column sums to 45 and
-  // the two off-site pages make up the difference. The ledger's foot says so.
+  // distribution: the cover and the lab figure cannot disagree. The service
+  // total is read off `services.ts`, the list itself, so the cover and the
+  // service grid cannot drift either.
   counts: {
     asOf: AS_OF,
     source: `inventaire proxmox · ${AS_OF}`,
@@ -896,7 +812,7 @@ export const inventory: Inventory = {
     lxc: GUESTS.lxc,
     vm: GUESTS.vm,
     running: GUESTS.running,
-    services: 47,
+    services: serviceEntries.length,
     segments: segmentRows.length,
     repos: annexRows.length,
     writeups: writeupRows.length,
@@ -922,20 +838,30 @@ export const inventory: Inventory = {
     rows: doorRows,
   },
 
-  operations: {
-    asOf: AS_OF,
-    source: `journal d’exploitation · ${AS_OF}`,
-    rows: operationRows,
-  },
-
   // One drill booted on 10/09/2026, and no second one since: the gap is the
-  // point, so it is a reading and not a reassurance.
+  // point, so it is a reading and not a reassurance. The off-site count was
+  // measured on 27/10/2026 (miroir Scarif), not on the PBS reading day.
   backups: {
     asOf: AS_OF,
-    source: `journal pbs · ${AS_OF}`,
+    source: `journal pbs · hors-site · ${AS_OF}`,
     tiers: 2,
     restores: 1,
     lastRestore: '2026-09-10',
+    offsite: {
+      files: 357946,
+      gigabytes: 481.8,
+      asOf: '2026-10-27',
+    },
+  },
+
+  // 20 applications behind Authentik: 10 OIDC and 10 forward-auth. The MFA
+  // policy is not documented, so it is not claimed here.
+  identity: {
+    asOf: AS_OF,
+    source: `authentik · ${AS_OF}`,
+    ssoApps: 20,
+    ssoOidc: 10,
+    ssoForward: 10,
   },
 
   security: {
@@ -953,8 +879,8 @@ export const inventory: Inventory = {
       writeups: writeupRows,
       cpts: {
         status: {
-          en: 'modules in progress, exam not taken',
-          fr: fr('modules en cours, examen pas passé'),
+          en: 'in progress — exam not taken',
+          fr: fr('en cours — examen pas passé'),
         },
         href: 'https://academy.hackthebox.com/',
       },
@@ -968,7 +894,7 @@ export const inventory: Inventory = {
       },
     },
     defense: {
-      noise: { before: 14700, after: 2940, cells: 100, perCell: 147, tests: '5/5' },
+      noise: { before: 14700, after: 2940, tests: '5/5' },
       agents: 28,
       wazuhBlindDays: WAZUH_BLIND_DAYS,
       cve: {

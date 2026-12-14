@@ -1,0 +1,326 @@
+/* ============================================================================
+   practice.css — chapter 05: rank figure, writeups index, CTF / CPTS blocks
+   ========================================================================== */
+
+.practice {
+  padding-bottom: 116px;
+}
+
+.practice__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  align-items: start;
+  row-gap: 2.5rem;
+  margin-top: 36px;
+}
+
+.practice__rank {
+  grid-column: 1 / 5;
+}
+
+.practice__rankline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.practice__top {
+  font-size: var(--text-label);
+  opacity: 0.65;
+}
+
+.practice__percent {
+  font-size: clamp(5rem, 9.4vw, 9.5rem);
+  line-height: 0.84;
+  letter-spacing: var(--tracking-number);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.practice__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-top: 0.4rem;
+  font-size: var(--text-accent-lg);
+  line-height: 1;
+  letter-spacing: var(--tracking-accent);
+  color: var(--ink);
+  transition: color var(--duration-micro) var(--ease-out);
+}
+
+.practice__name .arrow {
+  width: 0.5em;
+  height: 0.5em;
+}
+
+@media (hover: hover) {
+  .practice__name:hover {
+    color: var(--blue);
+  }
+}
+
+.practice__date {
+  margin: 0.15rem 0 0;
+}
+
+.practice__meta {
+  --pairs-label: 9rem;
+  margin-top: 1.65rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--ink-rule);
+  max-width: 22rem;
+}
+
+/* Writeups index */
+.practice__list {
+  grid-column: 6 / 13;
+}
+
+.practice__list-label {
+  margin: 0 0 0.65rem;
+  opacity: 0.65;
+}
+
+.writeups {
+  margin: 0;
+  border-top: 1px solid var(--ink-rule);
+}
+
+.writeup {
+  display: grid;
+  grid-template-columns: 2rem 0.75rem minmax(0, 1fr) auto;
+  column-gap: 0.75rem;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--ink-line);
+  color: var(--ink);
+  opacity: 0;
+  transition: background-color var(--duration-micro) var(--ease-out);
+}
+
+.is-arrived .writeup {
+  opacity: 1;
+  transition:
+    opacity 0.45s var(--ease-out) calc(0.24s + var(--i, 0) * 45ms),
+    background-color var(--duration-micro) var(--ease-out);
+}
+
+.writeup__index {
+  font-size: 1rem;
+  color: var(--ink-65);
+}
+
+.writeup__glyph {
+  display: block;
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  background: var(--glyph, var(--blue));
+  opacity: 0.4;
+  transform: scale(0.8);
+  transition:
+    opacity var(--duration-micro) var(--ease-out),
+    transform var(--duration-spring) var(--ease-bounce);
+}
+
+.writeup__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.writeup__title {
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: var(--weight-sans);
+  line-height: 1.05;
+  letter-spacing: var(--tracking-index);
+  color: rgb(14 14 14 / 0.8);
+  transition: color var(--duration-micro) var(--ease-out);
+}
+
+.writeup__subject {
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  color: var(--ink-65);
+}
+
+.writeup__side {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  white-space: nowrap;
+}
+
+.writeup__event {
+  font-size: 0.8125rem;
+  opacity: 0.65;
+}
+
+.writeup__side .arrow {
+  width: 0.65rem;
+  height: 0.65rem;
+  opacity: 0.65;
+}
+
+@media (hover: hover) {
+  .writeup:hover .writeup__title {
+    color: var(--ink);
+  }
+
+  .writeup:hover .writeup__glyph {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .writeup:hover .writeup__side .arrow {
+    opacity: 1;
+    transform: translate(0.25rem, -0.2rem);
+  }
+}
+
+.writeup:focus-visible .writeup__title {
+  color: var(--ink);
+}
+
+.writeup:focus-visible .writeup__glyph {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* CTF / CPTS blocks */
+.practice__extras {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  row-gap: 2rem;
+  margin-top: 3.5rem;
+}
+
+.practice__block {
+  grid-column: span 4;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--ink-rule);
+}
+
+.practice__block:nth-of-type(1) {
+  grid-column: 1 / 5;
+}
+
+.practice__block:nth-of-type(2) {
+  grid-column: 5 / 9;
+}
+
+.practice__block-ref {
+  margin: 0 0 0.4rem;
+}
+
+.practice__block-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.5rem;
+  font-size: var(--text-accent);
+  line-height: 1;
+  letter-spacing: var(--tracking-accent);
+  font-weight: var(--weight-sans);
+}
+
+.practice__block-title .icon-square {
+  width: 9px;
+  height: 9px;
+}
+
+.practice__block-body {
+  max-width: 40ch;
+  margin: 0 0 0.65rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink-65);
+}
+
+@media (max-width: 1024px) {
+  .practice__rank {
+    grid-column: 1 / 6;
+  }
+
+  .practice__list {
+    grid-column: 6 / 13;
+  }
+}
+
+@media (max-width: 767px) {
+  .practice__grid {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 1.5rem;
+  }
+
+  .practice__rank,
+  .practice__list {
+    grid-column: 1;
+  }
+
+  .practice__percent {
+    font-size: 5rem;
+  }
+
+  .practice__name {
+    font-size: 2rem;
+  }
+
+  .practice__meta {
+    --pairs-label: 8rem;
+  }
+
+  .writeup {
+    grid-template-columns: 1.5rem 0.65rem minmax(0, 1fr);
+    column-gap: 0.55rem;
+  }
+
+  .writeup__side {
+    grid-column: 3;
+    justify-content: flex-start;
+    margin-top: 0.25rem;
+  }
+
+  .practice__extras {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 2.5rem;
+    row-gap: 1.75rem;
+  }
+
+  .practice__block:nth-of-type(1),
+  .practice__block:nth-of-type(2) {
+    grid-column: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .writeup {
+    opacity: 1;
+    transition: none;
+  }
+
+  .writeup__glyph,
+  .writeup__side .arrow,
+  .practice__name {
+    transition: none;
+  }
+}
+
+html[data-motion='reduced'] .writeup {
+  opacity: 1;
+  transition: none;
+}
+
+html[data-motion='reduced'] .writeup__glyph,
+html[data-motion='reduced'] .writeup__side .arrow,
+html[data-motion='reduced'] .practice__name {
+  transition: none;
+}

@@ -1,12 +1,14 @@
 /* ============================================================================
-   lang.css — FR / EN pair
+   lang.css — EN / FR pair in the menu panel meta grid
    ========================================================================== */
 
 .lang {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.35rem;
   color: inherit;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
 }
 
 .lang__btn {
@@ -15,29 +17,24 @@
   justify-content: center;
   min-inline-size: 44px;
   min-block-size: 44px;
-  padding-inline: 0.5rem;
-  border-bottom: 2px solid transparent;
-  font-family: var(--font-text);
-  font-size: var(--fs-small);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: color-mix(in srgb, currentColor 78%, transparent);
-  transition:
-    color var(--t-hover) var(--ease-hover),
-    border-color var(--t-hover) var(--ease-hover);
+  margin-block: -0.85rem;
+  padding: 0;
+  opacity: 0.45;
+  color: inherit;
+  font-weight: var(--weight-sans);
+  transition: opacity var(--duration-micro) var(--ease-out);
 }
 
 .lang__btn[aria-pressed='true'] {
-  color: inherit;
-  border-bottom-color: currentColor;
+  opacity: 1;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) {
   .lang__btn:hover {
-    color: inherit;
+    opacity: 1;
   }
 }
 
 .lang__btn:focus-visible {
-  color: inherit;
+  opacity: 1;
 }

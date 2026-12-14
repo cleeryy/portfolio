@@ -1,123 +1,132 @@
 /* ============================================================================
-   tokens.css — cleeryy portfolio, v12 (Monument language)
+   tokens.css — cleeryy portfolio, v14 (kenyzachelin clone system)
    ----------------------------------------------------------------------------
-   The palette, type and motion contract from MONUMENT-REF.md:
-   maroon ground, orange signal, cream paper/text, black band, thunderbird rail,
-   ming data accent, tan contact band. Flat blocks, square corners, no shadows.
-
-   Root font-size is fluid like monument.tv so the rem scale lands at
-   ~12px desktop, 16px tablet and 16.64px at 390px.
+   Paper, ink, six flash colours, two families, one 12-column grid, and the
+   easing / duration table from REF-V14 §1–§2. No radii, no gradients, no
+   visible grid. Contrast corrections from §1.1: labels ≥ .65.
    ========================================================================== */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Palette exacte (MONUMENT-REF §1) */
-  --maroon: #760000;
-  --orange: #f85e34;
-  --cream: #eee3d1;
-  --black: #020202;
-  --thunderbird: #ce1f1a;
-  --ming: #3b758b;
-  --tan: #f8a351;
-  --piper: #bd6623;
+  /* Palette */
+  --paper: #f4f3ee;
+  --ink: #0e0e0e;
+  --black: #000000;
+  --white: #ffffff;
+  --media: #e8e6de;
+  --card: #e3e1d9;
+  --blue: #0a2fff;
+  --red: #ff3b14;
+  --yellow: #ffb703;
+  --pink: #ff9bea;
+  --cyan: #00a6e8;
+  --olive: #00bf34;
+  --natural-bg: #d9d3c6;
+  --natural-paper: #f2eee5;
+  --natural-shade: #e4dfd2;
+  --natural-ink: #1a1918;
+  --on-bright: var(--ink);
+  --on-deep: var(--paper);
 
-  /* Semantic defaults (dark maroon chapters; themes override locally) */
-  --bg: var(--maroon);
-  --fg: var(--cream);
-  --fg-soft: color-mix(in srgb, var(--cream) 78%, var(--maroon));
-  --fg-quiet: color-mix(in srgb, var(--cream) 68%, var(--maroon));
-  --rule: color-mix(in srgb, var(--cream) 22%, var(--maroon));
-  --rule-strong: var(--cream);
-  --accent: var(--orange);
-  --accent-ink: var(--black);
-  --focus: var(--orange);
+  /* Derived ink / paper tones */
+  --ink-65: rgb(14 14 14 / 0.65);
+  --ink-55: rgb(14 14 14 / 0.55);
+  --ink-45: rgb(14 14 14 / 0.45);
+  --paper-65: rgb(244 243 238 / 0.65);
+  --paper-80: rgb(244 243 238 / 0.8);
+  --ink-line: rgb(14 14 14 / 0.08);
+  --ink-rule: rgb(14 14 14 / 0.14);
+  --paper-line: rgb(244 243 238 / 0.14);
+  --paper-rule: rgb(244 243 238 / 0.24);
 
-  /* Type — Anton display, Newsreader 500 serif, Archivo, Spline mono data */
-  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
-  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-text: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: 'Spline Sans Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* Type */
+  --font-sans: 'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --weight-sans: 500;
+  --weight-serif: 400;
 
-  /* Mobile fluid scale (root ≈ 16.64px at 390, 16px at 768) */
-  --fs-cover: 3rem;
-  --fs-display: 4.25rem;
-  --fs-band: 2.35rem;
-  --fs-h3: 2rem;
-  --fs-lead: 2rem;
-  --fs-sub: 1.5rem;
-  --fs-body: 1rem;
-  --fs-small: 0.85rem;
-  --fs-label: 0.75rem;
-  --fs-data: 0.82rem;
-  --fs-btn: 0.95rem;
+  --text-label: 0.9375rem;
+  --text-body: 1.125rem;
+  --text-intro: 1.25rem;
+  --text-accent: 1.875rem;
+  --text-accent-lg: 44px;
+  --text-index: 3.25rem;
+  --text-menu: 4rem;
+  --text-title: 11.25rem;
+  --text-hero: 16.375rem;
 
-  --lh-display: 0.86;
-  --lh-body: 1.4;
+  --leading-base: 1.35;
+  --leading-tight: 1.04;
+  --leading-index: 0.9;
+  --leading-title: 0.8;
 
-  /* Space (rem, follows the fluid root) */
-  --s-1: 0.25rem;
-  --s-2: 0.5rem;
-  --s-3: 0.75rem;
-  --s-4: 1rem;
-  --s-5: 1.5rem;
-  --s-6: 2rem;
-  --s-7: 2.5rem;
-  --s-8: 3rem;
-  --s-9: 4.5rem;
-  --s-10: 6rem;
+  --tracking-intro: -0.01em;
+  --tracking-accent: -0.02em;
+  --tracking-index: -0.05em;
+  --tracking-menu: -0.045em;
+  --tracking-title: -0.07em;
+  --tracking-number: -0.1em;
 
-  /* Layout — mobile: top bar, no rail, no clock */
-  --edge: 0.5rem;
-  --rail-w: 0rem;
-  --content-left: 1.25rem;
-  --content-right: 1.25rem;
-  --content-top: 4.75rem;
-  --content-bottom: 3rem;
-  --clock-space: 0rem;
-  --section-pad: 4rem;
-  --topbar-h: 2.75rem;
+  /* Grid */
+  --grid-columns: 12;
+  --grid-gutter: 1.25rem;
+  --grid-margin: 1.875rem;
 
-  /* Motion — Monument language (ref §5) */
-  --ease-hover: cubic-bezier(0.5, 1, 0.89, 1);
-  --ease-state: cubic-bezier(0.76, 0, 0.24, 1);
-  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
-  --t-hover: 320ms;
-  --t-state: 500ms;
-  --t-enter: 900ms;
+  /* Easings — REF-V14 §2.1 */
+  --ease-bounce: cubic-bezier(0.3, 1.6, 0.5, 1);
+  --ease-bounce-strong: cubic-bezier(0.3, 1.8, 0.5, 1);
+  --ease-bounce-soft: cubic-bezier(0.3, 1.4, 0.5, 1);
+  --ease-smooth: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.6, 0, 0.3, 1);
+  --ease-exit: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-gravity: cubic-bezier(0.333, 0, 0.667, 0.333);
+  --ease-rule-swap: cubic-bezier(0.19, 1, 0.22, 1);
 
-  --hair: 1px;
+  /* Durations */
+  --duration-micro: 0.3s;
+  --duration-block: 0.6s;
+  --duration-page: 0.9s;
+  --duration-reveal: 0.81s;
+  --duration-exit: 0.405s;
+  --duration-fall: 0.5s;
+  --duration-spring: 0.5s;
+  --duration-about-in: 0.454s;
+  --duration-about-out: 0.15s;
+  --duration-slide: 0.7s;
+  --duration-hero: 1.6s;
+  --duration-rule-swap: 1s;
+  --delay-rule-swap: 0.1s;
+  --duration-calm: 0.15s;
+  --duration-press: 80ms;
+  --scale-press: 0.94;
+  --opacity-press: 0.6;
+  --duration-loader-label: 0.2s;
+  --duration-loader-swap: 0.35s;
+
+  /* Staggers */
+  --stagger: 80ms;
+  --stagger-hero-chars: 30ms;
+  --stagger-fall: 20ms;
 
   /* Layers */
+  --z-fx: 0;
   --z-content: 1;
-  --z-clock: 70;
-  --z-rail: 100;
-  --z-overlay: 90;
-  --z-skip: 120;
+  --z-header: 20;
+  --z-scrim: 30;
+  --z-panel: 40;
+  --z-loader: 100;
+  --z-shutter: 120;
 }
 
-@media (min-width: 1025px) {
+@media (max-width: 767px) {
   :root {
-    --fs-cover: min(10.5rem, 17vh);
-    --fs-display: min(15rem, 22vh);
-    --fs-band: min(6.5rem, 12vh);
-    --fs-h3: 4rem;
-    --fs-lead: 3.25rem;
-    --fs-sub: 2rem;
-    --fs-body: 1.375rem;
-    --fs-small: 1.0417rem;
-    --fs-label: 0.9167rem;
-    --fs-data: 1.0833rem;
-    --fs-btn: 1.25rem;
-
-    --edge: 1.25rem;
-    --rail-w: 5.5rem;
-    --content-left: 8.75rem;
-    --content-right: 6.25rem;
-    --content-top: 2.5rem;
-    --content-bottom: 2.5rem;
-    --clock-space: 5.5rem;
-    --section-pad: 4rem;
-    --topbar-h: 0rem;
+    --grid-margin: 1.25rem;
+    --grid-gutter: 0.75rem;
+    --text-index: 1.875rem;
+    --text-menu: 3.5rem;
+    --text-title: 5.5rem;
+    --text-hero: 6.5rem;
+    --text-accent-lg: 1.75rem;
   }
 }

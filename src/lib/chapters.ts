@@ -1,7 +1,8 @@
 import type { Bi } from './i18n'
 import { site } from '../content/site'
+import type { ChapterId } from '../content/site'
 
-export type ChapterId = 'cover' | 'network' | 'security' | 'work' | 'contact'
+export type { ChapterId }
 
 export type ChapterDef = {
   id: ChapterId
@@ -9,24 +10,21 @@ export type ChapterDef = {
   titleId: string
 }
 
-/** The five chapters, in reading order — the sheet's one navigation table. */
-export const chapters: ChapterDef[] = [
-  { id: 'cover', label: { en: 'cover', fr: 'couverture' }, titleId: 'cover-title' },
-  { id: 'network', label: site.network.title, titleId: 'network-title' },
-  { id: 'security', label: site.security.title, titleId: 'security-title' },
-  { id: 'work', label: site.work.title, titleId: 'work-title' },
-  { id: 'contact', label: site.contact.title, titleId: 'contact-title' },
-]
+/** The seven chapters, in reading order — sourced from site.ts. */
+export const chapters: ChapterDef[] = site.chapters.map((chapter) => ({
+  id: chapter.id,
+  label: chapter.label,
+  titleId: `${chapter.id}-title`,
+}))
 
 export const chapterIds: ChapterId[] = chapters.map((chapter) => chapter.id)
 
-/** A margin reference: `01` … `05`. A coordinate, not a display title. */
+/** A margin reference: `01` … `07`. */
 export function chapterRef(id: ChapterId): string {
   const index = chapters.findIndex((chapter) => chapter.id === id)
   return String(Math.max(0, index) + 1).padStart(2, '0')
 }
 
-/** The chapter whose section currently owns the reading line. */
-export function chapterBySectionId(id: string): ChapterDef | undefined {
-  return chapters.find((chapter) => chapter.id === id)
+export function chapterDef(id: ChapterId): ChapterDef {
+  return chapters.find((chapter) => chapter.id === id) ?? chapters[0]
 }

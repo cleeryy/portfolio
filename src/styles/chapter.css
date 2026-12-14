@@ -1,275 +1,193 @@
 /* ============================================================================
-   chapter.css — shared chapter frame, stamps, buttons, leaders (v12)
+   chapter.css — shared chapter frame, footer line, source, stamp
    ----------------------------------------------------------------------------
-   Giant Anton title + Newsreader lead (the Monument section head), solid paper
-   stamps, rectangular arrow buttons, 1px rules and dotted leaders. No cards.
+   Every chapter is a full-width band with 30px/20px margins. Paper chapters
+   are transparent so the trail canvas shows through; ink chapters paint ink.
    ========================================================================== */
 
 .chapter {
   position: relative;
-  padding: var(--section-pad) var(--content-right) var(--section-pad) var(--content-left);
+  padding: 150px var(--grid-margin) 104px;
+  background: transparent;
+  color: var(--ink);
+  --focus-ring: var(--blue);
 }
 
-.chapter__inner {
-  position: relative;
-  inline-size: 100%;
+.chapter--ink {
+  background: var(--ink);
+  color: var(--paper);
+  --focus-ring: var(--paper);
 }
 
-/* Head — giant display left, serif lead right (stacks under 1025px). */
+.chapter--ink .label {
+  color: var(--paper-65);
+  opacity: 1;
+}
+
+.chapter--ink .meta-pairs dt {
+  opacity: 1;
+  color: var(--paper-65);
+}
+
 .chapter__head {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  column-gap: var(--s-8);
-  align-items: end;
-  margin-block-end: var(--s-8);
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  align-items: start;
+  row-gap: 1.5rem;
 }
 
-.chapter__ref {
-  grid-column: 1 / -1;
-  margin-block-end: var(--s-3);
-  color: var(--fg-quiet);
+.chapter__label {
+  grid-column: 1 / 4;
+  padding-top: 0.25rem;
+  color: var(--ink-65);
+  opacity: 1;
+}
+
+.chapter--ink .chapter__label {
+  color: var(--paper-65);
 }
 
 .chapter__title {
-  grid-column: 1;
+  grid-column: 1 / 8;
   margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-display);
-  font-weight: 400;
-  line-height: var(--lh-display);
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  color: var(--accent);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-sans);
+  font-size: clamp(3.25rem, 8.8vw, 8rem);
+  line-height: 0.82;
+  letter-spacing: var(--tracking-title);
+  color: inherit;
+}
+
+.chapter__lead p {
+  margin: 0;
 }
 
 .chapter__lead {
-  grid-column: 2;
-  align-self: end;
-  max-inline-size: 26ch;
+  grid-column: 8 / 13;
+  max-width: 30ch;
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: var(--fs-lead);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--fg);
+  font-size: var(--text-intro);
+  line-height: 1.35;
+  letter-spacing: var(--tracking-intro);
+  font-weight: var(--weight-sans);
 }
 
-@media (max-width: 1024px) {
-  .chapter__head {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--s-5);
-    margin-block-end: var(--s-8);
+.chapter__source {
+  margin-top: 56px;
+}
+
+/* Footer line: ©2026 left, source / index right, 24px from bottom. */
+.chapter-foot {
+  position: absolute;
+  inset: auto var(--grid-margin) 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: inherit;
+}
+
+.chapter-foot > * {
+  opacity: 0.65;
+}
+
+.chapter-foot .source-line {
+  margin: 0;
+  text-align: right;
+  opacity: 0.65;
+}
+
+.source-line {
+  font-size: var(--text-label);
+  line-height: 1.35;
+  opacity: 0.65;
+}
+
+/* CVE / receipt stamp — no card, 1px frame, −1.5° tilt */
+.status-stamp {
+  display: inline-block;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: 0.42rem 0.6rem 0.36rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-sans);
+  line-height: 1.25;
+  transform: rotate(-1.5deg);
+  transform-origin: left center;
+}
+
+.status-stamp__accent {
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* Shared section grid helpers */
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+}
+
+.icon-square {
+  display: inline-block;
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  background: var(--glyph, var(--blue));
+}
+
+/* Mobile: single column head */
+@media (max-width: 767px) {
+  .chapter {
+    padding-top: 138px;
+    padding-bottom: 88px;
   }
 
+  .chapter__head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .chapter__label,
   .chapter__title,
   .chapter__lead {
     grid-column: 1;
   }
 
   .chapter__lead {
-    max-inline-size: 28ch;
+    max-width: 34ch;
+    font-size: var(--text-intro);
+  }
+
+  .chapter-foot {
+    font-size: 0.875rem;
+    bottom: 1.25rem;
+  }
+
+  .chapter-foot .source-line {
+    text-align: left;
+  }
+
+  .chapter__source {
+    margin-top: 2.25rem;
   }
 }
 
-/* --------------------------------------------------------------------------
-   Source line
-   ------------------------------------------------------------------------ */
-
-.source-line {
-  margin-block-start: var(--s-8);
-  padding-block-start: var(--s-3);
-  border-block-start: var(--hair) solid color-mix(in srgb, currentColor 26%, transparent);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  line-height: 1.45;
-  letter-spacing: 0.01em;
-  color: inherit;
-  opacity: 0.78;
-}
-
-/* --------------------------------------------------------------------------
-   Status stamp — solid paper slip, −1.5°, one maroon word
-   ------------------------------------------------------------------------ */
-
-.status-stamp {
-  display: inline-block;
-  inline-size: fit-content;
-  max-inline-size: 100%;
-  padding: 0.45rem 0.65rem 0.38rem;
-  border: var(--hair) solid var(--black);
-  background-color: var(--cream);
-  color: var(--black);
-  font-family: var(--font-text);
-  font-size: var(--fs-label);
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  transform: rotate(-1.5deg);
-  transform-origin: left center;
-}
-
-.status-stamp__accent {
-  color: var(--maroon);
-}
-
-/* --------------------------------------------------------------------------
-   Arrow
-   ------------------------------------------------------------------------ */
-
-.arrow {
-  display: block;
-  flex: none;
-  inline-size: 1.35em;
-  block-size: 1.2em;
-  transition: transform var(--t-hover) var(--ease-hover);
-}
-
-/* --------------------------------------------------------------------------
-   Rectangular buttons
-   ------------------------------------------------------------------------ */
-
-.rect-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-4);
-  min-block-size: 44px;
-  padding: 0.85rem 1.05rem 0.78rem;
-  border: var(--hair) solid transparent;
-  background-color: var(--orange);
-  color: var(--black);
-  font-family: var(--font-display);
-  font-size: var(--fs-btn);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition:
-    background-color var(--t-hover) var(--ease-hover),
-    color var(--t-hover) var(--ease-hover),
-    border-color var(--t-hover) var(--ease-hover);
-}
-
-.rect-btn .arrow {
-  inline-size: 1.15em;
-  block-size: 1em;
-}
-
-.rect-btn--cream {
-  background-color: var(--cream);
-  color: var(--black);
-}
-
-.rect-btn--black {
-  background-color: var(--black);
-  color: var(--cream);
-}
-
-.rect-btn--ming {
-  background-color: var(--ming);
-  color: var(--cream);
-}
-
-.rect-btn--outline {
-  background-color: transparent;
-  border-color: currentColor;
-  color: inherit;
-}
-
-.rect-btn--sm {
-  padding: 0.65rem 0.8rem 0.58rem;
-  font-size: var(--fs-small);
-  gap: var(--s-3);
-}
-
-.rect-btn:active {
-  transform: translateY(1px);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .rect-btn:hover {
-    background-color: var(--cream);
-    color: var(--black);
-  }
-
-  .rect-btn--black:hover {
-    background-color: var(--orange);
-    border-color: var(--orange);
-    color: var(--black);
-  }
-
-  .rect-btn--cream:hover {
-    background-color: var(--orange);
-    color: var(--black);
-  }
-
-  .rect-btn--outline:hover {
-    background-color: currentColor;
-    border-color: currentColor;
-    color: var(--black);
-  }
-
-  .rect-btn:hover .arrow,
-  .rect-btn:focus-visible .arrow {
-    transform: translateX(0.3em);
+@media (prefers-reduced-motion: reduce) {
+  .status-stamp {
+    transform: none;
   }
 }
 
-.rect-btn:focus-visible .arrow {
-  transform: translateX(0.3em);
-}
-
-/* --------------------------------------------------------------------------
-   Dotted leader
-   ------------------------------------------------------------------------ */
-
-.leader {
-  flex: 1 1 1.5rem;
-  min-inline-size: 1rem;
-  block-size: 1px;
-  align-self: center;
-  transform: translateY(-0.05em);
-  background-image: linear-gradient(90deg, currentColor 0 1px, transparent 1px);
-  background-size: 4px 1px;
-  background-repeat: repeat-x;
-  opacity: 0.35;
-}
-
-/* A plain text link with a 1px rule that draws in 0.3s. */
-.link-draw {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-block-size: 44px;
-  color: inherit;
-  font-family: var(--font-mono);
-  font-size: var(--fs-data);
-  letter-spacing: 0.01em;
-  text-decoration: none;
-}
-
-.link-draw::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0.55rem;
-  block-size: var(--hair);
-  background-color: currentColor;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--t-hover) var(--ease-hover);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .link-draw:hover::after {
-    transform: scaleX(1);
-  }
-}
-
-.link-draw:focus-visible::after {
-  transform: scaleX(1);
+html[data-motion='reduced'] .status-stamp {
+  transform: none;
 }

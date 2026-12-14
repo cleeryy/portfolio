@@ -1,58 +1,63 @@
+import type { CSSProperties } from 'react'
 import { useLang } from '../../lib/i18n'
 import type { AnnexEntry } from '../../content/inventory'
 import { site } from '../../content/site'
+import { FLASH, PROJECT_COLORS } from '../../lib/palette'
+import './work.css'
 
 type RepoAnnexProps = {
   rows: AnnexEntry[]
-  activeSlug: string | null
+  /** Slug currently highlighted by the plate tabs (hover/focus or active). */
+  matchSlug: string
 }
 
 /**
- * The annex: all 20 repositories, two columns, 13px mono, dotted leaders and
- * a solid dot on the four plated ones. Hovering or focusing a plate turns its
- * line to ink and drops the other 19 to 40 %; on a phone everything is
- * printed and the state is only a bonus.
+ * The annex: 20 repositories, two columns, one line each. The four plated
+ * repositories wear their project's coloured square; the line matching the
+ * current plate is lit.
  */
-export default function RepoAnnex({ rows, activeSlug }: RepoAnnexProps) {
+export default function RepoAnnex({ rows, matchSlug }: RepoAnnexProps) {
   const { pick } = useLang()
-  const copy = site.work.annex
+  const meta = site.work.annex
 
   return (
-    <section className="annex" aria-labelledby="annex-title" data-reveal-block="">
-      <div className="annex__inner">
-        <header className="annex__head">
-          <p className="annex__title label" id="annex-title">
-            {pick(copy.title)}
-          </p>
-          <div className="annex__meta">
-            <p className="label">{pick(copy.note)}</p>
-            <p className="annex__legend label">
-              <span aria-hidden="true">●</span> {pick(copy.featuredLabel)}
-            </p>
-          </div>
-        </header>
+    <section className="annex" aria-labelledby="annex-title">
+      <header className="annex__head">
+        <h3 className="annex__title" id="annex-title">
+          <span aria-hidden="true">(</span>
+          {pick(meta.title)}
+          <span aria-hidden="true">)</span>
+        </h3>
+        <p className="annex__note label">{pick(meta.note)}</p>
+        <p className="annex__legend label">
+          <span className="icon-square annex__legend-sq" aria-hidden="true" />
+          {pick(meta.featuredLabel)}
+        </p>
+      </header>
 
-        <ul className="annex__list" data-active={activeSlug ? 'true' : undefined}>
-          {rows.map((entry) => (
+      <ul className="annex__list">
+        {rows.map((row) => {
+          const featured = Boolean(row.featured)
+          const match = featured && row.name === matchSlug
+          const accent = FLASH[PROJECT_COLORS[row.name] ?? 'blue']
+          return (
             <li
               className="annex__item"
-              key={entry.name}
-              data-featured={entry.featured ? 'true' : undefined}
-              data-match={activeSlug === entry.name ? 'true' : undefined}
+              key={row.name}
+              data-featured={featured ? 'true' : undefined}
+              data-match={match ? 'true' : undefined}
+              style={{ '--glyph': accent } as CSSProperties}
             >
               <div className="annex__line">
-                <span className="annex__mark" aria-hidden="true">
-                  {entry.featured ? '●' : ''}
-                </span>
-                <span className="annex__name">{entry.name}</span>
-                <span className="leader" aria-hidden="true" />
-                <span className="annex__year">{entry.year}</span>
+                <span className="annex__name">{row.name}</span>
+                {featured ? <span className="annex__sq" aria-hidden="true" /> : null}
+                <span className="annex__year serif">{row.year}</span>
               </div>
-              <p className="annex__claim">{pick(entry.claim)}</p>
+              <p className="annex__claim">{pick(row.claim)}</p>
             </li>
-          ))}
-        </ul>
-      </div>
+          )
+        })}
+      </ul>
     </section>
   )
 }
