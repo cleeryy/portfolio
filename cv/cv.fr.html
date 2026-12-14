@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>CV — Clery Arque-Ferradou</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..115,300..700&family=Spline+Sans+Mono:wght@300..600&display=swap" />
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ground: #e7e9e2; --ink: #131c19; --ink-2: #3f4c47; --ink-3: #55625d;
+    --rule: #b2bcb1; --mark: #bf1f34;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 210mm; height: 297mm; background: var(--ground); color: var(--ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: 'Archivo', system-ui, sans-serif; font-size: 8.6pt; line-height: 1.36;
+    padding: 11mm 13mm 9mm; display: flex; flex-direction: column; }
+  .mono { font-family: 'Spline Sans Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 6mm;
+    border-bottom: 1px solid var(--ink); padding-bottom: 3.2mm; }
+  .kicker { font-size: 7.4pt; letter-spacing: .02em; color: var(--ink-2); display: flex; gap: 1.6mm; align-items: center; }
+  .kicker i { display: inline-block; width: 1.7mm; height: 1.7mm; background: var(--mark); }
+  h1 { font-size: 39pt; font-weight: 650; font-stretch: 112%; letter-spacing: -.045em; line-height: .92;
+    margin-top: 2.6mm; }
+  .role { margin-top: 2.2mm; font-size: 11pt; color: var(--ink-2); }
+  .stamp { border: 1px solid var(--ink); padding: 1.6mm 2.6mm; transform: rotate(-1.5deg);
+    font-size: 7.6pt; white-space: nowrap; margin-top: 1.4mm; }
+  .stamp b { color: var(--mark); font-weight: 600; }
+  .stamp-sub { font-size: 7pt; color: var(--ink-2); text-align: right; margin-top: 1.8mm; }
+  .contact { margin-top: 2.4mm; font-size: 7.4pt; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 0 4.2mm; }
+  .contact a { color: inherit; text-decoration: none; }
+  .cols { display: grid; grid-template-columns: 1.58fr 1fr; gap: 7.5mm; margin-top: 1mm; }
+  section { margin-top: 3.4mm; break-inside: avoid; }
+  .label { border-top: 1px solid var(--ink); padding-top: 1.1mm; font-size: 6.9pt; letter-spacing: .02em;
+    color: var(--ink-2); margin-bottom: 1.2mm; }
+  p { max-width: 62em; }
+  .lead { color: var(--ink); }
+  ul { list-style: none; }
+  li { padding-left: 3.2mm; position: relative; margin-bottom: .55mm; }
+  li::before { content: ''; position: absolute; left: 0; top: 1.55mm; width: 1.5mm; height: 1px; background: var(--ink-2); }
+  .date { color: var(--ink-3); }
+  .item { margin-bottom: 1.7mm; }
+  .item:last-child { margin-bottom: 0; }
+  .item h2 { font-size: 9.4pt; font-weight: 600; font-stretch: 104%; display: inline; }
+  .item .meta { font-size: 7.3pt; color: var(--ink-2); margin-left: 1.6mm; }
+  .item p { color: var(--ink-2); margin-top: .2mm; }
+  .item a, .url { font-family: 'Spline Sans Mono', monospace; font-size: 7pt; color: var(--ink-3); text-decoration: none; }
+  .kv { display: grid; grid-template-columns: 1fr; gap: 1.5mm; }
+  .kv h3 { font-size: 7.9pt; font-weight: 600; margin-bottom: .2mm; }
+  .kv p { font-size: 7.9pt; color: var(--ink-2); }
+  .num { display: flex; gap: 5mm; margin-top: 1.4mm; }
+  .num div { font-size: 7pt; color: var(--ink-2); }
+  .num b { display: block; font-family: 'Spline Sans Mono', monospace; font-size: 13pt; font-weight: 500;
+    color: var(--ink); font-variant-numeric: tabular-nums; }
+  footer { margin-top: auto; border-top: 1px solid var(--rule); padding-top: 1.6mm;
+    font-size: 6.8pt; color: var(--ink-3); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="kicker mono"><i></i>Toulouse · FR</div>
+    <h1>Clery<br>Arque-Ferradou</h1>
+    <div class="role">Étudiant en cybersécurité · opérateur d'infrastructure</div>
+    <div class="contact mono">
+      <span>clery.arqueferradou@gmail.com</span>
+      <span>github.com/cleeryy</span>
+      <span>tryhackme.com/p/cleeryy</span>
+      <span>blog.cleeryy.cloud</span>
+    </div>
+  </div>
+  <div>
+    <div class="stamp mono"><b>disponible</b> — alternance septembre 2027</div>
+    <div class="stamp-sub mono">3 semaines entreprise / 1 semaine école</div>
+  </div>
+</header>
+
+<div class="cols">
+  <div>
+    <section>
+      <div class="label mono">profil</div>
+      <p class="lead">Troisième année à l'ESGI Toulouse (Bachelor 3, programme SRC, 2026–2027). Trois après-midis par semaine en entreprise informatique à Toulouse. Je cherche une alternance en cybersécurité — SOC ou offensif — à partir de septembre 2027.</p>
+    </section>
+
+    <section>
+      <div class="label mono">réseau — exploitation</div>
+      <ul>
+        <li>Deux serveurs Proxmox VE : 8 segments VLAN, 53 invités (42 LXC, 11 VM), 47 services documentés.</li>
+        <li>OPNsense : NAT, segmentation, kill-switch VPN. Une seule porte SSH, derrière SSO (Warpgate). Authentik : 20 applications en OIDC ou forward-auth.</li>
+        <li>Sauvegardes PBS et miroir hors-site (357 946 fichiers, 481,8 Go) ; restauration testée le 10/09/2026.</li>
+        <li>Wazuh : 28 agents ; filtre de bruit 14 700 → 2 940 alertes (−80 %), 5/5 tests unitaires.</li>
+        <li>Sept. 2026 : 40+ invités migrés sur le plan VLAN 20/50, aucun service perdu.</li>
+        <li>Nov. 2026 : mitigation provisoire d'un CVE CVSS 9.8 sans patch disponible, veille quotidienne.</li>
+      </ul>
+    </section>
+
+    <section>
+      <div class="label mono">sécurité — pratique</div>
+      <ul>
+        <li>TryHackMe : <b>top 2 %</b>, 63 jours de série, 538 événements <span class="date mono">(relevé 14/12/2026)</span>.</li>
+        <li>8 writeups publiés : 7 Hack The Box (CBC 2025) et THCon 2025.</li>
+        <li>CPTS : modules en cours, examen pas passé.</li>
+      </ul>
+    </section>
+
+    <section>
+      <div class="label mono">projets</div>
+      <div class="item">
+        <h2>ludex</h2><span class="meta mono">Rust · Tauri 2 · SQLite · AGPL-3.0 · v0.6.2 · 589 commits</span>
+        <p>Bibliothèque de jeux auto-hébergée. Remote play avec cartographie de ports vérifiée et rollback ; Argon2id, TOTP, sessions révocables. <span class="url">github.com/cleeryy/ludex</span></p>
+      </div>
+      <div class="item">
+        <h2>fleett</h2><span class="meta mono">Rust · axum · Docker · v0.8.3 · 151 commits</span>
+        <p>Plan de contrôle pour flottes d'agents Docker : OIDC/Authentik, secrets AES-256-GCM, egress. <span class="url">github.com/cleeryy/fleett</span></p>
+      </div>
+      <div class="item">
+        <h2>calque</h2><span class="meta mono">Kotlin · C++17 · GPL-3.0 · v0.4.0-beta · 117 commits</span>
+        <p>Studio de peinture Android écrit de zéro : PSD/OpenRaster, GIF animé, animation image par image. <span class="url">github.com/cleeryy/openclip</span></p>
+      </div>
+      <div class="item">
+        <h2>cipherbot</h2><span class="meta mono">Rust · MIT</span>
+        <p>Bot Discord sécurité : NVD, ATT&CK, RDAP, VirusTotal, cache SQLite, moteur CTF. <span class="url">github.com/cleeryy/cipherbot</span></p>
+      </div>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <div class="label mono">expérience</div>
+      <div class="item">
+        <h2>Entreprise informatique</h2>
+        <p><span class="mono">Toulouse · 3 après-midis / semaine · depuis mai 2026.</span></p>
+      </div>
+      <div class="item">
+        <h2>Le labo</h2>
+        <p><span class="mono">2 nœuds, 8 segments, 53 invités, 47 services.</span></p>
+      </div>
+      <div class="num">
+        <div><b>2</b>nœuds</div>
+        <div><b>53</b>invités</div>
+        <div><b>47</b>services</div>
+        <div><b>8</b>segments</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="label mono">formation</div>
+      <div class="item">
+        <h2>ESGI Toulouse</h2>
+        <p><span class="mono">Bachelor 3, programme SRC, 2026–2027.</span></p>
+      </div>
+    </section>
+
+    <section>
+      <div class="label mono">compétences</div>
+      <div class="kv">
+        <div>
+          <h3>Systèmes &amp; réseau</h3>
+          <p>Proxmox VE, LXC, OPNsense, VLAN, WireGuard, NetBird, Caddy, Linux, LVM-thin, PBS.</p>
+        </div>
+        <div>
+          <h3>Sécurité</h3>
+          <p>Segmentation, SSO/OIDC, bastion SSH, Wazuh, Suricata, CrowdSec, mitigation CVE.</p>
+        </div>
+        <div>
+          <h3>Développement</h3>
+          <p>Rust, Kotlin, Java 21, Python, Go, TypeScript, SQLite, Docker, Git/CI.</p>
+        </div>
+        <div>
+          <h3>Langues</h3>
+          <p>Français, anglais technique.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<footer class="mono">
+  <span>Clery Arque-Ferradou — CV provisoire, décembre 2026</span>
+  <span>cleeryy.com</span>
+</footer>
+
+</body>
+</html>

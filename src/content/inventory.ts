@@ -1001,7 +1001,7 @@ export const inventory: Inventory = {
     github: 'https://github.com/cleeryy',
     thm: 'https://tryhackme.com/p/cleeryy',
     blog: 'https://blog.cleeryy.cloud',
-    cv: null,
+    cv: '/cv.pdf',
     status: {
       school: 'ESGI B3 SRC',
       start: { en: 'September 2027', fr: 'septembre 2027' },

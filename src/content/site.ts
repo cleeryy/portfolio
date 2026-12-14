@@ -199,7 +199,7 @@ const links: SiteLink[] = [
     id: 'cv',
     label: 'cv',
     href: contactFacts.cv,
-    note: { en: 'PDF — not provided yet', fr: fr('PDF — pas encore fourni') },
+    note: { en: 'one page — December 2026', fr: fr('une page — décembre 2026') },
   },
   {
     id: 'github',
