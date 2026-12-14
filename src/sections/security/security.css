@@ -1,40 +1,60 @@
 /* ============================================================================
-   security.css — chapter 03, the ink band
+   security.css — chapter 03, the black band (cream/orange, ming rules)
    ========================================================================== */
 
 .sec {
-  padding-block: var(--chapter-gap);
-  border-block-end: 0;
+  background-color: var(--black);
+  color: var(--cream);
+  --focus: var(--orange);
+  border-block: var(--hair) solid color-mix(in srgb, var(--cream) 16%, var(--black));
+}
+
+.sec .chapter__ref {
+  color: color-mix(in srgb, var(--cream) 66%, var(--black));
+}
+
+.sec .chapter__title {
+  color: var(--orange);
+}
+
+.sec .chapter__lead {
+  color: var(--cream);
 }
 
 .sec__stamp {
-  grid-column: 9 / 13;
-  grid-row: 2;
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: start;
   margin-block-start: var(--s-4);
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1024px) {
   .sec__stamp {
-    grid-column: 2 / -1;
-    grid-row: 3;
+    grid-column: 1;
+    grid-row: auto;
+    margin-block-start: var(--s-3);
   }
 }
 
-@media (max-width: 560px) {
-  .sec__stamp {
-    grid-column: 1 / -1;
-  }
+.sec .status-stamp {
+  background-color: transparent;
+  border-color: var(--cream);
+  color: var(--cream);
+}
+
+.sec .status-stamp__accent {
+  color: var(--orange);
 }
 
 /* --------------------------------------------------------------------------
-   Two columns, one rule, one cross
+   Two columns, ming rule, registration cross
    ------------------------------------------------------------------------ */
 
 .sec__cols {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  margin-block-start: clamp(2.5rem, 5vw, 4.5rem);
+  column-gap: clamp(1.75rem, 3.2vw, 3.25rem);
 }
 
 .sec__cols::before {
@@ -43,7 +63,7 @@
   inset-block: 0;
   inset-inline-start: 50%;
   inline-size: 1px;
-  background-color: var(--deep-2);
+  background-color: var(--ming);
   pointer-events: none;
 }
 
@@ -55,8 +75,8 @@
   block-size: 13px;
   transform: translate(-50%, -50%);
   background-image:
-    linear-gradient(var(--deep-ink-2), var(--deep-ink-2)),
-    linear-gradient(var(--deep-ink-2), var(--deep-ink-2));
+    linear-gradient(var(--ming), var(--ming)),
+    linear-gradient(var(--ming), var(--ming));
   background-size:
     13px 1px,
     1px 13px;
@@ -70,24 +90,25 @@
 }
 
 .sec__offense {
-  padding-inline-end: clamp(1.25rem, 2.5vw, 2.5rem);
+  padding-inline-end: clamp(1.25rem, 2.4vw, 2.25rem);
 }
 
 .sec__defense {
-  padding-inline-start: clamp(1.25rem, 2.5vw, 2.5rem);
+  padding-inline-start: clamp(1.25rem, 2.4vw, 2.25rem);
 }
 
 .sec__col-label {
   margin: 0 0 var(--s-4);
   padding-block-end: var(--s-2);
-  border-block-end: var(--hair) solid var(--deep-2);
-  color: var(--deep-ink);
+  border-block-end: var(--hair) solid var(--ming);
+  color: var(--cream);
+  font-weight: 500;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1024px) {
   .sec__cols {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--s-7);
+    row-gap: var(--s-8);
   }
 
   .sec__cols::before,
@@ -101,13 +122,13 @@
   }
 
   .sec__defense {
-    padding-block-start: var(--s-6);
-    border-block-start: var(--hair) solid var(--deep-2);
+    padding-block-start: var(--s-7);
+    border-block-start: var(--hair) solid var(--ming);
   }
 }
 
 /* --------------------------------------------------------------------------
-   Offense registry
+   Offense registry — links draw a 1px rule in 0.32s
    ------------------------------------------------------------------------ */
 
 .reg {
@@ -116,10 +137,10 @@
 
 .reg__row {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  column-gap: 1rem;
-  padding-block: 0.8rem;
-  border-block-end: var(--hair) solid var(--deep-2);
+  grid-template-columns: 7.25rem minmax(0, 1fr);
+  column-gap: var(--s-4);
+  padding-block: var(--s-3);
+  border-block-end: var(--hair) solid color-mix(in srgb, var(--cream) 17%, var(--black));
   align-items: baseline;
 }
 
@@ -128,48 +149,33 @@
 }
 
 .reg__label {
-  color: var(--deep-ink-2);
+  color: color-mix(in srgb, var(--cream) 68%, var(--black));
 }
 
 .reg__value {
   display: grid;
-  gap: 0.3rem;
+  gap: 0.25rem;
   margin: 0;
   min-inline-size: 0;
 }
 
 .reg__rank {
-  font-family: var(--font-mono);
-  font-size: var(--step-1);
-  font-weight: var(--w-medium);
-  letter-spacing: -0.01em;
-  line-height: 1.15;
+  font-family: var(--font-display);
+  font-size: var(--fs-sub);
+  line-height: 0.95;
+  letter-spacing: 0;
+  text-transform: uppercase;
 }
 
 .reg__note {
-  color: var(--deep-ink-2);
+  color: color-mix(in srgb, var(--cream) 66%, var(--black));
+  text-transform: none;
+  letter-spacing: 0.01em;
 }
 
 .reg__link {
-  display: inline;
-  color: var(--deep-ink);
-  text-decoration-line: underline;
-  text-decoration-thickness: var(--hair);
-  text-decoration-color: var(--deep-ink-2);
-  text-underline-offset: 0.24em;
-  transition:
-    text-decoration-color var(--t-fast) var(--ease-out),
-    color var(--t-fast) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .reg__link:hover {
-    text-decoration-color: var(--deep-ink);
-  }
-}
-
-.reg__link:focus-visible {
-  text-decoration-color: var(--mark-on-deep);
+  position: relative;
+  color: var(--cream);
 }
 
 .reg__link:not(.writeup__link) {
@@ -177,54 +183,99 @@
   align-items: center;
   max-inline-size: 100%;
   min-block-size: 44px;
+  padding-block: 0.15rem;
+  transition: color var(--t-hover) var(--ease-hover);
+}
+
+.reg__link:not(.writeup__link)::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0.6rem;
+  block-size: var(--hair);
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--t-hover) var(--ease-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reg__link:not(.writeup__link):hover {
+    color: var(--orange);
+  }
+
+  .reg__link:not(.writeup__link):hover::after {
+    transform: scaleX(1);
+  }
+}
+
+.reg__link:not(.writeup__link):focus-visible {
+  color: var(--orange);
+}
+
+.reg__link:not(.writeup__link):focus-visible::after {
+  transform: scaleX(1);
 }
 
 .writeups {
   display: grid;
-  gap: 0.25rem;
+  gap: 0.2rem;
   margin: 0;
 }
 
 .writeup__link {
   display: grid;
-  gap: 0.05rem;
-  min-block-size: 44px;
+  gap: 0.08rem;
   align-content: center;
-  padding-block: 0.2rem;
-  text-decoration: none;
+  min-block-size: 44px;
+  padding-block: 0.25rem;
 }
 
 .writeup__title {
-  font-family: var(--font-display);
-  font-size: 0.9375rem;
+  justify-self: start;
+  font-family: var(--font-text);
+  font-size: var(--fs-body);
   font-weight: 500;
   line-height: 1.2;
-  color: var(--deep-ink);
-  text-decoration-line: underline;
-  text-decoration-thickness: var(--hair);
-  text-decoration-color: transparent;
-  text-underline-offset: 0.22em;
-  transition: text-decoration-color var(--t-fast) var(--ease-out);
+  color: var(--cream);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  padding-bottom: 0.1em;
+  transition:
+    background-size var(--t-hover) var(--ease-hover),
+    color var(--t-hover) var(--ease-hover);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .writeup__link:hover .writeup__title {
-    text-decoration-color: var(--deep-ink);
+    background-size: 100% 1px;
+    color: var(--orange);
   }
 }
 
 .writeup__link:focus-visible .writeup__title {
-  text-decoration-color: var(--mark-on-deep);
+  background-size: 100% 1px;
+  color: var(--orange);
 }
 
 .writeup__subject {
-  font-size: var(--step--1);
+  font-family: var(--font-text);
+  font-size: var(--fs-small);
   line-height: 1.4;
-  color: var(--deep-ink-2);
+  color: color-mix(in srgb, var(--cream) 70%, var(--black));
+}
+
+@media (max-width: 700px) {
+  .reg__row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.25rem;
+  }
 }
 
 /* --------------------------------------------------------------------------
-   Defense: crible
+   Defense — crible cream on black
    ------------------------------------------------------------------------ */
 
 .noise {
@@ -236,29 +287,31 @@
 .crible-btn {
   display: grid;
   gap: 0.65rem;
+  max-inline-size: 100%;
   padding: 6px;
-  border: var(--hair) solid var(--deep-2);
+  border: var(--hair) solid color-mix(in srgb, var(--cream) 30%, var(--black));
   background: none;
-  color: var(--deep-ink);
+  color: var(--cream);
   text-align: start;
   cursor: pointer;
-  transition: border-color var(--t-fast) var(--ease-out);
+  transition: border-color var(--t-hover) var(--ease-hover);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .crible-btn:hover {
-    border-color: var(--deep-ink-2);
+    border-color: var(--orange);
   }
 }
 
 .crible-btn:focus-visible {
-  border-color: var(--mark-on-deep);
+  border-color: var(--orange);
 }
 
 .crible {
   display: grid;
   gap: 2px;
-  inline-size: min(100%, 320px);
+  inline-size: 320px;
+  max-inline-size: 100%;
   aspect-ratio: 1;
   padding: 0;
 }
@@ -266,12 +319,12 @@
 .crible__cell {
   display: block;
   aspect-ratio: 1;
-  background-color: var(--deep-ink);
+  background-color: var(--cream);
   transition: opacity 100ms linear calc(var(--band, 0) * 60ms);
 }
 
 .crible[data-filtered='true'] .crible__cell--off {
-  opacity: 0.13;
+  opacity: 0.12;
 }
 
 .crible__hint {
@@ -279,18 +332,23 @@
   align-items: center;
   min-block-size: 32px;
   padding-inline: 0.1rem;
-  color: var(--deep-ink-2);
-  text-decoration-line: underline;
-  text-decoration-thickness: var(--hair);
+  color: var(--cream);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.28em;
 }
 
 .crible__legend {
-  color: var(--deep-ink-2);
+  color: color-mix(in srgb, var(--cream) 68%, var(--black));
+  text-transform: none;
+  letter-spacing: 0.01em;
 }
 
 .crible-btn[aria-pressed='true'] .crible__hint {
-  color: var(--deep-ink);
+  color: var(--orange);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -299,8 +357,14 @@
   }
 }
 
+@media (max-width: 1024px) {
+  .crible {
+    inline-size: 240px;
+  }
+}
+
 /* --------------------------------------------------------------------------
-   Defense: figures, note, blind line, CVE
+   Defense — figures, note, blind line, CVE
    ------------------------------------------------------------------------ */
 
 .sec__noise {
@@ -308,7 +372,7 @@
 }
 
 .sec__noise-label {
-  color: var(--deep-ink-2);
+  color: color-mix(in srgb, var(--cream) 68%, var(--black));
 }
 
 .sec__noise-pair {
@@ -317,37 +381,35 @@
   align-items: baseline;
   gap: 0.35rem 0.6rem;
   margin: 0.25rem 0 0;
-  font-family: var(--font-mono);
-  font-size: var(--step-2);
-  font-weight: var(--w-medium);
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  font-variant-numeric: tabular-nums;
-  color: var(--deep-ink);
+  font-family: var(--font-display);
+  font-size: 3.1rem;
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  color: var(--cream);
 }
 
 .sec__noise-after {
-  color: var(--deep-ink);
+  color: var(--orange);
 }
 
 .sec__arrow {
-  color: var(--deep-ink-2);
+  color: var(--ming);
   font-weight: 400;
 }
 
 .sec__noise-drop {
   margin-inline-start: auto;
-  font-size: var(--step-1);
-  color: var(--deep-ink-2);
+  font-size: 2.2rem;
+  color: var(--orange);
 }
 
 .sec__mini {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem 2.5rem;
+  gap: 1.25rem 2.5rem;
   margin: var(--s-4) 0 0;
   padding-block: var(--s-3);
-  border-block: var(--hair) solid var(--deep-2);
+  border-block: var(--hair) solid var(--ming);
 }
 
 .sec__mini-item {
@@ -357,66 +419,67 @@
 }
 
 .sec__mini-item dt {
-  color: var(--deep-ink-2);
+  color: color-mix(in srgb, var(--cream) 68%, var(--black));
 }
 
 .sec__mini-item dd {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--step-0);
-  font-variant-numeric: tabular-nums;
-  color: var(--deep-ink);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 0.9;
+  color: var(--orange);
 }
 
 .sec__note {
-  max-inline-size: 46ch;
+  max-inline-size: 44ch;
   margin-block-start: var(--s-4);
-  font-size: var(--step-0);
-  line-height: 1.5;
-  color: var(--deep-ink-2);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  color: var(--cream);
 }
 
 .sec__blind {
-  max-inline-size: 46ch;
+  max-inline-size: 44ch;
   margin-block-start: var(--s-4);
-  padding-inline-start: 0.85rem;
-  border-inline-start: var(--hair) solid var(--deep-ink-2);
-  line-height: 1.45;
-  color: var(--deep-ink);
+  padding-inline-start: 1rem;
+  border-inline-start: var(--hair) solid var(--ming);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  color: var(--cream);
 }
 
 .sec__blind-label {
   display: block;
-  margin-block-end: 0.15rem;
-  color: var(--deep-ink-2);
+  margin-block-end: 0.2rem;
+  color: color-mix(in srgb, var(--cream) 68%, var(--black));
 }
 
 .sec__cve {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.45rem;
   justify-items: start;
   margin-block-start: var(--s-5);
 }
 
 .sec__cve-status {
   margin-block-start: 0.3rem;
-  color: var(--deep-ink);
+  color: var(--cream);
 }
 
 .sec__cve-scope {
-  color: var(--deep-ink-2);
+  color: color-mix(in srgb, var(--cream) 76%, var(--black));
 }
 
-/* Mobile: crible at 240 px, registry stacked tighter. */
-@media (max-width: 899px) {
-  .crible {
-    inline-size: 240px;
+@media (max-width: 1024px) {
+  .sec__noise-pair {
+    font-size: 2.1rem;
   }
-}
 
-@media (max-width: 520px) {
-  .reg__row {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0.25rem;
+  .sec__noise-drop {
+    font-size: 1.6rem;
+  }
+
+  .sec__mini-item dd {
+    font-size: 1.5rem;
   }
 }

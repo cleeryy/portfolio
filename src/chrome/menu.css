@@ -1,0 +1,239 @@
+/* ============================================================================
+   menu.css — full-screen dialog (desktop) / top-bar panel (mobile)
+   ----------------------------------------------------------------------------
+   Orange panel with black Anton anchors (contrast 6.56), static NetworkMap
+   excerpt on the right. Mobile: panel slides under the torn red top bar.
+   ========================================================================== */
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  gap: var(--edge);
+  padding: var(--edge) var(--edge) var(--edge) calc(var(--edge) * 2 + var(--rail-w));
+  background-color: var(--black);
+  animation: menu-in var(--t-state) var(--ease-state) both;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.menu__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding: var(--s-6);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background-color: var(--orange);
+  color: var(--black);
+  --focus: var(--black);
+  clip-path: polygon(0 0, 100% 0, 100% 97%, 96% 100%, 0 100%);
+}
+
+.menu__motif {
+  color: var(--thunderbird);
+  opacity: 0.65;
+}
+
+.menu__head,
+.menu__nav,
+.menu__foot {
+  position: relative;
+  z-index: 1;
+}
+
+.menu__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.menu__title {
+  margin: 0;
+  font-weight: 500;
+}
+
+.menu__close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 44px;
+  padding-inline: 0.6rem;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: var(--fs-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.menu__close-sign {
+  position: relative;
+  display: block;
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.menu__close-sign::before,
+.menu__close-sign::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  block-size: 2px;
+  background-color: currentColor;
+}
+
+.menu__close-sign::before {
+  transform: rotate(45deg);
+}
+
+.menu__close-sign::after {
+  transform: rotate(-45deg);
+}
+
+.menu__nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--s-4);
+}
+
+.menu__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-block-size: 44px;
+  padding-block: 0.05em;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: min(8.75rem, 12.5vh);
+  font-weight: 400;
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  transition: transform var(--t-hover) var(--ease-hover);
+}
+
+.menu__link-arrow {
+  inline-size: 0.55em;
+  block-size: 0.5em;
+  opacity: 0;
+  transform: translateX(-0.3em);
+  transition:
+    opacity var(--t-hover) var(--ease-hover),
+    transform var(--t-hover) var(--ease-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu__link:hover {
+    transform: translateX(0.25rem);
+  }
+
+  .menu__link:hover .menu__link-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.menu__link:focus-visible .menu__link-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.menu__foot {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.menu__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.menu__cv {
+  background-color: var(--black);
+  color: var(--cream);
+}
+
+.menu__socials {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1.25rem;
+  font-family: var(--font-text);
+  font-size: var(--fs-small);
+}
+
+.menu__socials a {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  overflow-wrap: anywhere;
+}
+
+.menu__socials a.underline {
+  padding-bottom: 0;
+  background-position: 0 calc(50% + 0.58em);
+}
+
+.menu__visual {
+  position: relative;
+  min-inline-size: 0;
+  overflow: hidden;
+  background-color: var(--maroon);
+  color: var(--cream);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 4% 100%, 0 96%);
+}
+
+.menu__visual .map {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: auto;
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 1024px) {
+  .menu {
+    inset-block-start: calc(var(--edge) + var(--topbar-h) + var(--s-2));
+    inset-inline: var(--edge);
+    inset-block-end: var(--edge);
+    display: block;
+    padding: 0;
+    background-color: var(--black);
+  }
+
+  .menu__panel {
+    block-size: 100%;
+    padding: var(--s-4) var(--s-5) var(--s-5);
+    clip-path: polygon(0 0, 100% 0, 99% 96%, 95% 100%, 1.5% 99%, 0 93%);
+  }
+
+  .menu__link {
+    font-size: 3.3rem;
+  }
+
+  .menu__visual {
+    display: none;
+  }
+}

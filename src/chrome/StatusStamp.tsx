@@ -1,14 +1,13 @@
 type StatusStampProps = {
   text: string
-  /** The one word printed in crimson; must be a substring of `text`. */
+  /** The one word printed in maroon; must be a substring of `text`. */
   accent?: string
   className?: string
 }
 
 /**
- * The dossier's stamp: a 1px frame, −1.5° rotation, one crimson word.
- * Colour is inherited from the surface (ink on paper, pale ink on the deep
- * band); the accent uses `--mark`, which is remapped on `.on-deep`.
+ * The paper stamp: solid slip, −1.5° rotation, one maroon word. Surfaces
+ * restyle it locally (black band, receipt); the accent is `.status-stamp__accent`.
  */
 export default function StatusStamp({ text, accent, className }: StatusStampProps) {
   const at = accent ? text.indexOf(accent) : -1

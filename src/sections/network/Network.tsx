@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLang } from '../../lib/i18n'
-import { initSectionRig } from '../../lib/reveal'
+import { initChapterReveal } from '../../lib/reveal'
 import { chapterRef } from '../../lib/chapters'
 import { inventory } from '../../content/inventory'
 import type { SegmentId } from '../../content/inventory'
@@ -64,8 +64,7 @@ export default function Network() {
   useLayoutEffect(() => {
     const root = rootRef.current
     if (!root) return
-    const rig = initSectionRig(root)
-    return () => rig.dispose()
+    return initChapterReveal(root)
   }, [])
 
   /* On a phone the ledger rows are printed, not buttons; the selection is a
@@ -97,12 +96,11 @@ export default function Network() {
   }
 
   return (
-    <section className="chapter chapter--wide net" id="network" aria-labelledby="network-title" ref={rootRef}>
-      <span className="rig-tick" data-rig-tick="" aria-hidden="true" />
-
+    <section className="chapter net" id="network" aria-labelledby="network-title" ref={rootRef}>
+      <div className="chapter__reveal">
       <div className="chapter__inner">
         <header className="chapter__head">
-          <p className="chapter__ref label" data-rig-ref="">
+          <p className="chapter__ref label">
             {chapterRef('network')}
           </p>
           <SplitText
@@ -197,6 +195,7 @@ export default function Network() {
         </div>
 
         <SourceLine text={pick(site.network.source)} />
+      </div>
       </div>
     </section>
   )

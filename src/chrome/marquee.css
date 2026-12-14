@@ -1,0 +1,76 @@
+/* ============================================================================
+   marquee.css — the fact marquee (orange band, black Anton, 30s linear)
+   ========================================================================== */
+
+.marquee {
+  position: relative;
+  overflow: hidden;
+  margin-inline-end: var(--clock-space);
+  padding-block: 0.55rem 0.42rem;
+  border-block: var(--hair) solid var(--black);
+  background-color: var(--orange);
+  color: var(--black);
+  --focus: var(--black);
+}
+
+.marquee__track {
+  display: flex;
+  inline-size: max-content;
+  animation: marquee-scroll 30s linear infinite;
+  will-change: transform;
+}
+
+.marquee__group {
+  flex: none;
+  padding-inline-end: 1.25em;
+  font-family: var(--font-display);
+  font-size: var(--fs-band);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee__track {
+    animation: none;
+    inline-size: auto;
+  }
+
+  .marquee__group {
+    display: none;
+    padding-inline-end: 0;
+    white-space: normal;
+  }
+
+  .marquee__group:first-child {
+    display: block;
+    padding-inline: 1rem;
+  }
+}
+
+html[data-motion='reduced'] .marquee__track {
+  animation: none;
+  inline-size: auto;
+}
+
+html[data-motion='reduced'] .marquee__group {
+  display: none;
+  padding-inline-end: 0;
+  white-space: normal;
+}
+
+html[data-motion='reduced'] .marquee__group:first-child {
+  display: block;
+  padding-inline: 1rem;
+}

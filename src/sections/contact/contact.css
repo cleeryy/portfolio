@@ -1,111 +1,264 @@
 /* ============================================================================
-   contact.css — chapter 05: status, addresses, receipt
+   contact.css — chapter 05: three accordion bands + cream receipt on maroon
    ========================================================================== */
 
-.ct .chapter__head {
-  margin-block-end: clamp(2.5rem, 5vw, 4.5rem);
+.ct {
+  padding: 0;
+  background-color: var(--maroon);
+  color: var(--cream);
+  --focus: var(--orange);
 }
 
-.ct__body {
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-  column-gap: clamp(1.5rem, 4vw, 4rem);
-  align-items: start;
-}
-
-.ct__left {
+.ct__top {
   display: flex;
-  flex-direction: column;
-  gap: clamp(2rem, 4vw, 2.75rem);
-  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-4) var(--s-6);
+  padding: var(--section-pad) var(--content-right) var(--s-6) var(--content-left);
+}
+
+.ct__top .chapter__ref {
+  margin: 0 0 0.35em;
+  color: color-mix(in srgb, var(--cream) 70%, var(--maroon));
+}
+
+.ct .ct__lead {
+  max-inline-size: 24ch;
+  margin: 0;
+  color: var(--cream);
 }
 
 /* --------------------------------------------------------------------------
-   Status — four lines
+   Accordion bands (full width, minus the clock gutter on desktop)
    ------------------------------------------------------------------------ */
 
-.ct__status {
+.ct__bands {
+  margin-inline-end: var(--clock-space);
+  border-block: var(--hair) solid var(--black);
+}
+
+.ct__band {
+  position: relative;
+  overflow: clip;
+}
+
+.ct__band + .ct__band {
+  border-block-start: var(--hair) solid var(--black);
+}
+
+.ct__band--contact {
+  background-color: var(--maroon);
+  color: var(--orange);
+  --focus: var(--orange);
+}
+
+.ct__band--contact .ct__panel-content {
+  color: var(--cream);
+}
+
+.ct__band--cv {
+  background-color: var(--ming);
+  color: var(--cream);
+  --focus: var(--black);
+}
+
+.ct__band--status {
+  background-color: var(--tan);
+  color: var(--black);
+  --focus: var(--black);
+}
+
+.ct__band-heading {
   margin: 0;
-  border-block-start: var(--hair) solid var(--ink);
+  font-weight: 400;
+}
+
+.ct__band-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: var(--s-4) var(--content-right) var(--s-3) var(--content-left);
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: var(--fs-band);
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.ct__band-word {
+  display: inline-block;
+  transition: transform var(--t-hover) var(--ease-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ct__band-btn:hover .ct__band-word {
+    transform: translateX(0.3rem);
+  }
+}
+
+.ct__band-arrow {
+  inline-size: 3.2rem;
+  block-size: 2.8rem;
+  transition: transform var(--t-state) var(--ease-state);
+}
+
+.ct__band[data-open='true'] .ct__band-arrow {
+  transform: rotate(90deg);
+}
+
+.ct__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--t-state) var(--ease-state);
+}
+
+.ct__band[data-open='true'] .ct__panel {
+  grid-template-rows: 1fr;
+}
+
+.ct__panel-inner {
+  overflow: hidden;
+  min-block-size: 0;
+}
+
+.ct__panel-content {
+  padding: 0 var(--content-right) var(--s-6) var(--content-left);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct__panel {
+    transition: none;
+  }
+}
+
+/* CONTACT panel */
+.ct__contact {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.ct__email-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+}
+
+.ct__email {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  font-family: var(--font-serif);
+  font-size: var(--fs-sub);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+  overflow-wrap: anywhere;
+  padding-bottom: 0;
+  background-position: 0 calc(50% + 0.63em);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ct__email:hover {
+    color: var(--orange);
+  }
+}
+
+.ct__email:focus-visible {
+  color: var(--orange);
+}
+
+.ct__socials {
+  margin: 0;
+}
+
+.ct__social-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  column-gap: var(--s-4);
+  align-items: center;
+  padding-block: 0.45rem;
+  border-block-start: var(--hair) solid color-mix(in srgb, var(--cream) 20%, var(--maroon));
+}
+
+.ct__social-label {
+  color: color-mix(in srgb, var(--cream) 68%, var(--maroon));
+}
+
+.ct__social-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  font-family: var(--font-mono);
+  font-size: var(--fs-data);
+  color: var(--cream);
+  overflow-wrap: anywhere;
+}
+
+/* CV panel */
+.ct__cv-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4);
+  max-inline-size: 30rem;
+  padding: var(--s-5);
+  background-color: var(--cream);
+  color: var(--black);
+  --focus: var(--maroon);
+}
+
+.ct__cv-note {
+  color: var(--maroon);
+}
+
+/* Status panel */
+.ct__status {
+  max-inline-size: 34rem;
+  margin: 0;
 }
 
 .ct__status-row {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  column-gap: 1rem;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  column-gap: var(--s-4);
   align-items: baseline;
-  padding-block: 0.55rem;
-  border-block-end: var(--hair) solid var(--contour-soft);
+  padding-block: 0.45rem;
+  border-block-end: var(--hair) solid color-mix(in srgb, var(--black) 35%, var(--tan));
 }
 
 .ct__status-row dt {
   margin: 0;
+  color: color-mix(in srgb, var(--black) 78%, var(--tan));
 }
 
 .ct__status-row dd {
   margin: 0;
-  color: var(--ink);
+  color: var(--black);
 }
 
-/* --------------------------------------------------------------------------
-   Address ledger
-   ------------------------------------------------------------------------ */
+@media (max-width: 700px) {
+  .ct__social-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.15rem;
+  }
 
-.ct__links {
-  margin: 0;
-  border-block-start: var(--hair) solid var(--ink);
-}
-
-.ct__link-row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-block-size: 52px;
-  padding-block: 0.35rem;
-  border-block-end: var(--hair) solid var(--contour-soft);
-}
-
-.ct__link-key {
-  flex: none;
-  inline-size: 5.5rem;
-  color: var(--ink-3);
-}
-
-.ct__link-value {
-  display: inline-block;
-  min-inline-size: 0;
-  padding-block: 0.85rem;
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  line-height: 1.35;
-  letter-spacing: var(--tracking-mono);
-  overflow-wrap: anywhere;
-  text-decoration-line: underline;
-  text-decoration-thickness: var(--hair);
-  text-decoration-color: var(--contour);
-  text-underline-offset: 0.24em;
-  transition:
-    text-decoration-color var(--t-fast) var(--ease-out),
-    color var(--t-fast) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .ct__link-value:hover {
-    text-decoration-color: var(--ink);
+  .ct__status-row {
+    grid-template-columns: 5rem minmax(0, 1fr);
   }
 }
 
-.ct__link-value:focus-visible {
-  text-decoration-color: var(--mark);
-}
-
-.ct__link-arrow {
-  flex: none;
-  color: var(--ink-3);
-  font-size: var(--step--1);
-}
-
+/* Copy button */
 .copy {
   flex: none;
   display: inline-flex;
@@ -118,21 +271,26 @@
   justify-content: center;
   min-inline-size: 44px;
   min-block-size: 44px;
-  padding-inline: 0.65rem;
-  border: var(--hair) solid var(--contour);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: var(--tracking-mono);
+  padding: 0.55rem 0.8rem 0.48rem;
+  border: var(--hair) solid var(--orange);
+  background-color: var(--orange);
+  color: var(--black);
+  font-family: var(--font-display);
+  font-size: var(--fs-label);
+  letter-spacing: 0.03em;
   line-height: 1;
+  text-transform: uppercase;
   transition:
-    border-color var(--t-fast) var(--ease-out),
-    color var(--t-fast) var(--ease-out);
+    background-color var(--t-hover) var(--ease-hover),
+    border-color var(--t-hover) var(--ease-hover),
+    color var(--t-hover) var(--ease-hover);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .copy__btn:hover {
-    border-color: var(--ink);
+    background-color: var(--cream);
+    border-color: var(--cream);
+    color: var(--black);
   }
 }
 
@@ -141,40 +299,47 @@
 }
 
 /* --------------------------------------------------------------------------
-   Receipt
+   Receipt — cream paper on maroon
    ------------------------------------------------------------------------ */
 
+.ct__after {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--section-pad) var(--content-right) var(--section-pad) var(--content-left);
+  background-color: var(--maroon);
+}
+
 .receipt {
+  --focus: var(--maroon);
   justify-self: end;
-  inline-size: min(100%, 30rem);
+  inline-size: min(100%, 27rem);
   padding: var(--s-5) var(--s-5) var(--s-4);
-  background-color: var(--ground-raised);
-  border: var(--hair) dashed var(--contour);
-  border-block-start: var(--hair-strong) solid var(--ink);
-  color: var(--ink);
+  background-color: var(--cream);
+  color: var(--black);
+  border: var(--hair) solid var(--black);
+  clip-path: polygon(0 0, 100% 0, 100% 97%, 95.5% 100%, 0 100%);
 }
 
 .receipt__head {
   display: flex;
   align-items: baseline;
   justify-content: flex-end;
-  gap: var(--s-3);
   padding-block-end: var(--s-3);
-  border-block-end: var(--hair) solid var(--contour);
+  border-block-end: var(--hair) solid color-mix(in srgb, var(--black) 24%, var(--cream));
 }
 
 .receipt__place {
-  color: var(--ink-3);
+  color: color-mix(in srgb, var(--black) 66%, var(--cream));
 }
 
 .receipt__title {
   margin-block-start: var(--s-3);
   font-family: var(--font-display);
-  font-size: var(--step-2);
-  font-weight: var(--w-semi);
-  line-height: 1.08;
-  letter-spacing: var(--tracking-display);
-  color: var(--ink);
+  font-size: var(--fs-sub);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--black);
 }
 
 .receipt__rows {
@@ -191,13 +356,16 @@
 .receipt__key {
   margin: 0;
   flex: none;
-  color: var(--ink-3);
+  color: color-mix(in srgb, var(--black) 70%, var(--cream));
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-label);
 }
 
 .receipt__value {
   margin: 0;
   flex: none;
-  color: var(--ink);
+  color: var(--black);
   text-align: end;
 }
 
@@ -205,7 +373,6 @@
   min-inline-size: 1.25rem;
 }
 
-/* Full-filled total, bleeding to the slip's trim. */
 .receipt__total {
   display: flex;
   align-items: baseline;
@@ -213,9 +380,9 @@
   gap: var(--s-3);
   margin: var(--s-4) calc(var(--s-5) * -1) 0;
   padding: 0.55rem var(--s-5);
-  background-color: var(--ink);
-  color: var(--ground);
-  font-size: var(--step--1);
+  background-color: var(--black);
+  color: var(--cream);
+  font-size: var(--fs-data);
   line-height: 1.4;
 }
 
@@ -225,20 +392,33 @@
   gap: var(--s-4);
   margin-block-start: var(--s-4);
   padding-block-start: var(--s-3);
-  border-block-start: var(--hair) dashed var(--contour);
+  border-block-start: var(--hair) dashed color-mix(in srgb, var(--black) 45%, var(--cream));
+}
+
+.receipt .status-stamp {
+  background-color: transparent;
+  border-color: var(--black);
+  color: var(--black);
+}
+
+.receipt .status-stamp__accent {
+  color: var(--maroon);
 }
 
 .receipt__perf {
   flex: 1;
   block-size: 1px;
-  background-image: linear-gradient(90deg, var(--contour) 50%, transparent 50%);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--black) 45%, var(--cream)) 50%, transparent 50%);
   background-size: 4px 1px;
 }
 
 .receipt__note {
   margin-block-start: var(--s-3);
-  line-height: 1.5;
-  color: var(--ink-3);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-label);
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--black) 70%, var(--cream));
 }
 
 .receipt__barcode {
@@ -247,52 +427,40 @@
   block-size: 14px;
   background-image: repeating-linear-gradient(
     90deg,
-    var(--ink) 0 1px,
+    var(--black) 0 1px,
     transparent 1px 3px,
-    var(--ink) 3px 4px,
+    var(--black) 3px 4px,
     transparent 4px 7px
   );
-  opacity: 0.5;
+  opacity: 0.6;
 }
 
-/* --------------------------------------------------------------------------
-   Mobile
-   ------------------------------------------------------------------------ */
+@media (max-width: 1024px) {
+  .ct__top {
+    padding: calc(var(--content-top) + var(--s-3)) var(--content-right) var(--s-5) var(--content-left);
+  }
 
-@media (max-width: 899px) {
-  .ct__body {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--s-7);
+  .ct__band-arrow {
+    inline-size: 1.7rem;
+    block-size: 1.45rem;
+  }
+
+  .ct__after {
+    justify-content: stretch;
   }
 
   .receipt {
-    justify-self: stretch;
     inline-size: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .receipt {
     padding-inline: var(--s-4);
   }
 
   .receipt__total {
     margin-inline: calc(var(--s-4) * -1);
     padding-inline: var(--s-4);
-  }
-}
-
-@media (max-width: 460px) {
-  .ct__link-row {
-    flex-wrap: wrap;
-    gap: 0.15rem 0.6rem;
-    padding-block: 0.55rem;
-  }
-
-  .ct__link-key {
-    inline-size: 100%;
-  }
-
-  .ct__link-row .leader {
-    display: none;
-  }
-
-  .ct__link-value {
-    flex: 1 1 auto;
   }
 }

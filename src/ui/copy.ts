@@ -46,6 +46,22 @@ export const ui = {
   backToTop: { en: 'back to the top', fr: 'retour en haut' } as Bi,
   credit: { en: 'drawn and hosted by cleeryy', fr: 'dessiné et hébergé par cleeryy' } as Bi,
   navCurrent: { en: 'current chapter', fr: 'chapitre courant' } as Bi,
+  scroll: { en: 'SCROLL', fr: 'DÉFILER' } as Bi,
+  openMenu: { en: 'Open menu', fr: 'Ouvrir le menu' } as Bi,
+  closeMenu: { en: 'Close menu', fr: 'Fermer le menu' } as Bi,
+  menuTitle: { en: 'Contents', fr: 'Sommaire' } as Bi,
+  menuElsewhere: { en: 'Elsewhere', fr: 'Ailleurs' } as Bi,
+  footerExplore: { en: 'Explore', fr: 'Explorer' } as Bi,
+  footerElsewhere: { en: 'Elsewhere', fr: 'Ailleurs' } as Bi,
+  clockLabel: { en: 'Local time in Toulouse', fr: 'Heure locale à Toulouse' } as Bi,
+  marqueeGuests: { en: 'GUESTS', fr: 'INVITÉS' } as Bi,
+  marqueeServices: { en: 'SERVICES', fr: 'SERVICES' } as Bi,
+  marqueeSegments: { en: 'SEGMENTS', fr: 'SEGMENTS' } as Bi,
+  marqueeDoors: { en: 'DOORS', fr: 'PORTES' } as Bi,
+  marqueeNodes: { en: 'NODES', fr: 'NŒUDS' } as Bi,
+  marqueeRead: { en: 'READ', fr: 'RELEVÉ' } as Bi,
+  bandStatus: { en: 'ALTERNANCE', fr: 'ALTERNANCE' } as Bi,
+  cvNoteShort: { en: 'PDF', fr: 'PDF' } as Bi,
 } as const
 
 export type UiKey = keyof typeof ui

@@ -1,129 +1,74 @@
 /* ============================================================================
-   chapter.css — the five chapters share one frame
+   chapter.css — shared chapter frame, stamps, buttons, leaders (v12)
    ----------------------------------------------------------------------------
-   Every chapter is a ruled plate: its top rule and registration tick, a head
-   laid on the 12-column field (reference in col 1, title cols 2–8, lead cols
-   9–12), then the instrument, the register and the source line. The map and
-   the repository annex are the only blocks that widen to 86rem.
+   Giant Anton title + Newsreader lead (the Monument section head), solid paper
+   stamps, rectangular arrow buttons, 1px rules and dotted leaders. No cards.
    ========================================================================== */
 
 .chapter {
-  --chapter-field: var(--field);
   position: relative;
-  padding-block: var(--chapter-gap);
-  padding-inline: var(--gutter);
-  border-top: var(--hair) solid var(--rule);
-  background-color: transparent;
-}
-
-.chapter--wide {
-  --chapter-field: var(--field-wide);
-}
-
-.on-deep.chapter {
-  border-top-color: var(--deep-2);
-  background-color: var(--deep);
+  padding: var(--section-pad) var(--content-right) var(--section-pad) var(--content-left);
 }
 
 .chapter__inner {
   position: relative;
   inline-size: 100%;
-  max-inline-size: var(--chapter-field);
-  margin-inline: auto;
 }
 
-/* --------------------------------------------------------------------------
-   Registration tick on the chapter rule
-   ------------------------------------------------------------------------ */
-
-.rig-tick {
-  position: absolute;
-  inset-block-start: -1px;
-  inset-inline-start: max(var(--gutter), calc((100% - var(--chapter-field)) / 2));
-  inline-size: 76px;
-  block-size: 2px;
-  background-color: var(--text);
-  transform-origin: left center;
-  pointer-events: none;
-}
-
-.rig-rule {
-  position: absolute;
-  inset-block-start: -1px;
-  inset-inline: 0;
-  block-size: var(--hair);
-  background-color: var(--rule);
-  transform-origin: left center;
-  pointer-events: none;
-}
-
-.on-deep .rig-rule {
-  background-color: var(--deep-2);
-}
-
-/* --------------------------------------------------------------------------
-   Chapter head
-   ------------------------------------------------------------------------ */
-
+/* Head — giant display left, serif lead right (stacks under 1025px). */
 .chapter__head {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: clamp(0.75rem, 1.4vw, 1.25rem);
-  align-items: start;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  column-gap: var(--s-8);
+  align-items: end;
+  margin-block-end: var(--s-8);
 }
 
 .chapter__ref {
-  grid-column: 1;
-  grid-row: 1;
-  padding-block-start: 0.55rem;
-  color: var(--text-quiet);
-  font-variant-numeric: tabular-nums;
+  grid-column: 1 / -1;
+  margin-block-end: var(--s-3);
+  color: var(--fg-quiet);
 }
 
 .chapter__title {
-  grid-column: 2 / 9;
-  grid-row: 1;
+  grid-column: 1;
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 4.8vw, 4rem);
-  font-weight: var(--w-semi);
-  font-stretch: var(--width-heading);
-  line-height: 1;
-  letter-spacing: var(--tracking-display);
-  color: var(--text);
+  font-size: var(--fs-display);
+  font-weight: 400;
+  line-height: var(--lh-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .chapter__lead {
-  grid-column: 9 / 13;
-  grid-row: 1;
+  grid-column: 2;
   align-self: end;
-  max-inline-size: var(--measure-lead);
-  margin: 0 0 0.25rem;
-  font-size: var(--step-1);
-  font-weight: var(--w-regular);
-  line-height: 1.42;
-  letter-spacing: -0.008em;
-  color: var(--text-soft);
+  max-inline-size: 26ch;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--fg);
 }
 
-@media (max-width: 1023px) {
-  .chapter__title {
-    grid-column: 2 / -1;
+@media (max-width: 1024px) {
+  .chapter__head {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-5);
+    margin-block-end: var(--s-8);
+  }
+
+  .chapter__title,
+  .chapter__lead {
+    grid-column: 1;
   }
 
   .chapter__lead {
-    grid-column: 2 / -1;
-    grid-row: 2;
-    align-self: start;
-    margin-block-start: var(--s-5);
-  }
-}
-
-@media (max-width: 560px) {
-  .chapter__lead {
-    grid-column: 1 / -1;
-    margin-block-start: var(--s-4);
-    font-size: var(--step-0);
+    max-inline-size: 28ch;
   }
 }
 
@@ -132,66 +77,178 @@
    ------------------------------------------------------------------------ */
 
 .source-line {
-  margin-block-start: clamp(2.5rem, 5vw, 4rem);
+  margin-block-start: var(--s-8);
   padding-block-start: var(--s-3);
-  border-block-start: var(--hair) solid var(--contour-soft);
+  border-block-start: var(--hair) solid color-mix(in srgb, currentColor 26%, transparent);
   font-family: var(--font-mono);
-  font-size: var(--step--2);
-  line-height: 1.4;
-  letter-spacing: var(--tracking-mono);
-  color: var(--text-quiet);
-}
-
-.on-deep .source-line {
-  border-block-start-color: var(--deep-2);
+  font-size: var(--fs-label);
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  color: inherit;
+  opacity: 0.78;
 }
 
 /* --------------------------------------------------------------------------
-   Status stamp — 1px frame, -1.5°, one crimson word
+   Status stamp — solid paper slip, −1.5°, one maroon word
    ------------------------------------------------------------------------ */
 
 .status-stamp {
   display: inline-block;
   inline-size: fit-content;
-  padding: 0.32rem 0.6rem 0.26rem;
-  border: var(--hair) solid currentColor;
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  font-weight: var(--w-regular);
-  line-height: 1.35;
-  letter-spacing: var(--tracking-mono);
-  color: var(--ink);
+  max-inline-size: 100%;
+  padding: 0.45rem 0.65rem 0.38rem;
+  border: var(--hair) solid var(--black);
+  background-color: var(--cream);
+  color: var(--black);
+  font-family: var(--font-text);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   transform: rotate(-1.5deg);
   transform-origin: left center;
 }
 
 .status-stamp__accent {
-  color: var(--mark);
-}
-
-.on-deep .status-stamp {
-  color: var(--deep-ink);
-}
-
-.on-deep .status-stamp__accent {
-  color: var(--mark-on-deep);
+  color: var(--maroon);
 }
 
 /* --------------------------------------------------------------------------
-   Small shared controls
+   Arrow
    ------------------------------------------------------------------------ */
 
-/* A plain text link that draws its hairline from the left on hover/focus. */
+.arrow {
+  display: block;
+  flex: none;
+  inline-size: 1.35em;
+  block-size: 1.2em;
+  transition: transform var(--t-hover) var(--ease-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Rectangular buttons
+   ------------------------------------------------------------------------ */
+
+.rect-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-block-size: 44px;
+  padding: 0.85rem 1.05rem 0.78rem;
+  border: var(--hair) solid transparent;
+  background-color: var(--orange);
+  color: var(--black);
+  font-family: var(--font-display);
+  font-size: var(--fs-btn);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color var(--t-hover) var(--ease-hover),
+    color var(--t-hover) var(--ease-hover),
+    border-color var(--t-hover) var(--ease-hover);
+}
+
+.rect-btn .arrow {
+  inline-size: 1.15em;
+  block-size: 1em;
+}
+
+.rect-btn--cream {
+  background-color: var(--cream);
+  color: var(--black);
+}
+
+.rect-btn--black {
+  background-color: var(--black);
+  color: var(--cream);
+}
+
+.rect-btn--ming {
+  background-color: var(--ming);
+  color: var(--cream);
+}
+
+.rect-btn--outline {
+  background-color: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+.rect-btn--sm {
+  padding: 0.65rem 0.8rem 0.58rem;
+  font-size: var(--fs-small);
+  gap: var(--s-3);
+}
+
+.rect-btn:active {
+  transform: translateY(1px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rect-btn:hover {
+    background-color: var(--cream);
+    color: var(--black);
+  }
+
+  .rect-btn--black:hover {
+    background-color: var(--orange);
+    border-color: var(--orange);
+    color: var(--black);
+  }
+
+  .rect-btn--cream:hover {
+    background-color: var(--orange);
+    color: var(--black);
+  }
+
+  .rect-btn--outline:hover {
+    background-color: currentColor;
+    border-color: currentColor;
+    color: var(--black);
+  }
+
+  .rect-btn:hover .arrow,
+  .rect-btn:focus-visible .arrow {
+    transform: translateX(0.3em);
+  }
+}
+
+.rect-btn:focus-visible .arrow {
+  transform: translateX(0.3em);
+}
+
+/* --------------------------------------------------------------------------
+   Dotted leader
+   ------------------------------------------------------------------------ */
+
+.leader {
+  flex: 1 1 1.5rem;
+  min-inline-size: 1rem;
+  block-size: 1px;
+  align-self: center;
+  transform: translateY(-0.05em);
+  background-image: linear-gradient(90deg, currentColor 0 1px, transparent 1px);
+  background-size: 4px 1px;
+  background-repeat: repeat-x;
+  opacity: 0.35;
+}
+
+/* A plain text link with a 1px rule that draws in 0.3s. */
 .link-draw {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
   min-block-size: 44px;
-  color: var(--ink);
+  color: inherit;
   font-family: var(--font-mono);
-  font-size: var(--step--1);
-  letter-spacing: var(--tracking-mono);
+  font-size: var(--fs-data);
+  letter-spacing: 0.01em;
   text-decoration: none;
 }
 
@@ -204,7 +261,7 @@
   background-color: currentColor;
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform var(--t-fast) var(--ease-out);
+  transition: transform var(--t-hover) var(--ease-hover);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -215,56 +272,4 @@
 
 .link-draw:focus-visible::after {
   transform: scaleX(1);
-}
-
-.on-deep .link-draw {
-  color: var(--deep-ink);
-}
-
-/* A filled plate: square corners, lifts 2px on hover/focus. */
-.plate-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-block-size: 44px;
-  padding-inline: 1.05rem;
-  border: var(--hair) solid var(--ink);
-  background-color: var(--ink);
-  color: var(--ground);
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  line-height: 1;
-  letter-spacing: var(--tracking-mono);
-  text-decoration: none;
-  transition: transform var(--t-fast) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .plate-btn:hover {
-    transform: translateY(-2px);
-  }
-}
-
-.plate-btn:focus-visible {
-  transform: translateY(-2px);
-}
-
-.plate-btn:active {
-  transform: translateY(0);
-}
-
-/* Dotted leader: 1px dash on a 4px pitch, printed, not typed. */
-.leader {
-  flex: 1 1 1.5rem;
-  min-inline-size: 1rem;
-  block-size: 1px;
-  align-self: center;
-  transform: translateY(-0.12em);
-  background-image: linear-gradient(90deg, var(--rule) 0 1px, transparent 1px);
-  background-size: 4px 1px;
-  background-repeat: repeat-x;
-}
-
-.on-deep .leader {
-  background-image: linear-gradient(90deg, #2b3733 0 1px, transparent 1px);
 }

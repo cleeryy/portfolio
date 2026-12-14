@@ -3,6 +3,7 @@ import { pad2 } from '../../lib/format'
 import type { Project } from '../../content/inventory'
 import { site } from '../../content/site'
 import ProjectSeal from '../../ui/ProjectSeal'
+import Arrow from '../../ui/Arrow'
 
 type PlateProps = {
   project: Project
@@ -71,9 +72,14 @@ export default function Plate({ project, index, onActivate }: PlateProps) {
         ) : null}
       </dl>
 
-      <a className="plate__repo link-draw" href={project.href} target="_blank" rel="noreferrer">
+      <a
+        className="rect-btn rect-btn--outline rect-btn--sm plate__repo"
+        href={project.href}
+        target="_blank"
+        rel="noreferrer"
+      >
         <span>{pick(labels.repo)}</span>
-        <span aria-hidden="true">↗</span>
+        <Arrow />
       </a>
     </article>
   )

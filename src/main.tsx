@@ -1,12 +1,12 @@
+import './styles/tokens.css'
+import './styles/base.css'
+import './styles/chapter.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { LangProvider } from './lib/i18n'
 import { initMotion } from './lib/motion'
 import { initSmoothScroll } from './lib/scroll'
-import './styles/tokens.css'
-import './styles/base.css'
-import './styles/chapter.css'
 
 // The motion preference before anything reads it: the stored override is printed
 // on `<html>` here, so no instrument is ever built in the wrong mode.

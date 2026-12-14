@@ -1,28 +1,66 @@
 /* ============================================================================
-   work.css — chapter 04: the 2×2 plates and the repository annex
+   work.css — chapter 04 on a cream band: black text, ming accents, 2×2 plates
    ========================================================================== */
 
-.work .chapter__head {
-  margin-block-end: clamp(2.5rem, 5vw, 4.5rem);
+.work {
+  --focus: var(--maroon);
+  --fg: var(--black);
+  --fg-soft: color-mix(in srgb, var(--black) 82%, var(--cream));
+  --fg-quiet: color-mix(in srgb, var(--black) 64%, var(--cream));
+  --rule: color-mix(in srgb, var(--black) 24%, var(--cream));
+  background-color: var(--cream);
+  color: var(--black);
 }
+
+.work .chapter__ref {
+  color: color-mix(in srgb, var(--black) 62%, var(--cream));
+}
+
+.work .chapter__title {
+  color: var(--black);
+}
+
+.work .chapter__lead {
+  color: var(--black);
+}
+
+.work .chapter__head {
+  position: relative;
+  padding-block-end: var(--s-5);
+  border-block-end: var(--hair) solid var(--black);
+}
+
+.work .chapter__head::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: -2px;
+  inline-size: 5.5rem;
+  block-size: 3px;
+  background-color: var(--ming);
+}
+
+/* --------------------------------------------------------------------------
+   2×2 plates separated by rules
+   ------------------------------------------------------------------------ */
 
 .plates {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-block-start: var(--hair) solid var(--ink);
+  border-block-start: var(--hair) solid var(--black);
 }
 
 .plate {
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
-  padding: clamp(1.25rem, 2.2vw, 1.85rem) clamp(1.25rem, 2.4vw, 2.25rem) clamp(1.5rem, 2.4vw, 2rem) 0;
-  border-block-end: var(--hair) solid var(--contour);
+  padding: var(--s-6) var(--s-6) var(--s-6) 0;
+  border-block-end: var(--hair) solid color-mix(in srgb, var(--black) 26%, var(--cream));
 }
 
 .plate:nth-child(even) {
-  padding-inline: clamp(1.25rem, 2.4vw, 2.25rem) 0;
-  border-inline-start: var(--hair) solid var(--contour);
+  padding-inline: var(--s-6) 0;
+  border-inline-start: var(--hair) solid var(--black);
 }
 
 .plate__top {
@@ -34,89 +72,107 @@
 
 .plate__ref {
   margin: 0;
-  padding-block-start: 0.25rem;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
+  padding-block-start: 0.2rem;
+  color: color-mix(in srgb, var(--black) 62%, var(--cream));
 }
 
 .plate__seal {
   flex: none;
   inline-size: 72px;
   block-size: 72px;
+  --seal-line: color-mix(in srgb, var(--black) 30%, transparent);
+  --seal-ink: var(--black);
+  --seal-mark: var(--ming);
 }
 
 .plate__name {
-  margin: 0.65rem 0 0;
+  margin: var(--s-3) 0 0;
   font-family: var(--font-display);
-  font-size: var(--step-3);
-  font-weight: 500;
-  font-stretch: var(--width-body);
-  line-height: 1.05;
-  letter-spacing: var(--tracking-display);
-  color: var(--ink);
+  font-size: var(--fs-h3);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: var(--black);
   overflow-wrap: anywhere;
 }
 
 .plate__claim {
-  max-inline-size: 62ch;
-  margin-block-start: 0.55rem;
-  font-size: var(--step-0);
-  line-height: 1.45;
-  color: var(--ink-2);
+  max-inline-size: 44ch;
+  margin-block-start: var(--s-3);
+  font-family: var(--font-text);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--black) 84%, var(--cream));
 }
 
 .plate__proof {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.15rem 0.5rem;
-  margin-block: 1rem 0;
-  padding-block-start: 0.65rem;
-  border-block-start: var(--hair) solid var(--contour-soft);
+  gap: 0.2rem 0.5rem;
+  margin: var(--s-4) 0 0;
+  padding-block-start: var(--s-3);
+  border-block-start: var(--hair) solid var(--ming);
 }
 
 .plate__proof-label {
-  color: var(--ink-3);
+  color: var(--black);
 }
 
 .plate__proof-text {
   font-family: var(--font-mono);
-  font-size: var(--step--1);
+  font-size: var(--fs-data);
   line-height: 1.4;
-  letter-spacing: var(--tracking-mono);
-  color: var(--ink);
+  letter-spacing: 0.01em;
+  color: var(--black);
 }
 
 .plate__meta {
   display: grid;
-  gap: 0.35rem;
-  margin: 0.9rem 0 0;
+  gap: 0.3rem;
+  margin: var(--s-4) 0 0;
 }
 
 .plate__meta-row {
   display: grid;
-  grid-template-columns: 4.75rem minmax(0, 1fr);
-  column-gap: 0.75rem;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  column-gap: var(--s-3);
   align-items: baseline;
 }
 
 .plate__meta-row dt {
   margin: 0;
+  color: color-mix(in srgb, var(--black) 64%, var(--cream));
 }
 
 .plate__meta-row dd {
   margin: 0;
+  color: var(--black);
   overflow-wrap: anywhere;
-  color: var(--ink-2);
 }
 
 .plate__repo {
   align-self: flex-start;
-  margin-block-start: 0.85rem;
-  color: var(--ink);
+  margin-block-start: var(--s-4);
+  border-color: var(--black);
+  color: var(--black);
 }
 
-/* Mobile: one column, rules only between rows. */
+@media (hover: hover) and (pointer: fine) {
+  .work .rect-btn--outline:hover {
+    background-color: var(--black);
+    border-color: var(--black);
+    color: var(--cream);
+  }
+}
+
+.work .rect-btn--outline:focus-visible {
+  background-color: var(--black);
+  border-color: var(--black);
+  color: var(--cream);
+}
+
 @media (max-width: 760px) {
   .plates {
     grid-template-columns: minmax(0, 1fr);
@@ -130,22 +186,13 @@
 }
 
 /* --------------------------------------------------------------------------
-   Annex — the one assumed wall, 20 lines in two columns on sunk ground
+   Annex — 20 repositories, 2 columns, mono 13px, ming leaders
    ------------------------------------------------------------------------ */
 
 .annex {
-  margin-block-start: clamp(3rem, 6vw, 5rem);
-  margin-inline: calc(var(--gutter) * -1);
-  padding-inline: var(--gutter);
-  padding-block: clamp(1.75rem, 3.5vw, 2.75rem);
-  background-color: var(--ground-sunk);
-  border-block: var(--hair) solid var(--contour);
-}
-
-.annex__inner {
-  inline-size: 100%;
-  max-inline-size: var(--field-wide);
-  margin-inline: auto;
+  margin-block-start: var(--s-9);
+  padding-block-start: var(--s-5);
+  border-block-start: var(--hair) solid var(--black);
 }
 
 .annex__head {
@@ -156,12 +203,13 @@
   gap: var(--s-2) var(--s-5);
   padding-block-end: var(--s-3);
   margin-block-end: var(--s-4);
-  border-block-end: var(--hair) solid var(--ink);
+  border-block-end: var(--hair) solid var(--black);
 }
 
 .annex__title {
   margin: 0;
-  color: var(--ink);
+  color: var(--black);
+  font-weight: 500;
 }
 
 .annex__meta {
@@ -173,11 +221,19 @@
 
 .annex__meta p {
   margin: 0;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-small);
+  color: color-mix(in srgb, var(--black) 72%, var(--cream));
 }
 
-.annex__legend {
-  color: var(--ink-2);
+.annex__meta .annex__legend {
+  color: var(--black);
   white-space: nowrap;
+}
+
+.annex__legend span {
+  color: var(--ming);
 }
 
 .annex__list {
@@ -191,8 +247,8 @@
 .annex__item {
   min-inline-size: 0;
   padding-block: 0.45rem 0.5rem;
-  border-block-end: var(--hair) solid var(--contour-soft);
-  color: var(--ink-2);
+  border-block-end: var(--hair) solid color-mix(in srgb, var(--black) 22%, var(--cream));
+  color: color-mix(in srgb, var(--black) 78%, var(--cream));
   transition: opacity var(--t-state) var(--ease-state);
 }
 
@@ -201,51 +257,46 @@
   align-items: baseline;
   gap: 0.35rem;
   font-family: var(--font-mono);
-  font-size: var(--step--1);
+  font-size: var(--fs-data);
   line-height: 1.35;
-  letter-spacing: var(--tracking-mono);
+  letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
 }
 
 .annex__mark {
   flex: none;
   inline-size: 0.95rem;
-  color: var(--ink);
-  font-size: 0.72em;
+  color: var(--ming);
 }
 
 .annex__name {
   flex: none;
-  color: var(--ink);
+  color: var(--black);
   font-weight: 500;
 }
 
 .annex__item:not([data-featured='true']) .annex__name {
-  color: var(--ink-2);
+  color: color-mix(in srgb, var(--black) 86%, var(--cream));
   font-weight: 400;
-}
-
-.annex__leader {
-  min-inline-size: 1rem;
 }
 
 .annex__year {
   flex: none;
-  color: var(--ink-3);
+  color: color-mix(in srgb, var(--black) 64%, var(--cream));
 }
 
 .annex__claim {
   margin: 0.1rem 0 0 1.3rem;
   font-family: var(--font-mono);
-  font-size: var(--step--1);
+  font-size: var(--fs-data);
   line-height: 1.4;
-  letter-spacing: var(--tracking-mono);
-  color: var(--ink-3);
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--black) 68%, var(--cream));
 }
 
-/* Plate ↔ annex correspondence: active line to ink, the rest to 40 %. */
+/* Plate ↔ annex correspondence: active line to black, the rest to 35 %. */
 .annex__list[data-active='true'] .annex__item {
-  opacity: 0.4;
+  opacity: 0.35;
 }
 
 .annex__list[data-active='true'] .annex__item[data-match='true'] {
@@ -255,7 +306,7 @@
 .annex__item[data-match='true'] .annex__name,
 .annex__item[data-match='true'] .annex__claim,
 .annex__item[data-match='true'] .annex__year {
-  color: var(--ink);
+  color: var(--black);
 }
 
 @media (prefers-reduced-motion: reduce) {

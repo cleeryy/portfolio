@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useLang } from '../../lib/i18n'
-import { initSectionRig } from '../../lib/reveal'
+import { initChapterReveal } from '../../lib/reveal'
 import { chapterRef } from '../../lib/chapters'
 import { inventory } from '../../content/inventory'
 import { site } from '../../content/site'
@@ -27,19 +27,17 @@ export default function Work() {
   useLayoutEffect(() => {
     const root = rootRef.current
     if (!root) return
-    const rig = initSectionRig(root)
-    return () => rig.dispose()
+    return initChapterReveal(root)
   }, [])
 
   const projects = site.work.projects
 
   return (
     <section className="chapter work" id="work" aria-labelledby="work-title" ref={rootRef}>
-      <span className="rig-tick" data-rig-tick="" aria-hidden="true" />
-
+      <div className="chapter__reveal">
       <div className="chapter__inner">
         <header className="chapter__head">
-          <p className="chapter__ref label" data-rig-ref="">
+          <p className="chapter__ref label">
             {chapterRef('work')}
           </p>
           <SplitText
@@ -62,6 +60,7 @@ export default function Work() {
         <RepoAnnex rows={inventory.annex.rows} activeSlug={activeSlug} />
 
         <SourceLine text={pick(site.work.source)} />
+      </div>
       </div>
     </section>
   )

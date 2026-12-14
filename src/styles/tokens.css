@@ -1,162 +1,123 @@
 /* ============================================================================
-   tokens.css — cleeryy portfolio, the dossier
+   tokens.css — cleeryy portfolio, v12 (Monument language)
    ----------------------------------------------------------------------------
-   The survey sheet became an operating dossier: same paper, same ink, same
-   mono, but five dated chapters and one moving thing — what the reader asks
-   to see. Every value below is a surface, an ink, or a measured step; the one
-   accent is a state (available / selected / focus), never a decoration.
+   The palette, type and motion contract from MONUMENT-REF.md:
+   maroon ground, orange signal, cream paper/text, black band, thunderbird rail,
+   ming data accent, tan contact band. Flat blocks, square corners, no shadows.
 
-   Palette: pale sage ground, drafting ink, one cool crimson, one ink band.
-   Nothing here is a terminal green or a cream editorial tint.
+   Root font-size is fluid like monument.tv so the rem scale lands at
+   ~12px desktop, 16px tablet and 16.64px at 390px.
    ========================================================================== */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* --------------------------------------------------------------------------
-     COLOUR
-     ------------------------------------------------------------------------ */
+  /* Palette exacte (MONUMENT-REF §1) */
+  --maroon: #760000;
+  --orange: #f85e34;
+  --cream: #eee3d1;
+  --black: #020202;
+  --thunderbird: #ce1f1a;
+  --ming: #3b758b;
+  --tan: #f8a351;
+  --piper: #bd6623;
 
-  /* The plotting sheet. Pale sage-grey, deliberately cool. */
-  --ground: #e7e9e2;
+  /* Semantic defaults (dark maroon chapters; themes override locally) */
+  --bg: var(--maroon);
+  --fg: var(--cream);
+  --fg-soft: color-mix(in srgb, var(--cream) 78%, var(--maroon));
+  --fg-quiet: color-mix(in srgb, var(--cream) 68%, var(--maroon));
+  --rule: color-mix(in srgb, var(--cream) 22%, var(--maroon));
+  --rule-strong: var(--cream);
+  --accent: var(--orange);
+  --accent-ink: var(--black);
+  --focus: var(--orange);
 
-  /* One step lighter — a slip laid on the sheet (receipts, raised plates). */
-  --ground-raised: #eef0ea;
+  /* Type — Anton display, Newsreader 500 serif, Archivo, Spline mono data */
+  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-text: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Spline Sans Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  /* One step down — the annex of repositories. */
-  --ground-sunk: #dde1d8;
+  /* Mobile fluid scale (root ≈ 16.64px at 390, 16px at 768) */
+  --fs-cover: 3rem;
+  --fs-display: 4.25rem;
+  --fs-band: 2.35rem;
+  --fs-h3: 2rem;
+  --fs-lead: 2rem;
+  --fs-sub: 1.5rem;
+  --fs-body: 1rem;
+  --fs-small: 0.85rem;
+  --fs-label: 0.75rem;
+  --fs-data: 0.82rem;
+  --fs-btn: 0.95rem;
 
-  /* Drafting ink. Near-black with a green cast. Never #000. */
-  --ink: #131c19;
-  --ink-2: #3f4c47;
-  --ink-3: #55625d;
+  --lh-display: 0.86;
+  --lh-body: 1.4;
 
-  /* The graticule: the hairline grid under everything, and every rule. */
-  --contour: #b2bcb1;
-  --contour-soft: #cbd2c8;
-
-  /* The one dark band: chapter 03, cut top and bottom. */
-  --deep: #07160f;
-  --deep-2: #0e2419;
-  --deep-ink: #dbe7dd;
-  --deep-ink-2: #93ab9b;
-
-  /* ACCENT — a state. Grease-pencil crimson for available / selected / focus.
-     Never body copy, never a large fill. Rationed to three marks a screen. */
-  --mark: #bf1f34;
-  --mark-wash: rgb(191 31 52 / 10%);
-
-  /* The same state on the deep band. Lightened until it measures: 4.13:1 on
-     --deep and 3.63:1 on --deep-2, both above the 3:1 non-text floor. */
-  --mark-on-deep: #d93a4e;
-
-  /* --------------------------------------------------------------------------
-     SEMANTIC ALIASES
-     ------------------------------------------------------------------------ */
-  --surface: var(--ground);
-  --surface-raised: var(--ground-raised);
-  --rule: var(--contour);
-  --rule-strong: var(--ink);
-  --text: var(--ink);
-  --text-soft: var(--ink-2);
-  --text-quiet: var(--ink-3);
-  --focus: var(--mark);
-
-  /* --------------------------------------------------------------------------
-     TYPE
-     Archivo — grotesque with a width axis; the display and body face.
-     Spline Sans Mono — the facts: values, statuses, dates, VLANs, CVEs.
-     ------------------------------------------------------------------------ */
-  --font-display: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-text: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-mono: 'Spline Sans Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo,
-    Consolas, monospace;
-
-  /* Width axis positions for Archivo (variable, 75%–115%). */
-  --width-plate: 112%;
-  --width-heading: 104%;
-  --width-body: 100%;
-
-  /* Weights. */
-  --w-light: 340;
-  --w-regular: 400;
-  --w-medium: 500;
-  --w-semi: 580;
-  --w-strong: 600;
-
-  /* Scale. No intermediate sizes are invented in components. */
-  --step--2: 0.6875rem; /* 11px  labels, derivations, source */
-  --step--1: 0.8125rem; /* 13px  operational data, annex */
-  --step-0: 1rem; /* 16px  body */
-  --step-1: 1.125rem; /* 18px  lead */
-  --step-2: clamp(1.25rem, 1.1rem + 0.62vw, 1.5rem); /* 20 → 24 */
-  --step-3: clamp(1.5rem, 1.19rem + 1.24vw, 2.125rem); /* 24 → 34  H3 */
-  --step-4: clamp(2rem, 1.32rem + 2.6vw, 3.25rem); /* 32 → 52 */
-  --step-5: clamp(2.5rem, 1.5rem + 4vw, 4.5rem); /* 40 → 72 */
-  --step-6: clamp(3.5rem, 14.5vw, 9.5rem); /* 56 → 152  H1 */
-
-  --leading-none: 0.92;
-  --leading-tight: 1.06;
-  --leading-snug: 1.28;
-  --leading-body: 1.55;
-
-  --tracking-plate: -0.045em;
-  --tracking-display: -0.028em;
-  --tracking-body: -0.006em;
-  --tracking-mono: 0.02em;
-
-  --measure: 62ch;
-  --measure-lead: 46ch;
-
-  /* --------------------------------------------------------------------------
-     SPACE — a 4px base.
-     ------------------------------------------------------------------------ */
+  /* Space (rem, follows the fluid root) */
   --s-1: 0.25rem;
   --s-2: 0.5rem;
   --s-3: 0.75rem;
   --s-4: 1rem;
   --s-5: 1.5rem;
   --s-6: 2rem;
-  --s-7: 3rem;
-  --s-8: 4.5rem;
-  --s-9: 7rem;
-  --s-10: 10rem;
+  --s-7: 2.5rem;
+  --s-8: 3rem;
+  --s-9: 4.5rem;
+  --s-10: 6rem;
 
-  /* Page gutter: the sheet margin. Collapses on small screens, never to zero. */
-  --gutter: clamp(1.25rem, 4.2vw, 4.5rem);
-  /* Chapter rhythm. */
-  --chapter-gap: clamp(3.5rem, 8vw, 7.5rem);
-  --block-gap: 2rem;
-  --row-gap: 1rem;
+  /* Layout — mobile: top bar, no rail, no clock */
+  --edge: 0.5rem;
+  --rail-w: 0rem;
+  --content-left: 1.25rem;
+  --content-right: 1.25rem;
+  --content-top: 4.75rem;
+  --content-bottom: 3rem;
+  --clock-space: 0rem;
+  --section-pad: 4rem;
+  --topbar-h: 2.75rem;
 
-  /* Fixed bar height. */
-  --nav-h: 4rem;
-  --nav-h-compact: 3.5rem;
-
-  /* --------------------------------------------------------------------------
-     MOTION — three durations, two curves, no ambient loop.
-     140 ms hover / rule; 280 ms state; 900 ms chapter entry.
-     ------------------------------------------------------------------------ */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-state: cubic-bezier(0.33, 1, 0.68, 1);
-
-  --t-fast: 140ms;
-  --t-state: 280ms;
+  /* Motion — Monument language (ref §5) */
+  --ease-hover: cubic-bezier(0.5, 1, 0.89, 1);
+  --ease-state: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-hover: 320ms;
+  --t-state: 500ms;
   --t-enter: 900ms;
 
-  /* --------------------------------------------------------------------------
-     GEOMETRY — square corners.
-     ------------------------------------------------------------------------ */
-  --r-0: 0;
   --hair: 1px;
-  --hair-strong: 1.5px;
 
-  /* --------------------------------------------------------------------------
-     LAYERS
-     ------------------------------------------------------------------------ */
-  --z-sheet: 0;
-  --z-content: 2;
-  --z-nav: 60;
-  --z-grain: 90;
+  /* Layers */
+  --z-content: 1;
+  --z-clock: 70;
+  --z-rail: 100;
+  --z-overlay: 90;
   --z-skip: 120;
+}
+
+@media (min-width: 1025px) {
+  :root {
+    --fs-cover: min(10.5rem, 17vh);
+    --fs-display: min(15rem, 22vh);
+    --fs-band: min(6.5rem, 12vh);
+    --fs-h3: 4rem;
+    --fs-lead: 3.25rem;
+    --fs-sub: 2rem;
+    --fs-body: 1.375rem;
+    --fs-small: 1.0417rem;
+    --fs-label: 0.9167rem;
+    --fs-data: 1.0833rem;
+    --fs-btn: 1.25rem;
+
+    --edge: 1.25rem;
+    --rail-w: 5.5rem;
+    --content-left: 8.75rem;
+    --content-right: 6.25rem;
+    --content-top: 2.5rem;
+    --content-bottom: 2.5rem;
+    --clock-space: 5.5rem;
+    --section-pad: 4rem;
+    --topbar-h: 0rem;
+  }
 }

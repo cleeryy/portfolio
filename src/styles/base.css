@@ -1,13 +1,26 @@
 /* ============================================================================
-   base.css — cleeryy portfolio, the dossier
+   base.css — cleeryy portfolio, v12
    ----------------------------------------------------------------------------
-   Reset, page type, links, focus, selection, scrollbars, Lenis interplay,
-   reduced motion, and the printed field every chapter lays into.
+   Reset, fluid root (≈12px desktop → 16.64px at 390), page type, focus,
+   scrollbars, Lenis, reduced motion. Palette and sizes live in tokens.css.
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   1. Reset
-   ------------------------------------------------------------------------ */
+/* Fluid root — same construction as monument.tv (ref §2). */
+html {
+  font-size: 4.2666666667vw;
+}
+
+@media (min-width: 600px) {
+  html {
+    font-size: 2.0833333333vw;
+  }
+}
+
+@media (min-width: 1025px) {
+  html {
+    font-size: min(0.8333333333vw, 0.8333333333vh * 2.3);
+  }
+}
 
 *,
 *::before,
@@ -20,34 +33,26 @@
 }
 
 html {
-  /* The sheet: one ground plus one static radial so the plate has thickness
-     at its edges (-2% ink). No canvas, no ticker at rest. */
-  background-color: var(--ground);
-  background-image: radial-gradient(
-    120% 95% at 50% 35%,
-    transparent 58%,
-    rgb(19 28 25 / 0.02) 100%
-  );
-  background-attachment: fixed;
+  background-color: var(--maroon);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scrollbar-color: var(--ink-3) var(--ground);
+  scrollbar-color: var(--orange) var(--maroon);
   scrollbar-width: thin;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
   min-height: 100svh;
-  background-color: transparent;
-  color: var(--text);
+  background-color: var(--maroon);
+  color: var(--cream);
   font-family: var(--font-text);
-  font-size: var(--step-0);
-  font-weight: var(--w-regular);
-  font-stretch: var(--width-body);
-  line-height: var(--leading-body);
-  letter-spacing: var(--tracking-body);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: var(--lh-body);
+  letter-spacing: -0.01em;
   font-kerning: normal;
   font-variant-ligatures: common-ligatures contextual;
+  -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   overflow-x: clip;
 }
@@ -80,6 +85,12 @@ button {
   -webkit-user-select: none;
 }
 
+a {
+  color: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
 ul,
 ol {
   padding: 0;
@@ -91,70 +102,42 @@ ol {
 }
 
 /* --------------------------------------------------------------------------
-   2. Type
+   Type primitives
    ------------------------------------------------------------------------ */
 
 h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-display);
-  font-weight: var(--w-semi);
-  font-stretch: var(--width-heading);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
-  text-wrap: balance;
-}
-
-h1,
-h2 {
-  text-wrap: pretty;
+  font-weight: 400;
 }
 
 p {
   text-wrap: pretty;
 }
 
-strong,
-b {
-  font-weight: var(--w-semi);
-  color: var(--text);
+.label {
+  font-family: var(--font-text);
+  font-size: var(--fs-label);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: inherit;
 }
 
-/* Operational data: values, statuses, dates, VLANs, CVEs. */
 .mono {
   font-family: var(--font-mono);
-  font-size: var(--step--1);
-  font-weight: var(--w-regular);
-  letter-spacing: var(--tracking-mono);
+  font-size: var(--fs-data);
+  font-weight: 400;
+  letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
   line-height: 1.4;
-  color: var(--text-soft);
-}
-
-/* Labels: never prose, never tracked caps. 11px mono. */
-.label {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  font-weight: var(--w-regular);
-  letter-spacing: var(--tracking-mono);
-  line-height: 1.3;
-  color: var(--text-quiet);
-}
-
-/* --------------------------------------------------------------------------
-   3. Links
-   ------------------------------------------------------------------------ */
-
-a {
   color: inherit;
-  text-decoration-thickness: var(--hair);
-  text-underline-offset: 0.22em;
-  text-decoration-color: currentColor;
 }
 
 /* --------------------------------------------------------------------------
-   4. Focus — visible on every surface, keyboard only, never removed
+   Focus — 2px ring, never removed
    ------------------------------------------------------------------------ */
 
 :focus {
@@ -167,12 +150,6 @@ a {
   border-radius: 0;
 }
 
-.on-deep :focus-visible {
-  outline-color: var(--mark-on-deep);
-}
-
-/* Headings receive focus programmatically after an anchor jump; keep the
-   ring available for keyboards but do not draw a box on a plain mouse jump. */
 [data-anchor-title]:focus {
   outline: none;
 }
@@ -182,22 +159,13 @@ a {
   outline-offset: 4px;
 }
 
-/* --------------------------------------------------------------------------
-   5. Selection
-   ------------------------------------------------------------------------ */
-
 ::selection {
-  background-color: var(--mark);
-  color: var(--ground);
-}
-
-.on-deep ::selection {
-  background-color: var(--mark-on-deep);
-  color: var(--deep);
+  background-color: var(--orange);
+  color: var(--black);
 }
 
 /* --------------------------------------------------------------------------
-   6. Scrollbar
+   Scrollbar
    ------------------------------------------------------------------------ */
 
 ::-webkit-scrollbar {
@@ -206,21 +174,17 @@ a {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--ground);
+  background: var(--maroon);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--contour);
-  border: 3px solid var(--ground);
+  background: var(--orange);
+  border: 2px solid var(--maroon);
   border-radius: 0;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--ink-3);
-}
-
 /* --------------------------------------------------------------------------
-   7. Smooth-scroll interplay (Lenis)
+   Lenis + overlay scroll lock
    ------------------------------------------------------------------------ */
 
 html.has-smooth-scroll {
@@ -248,28 +212,13 @@ html.lenis body {
   pointer-events: none;
 }
 
-/* --------------------------------------------------------------------------
-   8. The one dark band
-   ------------------------------------------------------------------------ */
-
-.on-deep {
-  --surface: var(--deep);
-  --surface-raised: var(--deep-2);
-  --text: var(--deep-ink);
-  --text-soft: var(--deep-ink-2);
-  --text-quiet: var(--deep-ink-2);
-  --rule: #2b3733;
-  /* The accent is a state everywhere: on ink it is the measured lightened
-     crimson, so focus, selection and the stamp stay legible. */
-  --mark: var(--mark-on-deep);
-  --focus: var(--mark-on-deep);
-  --mark-wash: rgb(217 58 78 / 16%);
-  color: var(--text);
-  background-color: var(--deep);
+html.menu-open,
+html.menu-open body {
+  overflow: hidden;
 }
 
 /* --------------------------------------------------------------------------
-   9. Utilities
+   Utilities
    ------------------------------------------------------------------------ */
 
 .sr-only {
@@ -286,61 +235,54 @@ html.lenis body {
 
 .skip-link {
   position: fixed;
-  top: var(--s-3);
-  left: var(--s-3);
+  top: var(--s-2);
+  left: var(--s-2);
   z-index: var(--z-skip);
-  padding: var(--s-2) var(--s-4);
-  background: var(--ink);
-  color: var(--ground);
-  font-size: var(--step--1);
-  font-weight: var(--w-medium);
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: var(--s-3) var(--s-5);
+  background: var(--cream);
+  color: var(--maroon);
+  font-family: var(--font-text);
+  font-size: var(--fs-small);
+  font-weight: 500;
   text-decoration: none;
   transform: translateY(-200%);
-  transition: transform var(--t-fast) var(--ease-out);
+  transition: transform var(--t-hover) var(--ease-hover);
 }
 
 .skip-link:focus-visible {
   transform: translateY(0);
-  outline-color: var(--ground);
+  outline-color: var(--orange);
 }
 
-/* The printed field: every chapter centres in 72rem; only the map and the
-   repository annex widen to 86rem. */
-:root {
-  --field: 72rem;
-  --field-wide: 86rem;
-  --field-start: max(var(--gutter), calc((100% - var(--field)) / 2));
-  --field-width: min(var(--field), calc(100% - (var(--gutter) * 2)));
+/* Shared clickable underline that draws in ~0.3s (ref §5). */
+.underline {
+  position: relative;
+  display: inline;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  padding-bottom: 0.12em;
+  transition: background-size var(--t-hover) var(--ease-hover);
 }
 
-/* --------------------------------------------------------------------------
-   10. Touch baseline
-   ------------------------------------------------------------------------ */
-
-a,
-button,
-[role='button'],
-summary,
-label {
-  -webkit-tap-highlight-color: transparent;
+.underline:hover,
+.underline:focus-visible,
+.underline[aria-current] {
+  background-size: 100% 1px;
 }
 
-a,
-[role='button'],
-summary {
-  touch-action: manipulation;
-}
-
-@media (pointer: coarse) {
-  input,
-  textarea,
-  select {
-    font-size: 16px;
+@media (hover: none) {
+  .underline {
+    background-size: 100% 1px;
   }
 }
 
 /* --------------------------------------------------------------------------
-   11. Reduced motion — final states, no motion
+   Reduced motion — final states, no motion
    ------------------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: reduce) {

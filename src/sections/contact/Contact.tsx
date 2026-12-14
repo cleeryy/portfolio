@@ -1,11 +1,11 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useLang } from '../../lib/i18n'
-import { initSectionRig } from '../../lib/reveal'
+import { initChapterReveal } from '../../lib/reveal'
 import { chapterRef } from '../../lib/chapters'
 import { inventory } from '../../content/inventory'
 import { site } from '../../content/site'
-import SplitText from '../../ui/SplitText'
 import { ui } from '../../ui/copy'
+import Arrow from '../../ui/Arrow'
 import StatusStamp from '../../chrome/StatusStamp'
 import CopyEmail from './CopyEmail'
 import './contact.css'
@@ -23,107 +23,189 @@ function MailAddress({ email }: { email: string }) {
 }
 
 /* ============================================================================
-   Contact — chapter 05, convert
+   Contact — chapter 05, three full-width accordion bands + receipt
    ----------------------------------------------------------------------------
-   Left: the status in four lines (school, start, place, rhythm) and the four
-   live addresses (email + copy, github, tryhackme, blog) with dotted leaders.
-   The CV slot is filtered out while `contact.cv` is null — hidden, not broken.
-
-   Right: the receipt derived from `site.contact.docket` — six rows, the
-   filled total, the `complet` stamp, perforated foot and barcode. It is fed
-   out by `data-reveal-print`. The footer wordmark lives in Footer.tsx.
+   Band 1 (maroon/orange) CONTACT: email + copier + socials.
+   Band 2 (ming/cream) CV: cv (pdf) — only rendered when contact.cv exists.
+   Band 3 (tan/black) ALTERNANCE: the four status lines.
+   Below: the cream receipt (derived docket, total la lettre 01, complet stamp,
+   perforated foot, barcode) printed on arrival.
    ========================================================================== */
 
 export default function Contact() {
   const { pick } = useLang()
   const rootRef = useRef<HTMLElement | null>(null)
+  const [open, setOpen] = useState<number | null>(0)
 
   useLayoutEffect(() => {
     const root = rootRef.current
     if (!root) return
-    const rig = initSectionRig(root)
-    return () => rig.dispose()
+    return initChapterReveal(root)
   }, [])
 
   const status = site.contact.status
   const docket = site.contact.docket
   const links = site.profile.links.filter((link) => link.href !== null)
+  const emailLink = links.find((link) => link.id === 'email')
+  const cvLink = links.find((link) => link.id === 'cv')
+  const socials = links.filter((link) => link.id !== 'email' && link.id !== 'cv')
   const email = inventory.contact.email
   const stampText = pick(docket.stamp)
+  const cvLabel = cvLink?.label ?? 'cv'
+
+  const toggle = (index: number) => {
+    setOpen((previous) => (previous === index ? null : index))
+  }
+
+  const panelProps = (index: number) => {
+    const isOpen = open === index
+    return {
+      className: 'ct__panel',
+      id: `ct-panel-${index}`,
+      'data-open': isOpen ? 'true' : 'false',
+      'aria-hidden': !isOpen,
+      inert: !isOpen,
+    } as const
+  }
 
   return (
     <section className="chapter ct" id="contact" aria-labelledby="contact-title" ref={rootRef}>
-      <span className="rig-tick" data-rig-tick="" aria-hidden="true" />
-
-      <div className="chapter__inner">
-        <header className="chapter__head">
-          <p className="chapter__ref label" data-rig-ref="">
-            {chapterRef('contact')}
-          </p>
-          <SplitText
-            as="h2"
-            id="contact-title"
-            className="chapter__title"
-            text={pick(site.contact.title)}
-          />
-          <p className="chapter__lead" data-reveal-block="">
+      <div className="chapter__reveal">
+        <div className="ct__top">
+          <p className="chapter__ref label">{chapterRef('contact')}</p>
+          <p className="chapter__lead ct__lead" data-reveal-block="">
             {pick(site.contact.lead)}
           </p>
-        </header>
+        </div>
 
-        <div className="ct__body">
-          <div className="ct__left">
-            <dl className="ct__status" data-reveal-block="">
-              <div className="ct__status-row">
-                <dt className="label">{pick(ui.school)}</dt>
-                <dd className="mono">{status.school}</dd>
-              </div>
-              <div className="ct__status-row">
-                <dt className="label">{pick(ui.start)}</dt>
-                <dd className="mono">{pick(status.start)}</dd>
-              </div>
-              <div className="ct__status-row">
-                <dt className="label">{pick(ui.place)}</dt>
-                <dd className="mono">{status.place}</dd>
-              </div>
-              <div className="ct__status-row">
-                <dt className="label">{pick(ui.rhythm)}</dt>
-                <dd className="mono">{pick(status.rhythm)}</dd>
-              </div>
-            </dl>
+        <div className="ct__bands">
+          <div className="ct__band ct__band--contact" data-open={open === 0 ? 'true' : 'false'}>
+            <h2 className="ct__band-heading" id="contact-title">
+              <button
+                type="button"
+                className="ct__band-btn"
+                aria-expanded={open === 0}
+                aria-controls="ct-panel-0"
+                onClick={() => toggle(0)}
+              >
+                <span className="ct__band-word">{pick(site.contact.title)}</span>
+                <Arrow className="ct__band-arrow" />
+              </button>
+            </h2>
 
-            <ul className="ct__links" data-reveal-block="">
-              {links.map((link) => {
-                const href = link.href ?? undefined
-                const external = link.id !== 'email'
-                return (
-                  <li className="ct__link-row" key={link.id}>
-                    <span className="ct__link-key label">{link.label}</span>
-                    <a
-                      className="ct__link-value"
-                      href={href}
-                      {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                    >
-                      {link.id === 'email' ? (
-                        <MailAddress email={pick(link.note)} />
-                      ) : (
-                        pick(link.note)
-                      )}
-                    </a>
-                    <span className="leader" aria-hidden="true" />
-                    {link.id === 'email' ? (
-                      <CopyEmail email={email} />
-                    ) : (
-                      <span className="ct__link-arrow" aria-hidden="true">
-                        ↗
-                      </span>
+            <div {...panelProps(0)}>
+              <div className="ct__panel-inner">
+                <div className="ct__panel-content ct__contact">
+                  <div className="ct__email-row">
+                    {emailLink?.href ? (
+                      <a className="ct__email underline" href={emailLink.href}>
+                        <MailAddress email={pick(emailLink.note)} />
+                      </a>
+                    ) : null}
+                    <CopyEmail email={email} />
+                  </div>
+
+                  <ul className="ct__socials">
+                    {socials.map((link) =>
+                      link.href ? (
+                        <li className="ct__social-row" key={link.id}>
+                          <span className="label ct__social-label">{link.label}</span>
+                          <a
+                            className="ct__social-link underline"
+                            href={link.href}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {pick(link.note)}
+                          </a>
+                        </li>
+                      ) : null,
                     )}
-                  </li>
-                )
-              })}
-            </ul>
+                  </ul>
+                </div>
+              </div>
+            </div>
           </div>
 
+          {cvLink?.href ? (
+            <div className="ct__band ct__band--cv" data-open={open === 1 ? 'true' : 'false'}>
+              <p className="ct__band-heading">
+                <button
+                  type="button"
+                  className="ct__band-btn"
+                  aria-expanded={open === 1}
+                  aria-controls="ct-panel-1"
+                  onClick={() => toggle(1)}
+                >
+                  <span className="ct__band-word">{cvLabel}</span>
+                  <Arrow className="ct__band-arrow" />
+                </button>
+              </p>
+
+              <div {...panelProps(1)}>
+                <div className="ct__panel-inner">
+                  <div className="ct__panel-content">
+                    <div className="ct__cv-card">
+                      <a
+                        className="rect-btn rect-btn--black"
+                        href={cvLink.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        download
+                      >
+                        <span>{pick(ui.cvPdf)}</span>
+                        <Arrow />
+                      </a>
+                      <span className="label ct__cv-note">{pick(ui.cvNoteShort)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="ct__band ct__band--status" data-open={open === 2 ? 'true' : 'false'}>
+            <p className="ct__band-heading">
+              <button
+                type="button"
+                className="ct__band-btn"
+                aria-expanded={open === 2}
+                aria-controls="ct-panel-2"
+                onClick={() => toggle(2)}
+              >
+                <span className="ct__band-word">{pick(ui.bandStatus)}</span>
+                <Arrow className="ct__band-arrow" />
+              </button>
+            </p>
+
+            <div {...panelProps(2)}>
+              <div className="ct__panel-inner">
+                <div className="ct__panel-content">
+                  <dl className="ct__status">
+                    <div className="ct__status-row">
+                      <dt className="label">{pick(ui.school)}</dt>
+                      <dd className="mono">{status.school}</dd>
+                    </div>
+                    <div className="ct__status-row">
+                      <dt className="label">{pick(ui.start)}</dt>
+                      <dd className="mono">{pick(status.start)}</dd>
+                    </div>
+                    <div className="ct__status-row">
+                      <dt className="label">{pick(ui.place)}</dt>
+                      <dd className="mono">{status.place}</dd>
+                    </div>
+                    <div className="ct__status-row">
+                      <dt className="label">{pick(ui.rhythm)}</dt>
+                      <dd className="mono">{pick(status.rhythm)}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="ct__after">
           <aside className="receipt" aria-labelledby="receipt-title" data-reveal-print="">
             <header className="receipt__head">
               <span className="label receipt__place">{status.place}</span>

@@ -1,137 +1,186 @@
 /* ============================================================================
-   footer.css — the colophon
-   ----------------------------------------------------------------------------
-   The sheet's last trim: the giant wordmark cropped by the bottom edge,
-   behind the credit, the way back up, and the last source line.
+   footer.css — black footer, motif, giant wordmark, big email, source line
    ========================================================================== */
 
 .clp {
+  --focus: var(--orange);
   position: relative;
   overflow: hidden;
-  overflow: clip;
-  padding-inline: var(--gutter);
-  padding-block: var(--s-6) clamp(3rem, 9vw, 8rem);
-  padding-block-end: max(clamp(3rem, 9vw, 8rem), env(safe-area-inset-bottom, 0px));
-  border-top: var(--hair) solid var(--rule);
-  background-color: transparent;
+  padding: var(--section-pad) var(--content-right) 1.5rem var(--content-left);
+  background-color: var(--black);
+  color: var(--cream);
+}
+
+.clp__motif {
+  color: var(--cream);
+  opacity: 0.26;
 }
 
 .clp__inner {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'credit top'
-    'source source';
-  align-items: baseline;
-  column-gap: var(--s-6);
-  row-gap: var(--s-4);
-  inline-size: 100%;
-  max-inline-size: var(--field);
-  margin-inline: auto;
-  padding-block-start: var(--s-3);
-  border-top: var(--hair) solid var(--ink);
-}
-
-.clp__ghost {
-  position: absolute;
-  inset-block-end: -0.2em;
-  inset-inline-start: var(--gutter);
-  z-index: 0;
-  font-family: var(--font-display);
-  font-stretch: var(--width-plate);
-  font-size: clamp(6rem, 25vw, 23rem);
-  font-weight: var(--w-semi);
-  line-height: 0.72;
-  letter-spacing: var(--tracking-plate);
-  color: var(--ink);
-  opacity: 0.055;
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-}
-
-.clp__credit {
-  grid-area: credit;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem 0.75rem;
-  margin: 0;
-  font-size: var(--step--1);
-  line-height: 1.3;
-  color: var(--text-soft);
-}
-
-.clp__year {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: var(--tracking-mono);
-  color: var(--text-quiet);
 }
 
 .clp__top {
-  grid-area: top;
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-  padding-block: 0.35rem;
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  line-height: 1.3;
-  letter-spacing: var(--tracking-mono);
-  color: var(--ink);
-  text-decoration: none;
-  --roll-rule: var(--contour);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  column-gap: var(--s-8);
+  align-items: start;
 }
 
-.clp__top .roll::after {
-  background-color: var(--contour);
-  transition: background-color var(--t-fast) var(--ease-out);
+.clp__wordmark {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: min(12rem, 21vw);
+  font-weight: 400;
+  line-height: 0.78;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+  color: var(--cream);
+}
+
+.clp__cols {
+  display: flex;
+  gap: var(--s-8);
+  padding-block-start: var(--s-4);
+}
+
+.clp__col-title {
+  margin: 0 0 var(--s-3);
+  color: color-mix(in srgb, var(--cream) 62%, var(--black));
+}
+
+.clp__list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.clp__link {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  font-family: var(--font-display);
+  font-size: var(--fs-sub);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--cream);
+  transition: color var(--t-hover) var(--ease-hover);
+}
+
+.clp__link.underline {
+  padding-bottom: 0;
+  background-position: 0 calc(50% + 0.58em);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .clp__top:hover {
-    --roll-rule: var(--ink);
-  }
-
-  .clp__top:hover .roll::after {
-    background-color: var(--ink);
+  .clp__link:hover {
+    color: var(--orange);
   }
 }
 
-.clp__top:focus-visible .roll::after {
-  background-color: var(--ink);
+.clp__link:focus-visible {
+  color: var(--orange);
 }
 
-.clp__top[data-roll='plain'] {
-  text-decoration: underline;
-  text-decoration-thickness: var(--hair);
-  text-underline-offset: 0.26em;
+.clp__bottom {
+  display: grid;
+  gap: var(--s-6);
+  margin-block-start: var(--s-9);
 }
 
-.clp__source {
-  grid-area: source;
+.clp__email {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  font-family: var(--font-display);
+  font-size: min(4.5rem, 8.2vw);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--cream);
+  overflow-wrap: anywhere;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 calc(50% + 0.48em);
+  background-size: 0% 2px;
+  padding-bottom: 0;
+  transition:
+    background-size var(--t-hover) var(--ease-hover),
+    color var(--t-hover) var(--ease-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .clp__email:hover {
+    background-size: 100% 2px;
+    color: var(--orange);
+  }
+}
+
+.clp__email:focus-visible {
+  color: var(--orange);
+  background-size: 100% 2px;
+}
+
+.clp__meta {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.clp .source-line {
+  margin-block-start: 0;
+}
+
+.clp__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-5);
+}
+
+.clp__credit {
   margin: 0;
-  padding-block-start: var(--s-3);
-  border-block-start: var(--hair) solid var(--contour-soft);
+  font-weight: 400;
+  color: color-mix(in srgb, var(--cream) 70%, var(--black));
 }
 
-@media (max-width: 700px) {
-  .clp__inner {
-    grid-template-areas:
-      'credit credit'
-      'top top'
-      'source source';
-  }
+.clp__top-link {
+  font-family: var(--font-text);
+  font-size: var(--fs-small);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
 
+@media (max-width: 1024px) {
   .clp__top {
-    justify-self: start;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-6);
   }
 
-  .clp__ghost {
-    font-size: clamp(5rem, 28vw, 12rem);
+  .clp__wordmark {
+    font-size: min(5.5rem, 24vw);
+  }
+
+  .clp__cols {
+    gap: var(--s-6);
+    padding-block-start: 0;
+  }
+
+  .clp__bottom {
+    margin-block-start: var(--s-7);
+  }
+
+  .clp__email {
+    font-size: 1.6rem;
+  }
+
+  .clp__meta-row {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

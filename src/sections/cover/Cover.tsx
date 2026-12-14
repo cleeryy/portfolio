@@ -1,33 +1,59 @@
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { useLang } from '../../lib/i18n'
-import { scrollToAnchor } from '../../lib/anchors'
+import { anchorClick } from '../../lib/anchors'
 import { MOTION, prefersReducedMotion } from '../../lib/reveal'
 import { site } from '../../content/site'
-import SplitText from '../../ui/SplitText'
-import Ghost from '../../ui/Ghost'
-import RolloverLink from '../../ui/Rollover'
 import { ui } from '../../ui/copy'
+import Arrow from '../../ui/Arrow'
+import Motif from '../../ui/Motif'
 import StatusStamp from '../../chrome/StatusStamp'
 import Cartouche from './Cartouche'
 import './cover.css'
 
 /* ============================================================================
-   Cover — chapter 01, situate and state availability
+   Cover — chapter 01, the claim in three clipped colour layers
    ----------------------------------------------------------------------------
-   Kicker + crimson point, availability stamp (rotated −1.5°, `disponible` in
-   crimson), H1 with its static overprint, claim, one text action (the CV plate
-   renders only when a CV link exists), and the measured cartouche at the foot.
-
-   One intro timeline on mount: H1 out of its mask (900 ms), claim +80 ms,
-   cartouche cells +240 ms (80 ms apart), stamp 280 ms at +600 ms. Transform
-   and opacity only; reduced motion creates nothing and prints the final state.
+   Pure graphic composition: maroon ground, black patterned diagonal band,
+   orange patterned wedge. One accessible H1 (in the maroon zone) and two
+   aria-hidden copies clipped by the same diagonals: orange/maroon,
+   cream/pattern, black/orange. Short sticky pin (128svh desktop), no video.
    ========================================================================== */
+
+function ClaimLines({ text, heading = false }: { text: string; heading?: boolean }) {
+  const sentences = text.match(/[^.!?]+[.!?]+/g)?.map((part) => part.trim()) ?? [text]
+  const lines = sentences.flatMap((sentence, index) => {
+    const line = (
+      <span className="claim__line" key={index}>
+        <span className="claim__mask">
+          <span className="claim__inner" data-claim-line="">
+            {sentence}
+          </span>
+        </span>
+      </span>
+    )
+    return index < sentences.length - 1 ? [line, ' '] : [line]
+  })
+
+  if (heading) {
+    return (
+      <h1 className="cover__claim" id="cover-title">
+        {lines}
+      </h1>
+    )
+  }
+
+  return (
+    <div className="cover__claim" aria-hidden="true">
+      {lines}
+    </div>
+  )
+}
 
 export default function Cover() {
   const { pick } = useLang()
   const rootRef = useRef<HTMLElement | null>(null)
-
+  const claim = pick(site.profile.claim)
   const cvLink = site.profile.links.find((link) => link.id === 'cv' && link.href !== null)
   const stampWord = pick(ui.available)
   const stampText = `${stampWord} — ${pick(ui.alternance)} ${pick(site.profile.availability.start)}`
@@ -37,60 +63,42 @@ export default function Cover() {
     if (!root || prefersReducedMotion()) return
 
     const ctx = gsap.context(() => {
-      const ghost = root.querySelector<HTMLElement>('.cover__name')
-      const ink = root.querySelector<HTMLElement>('[data-ghost-ink]')
-      const claimUnits = gsap.utils.toArray<HTMLElement>('.cover__claim [data-split-unit]', root)
+      const lines = gsap.utils.toArray<HTMLElement>('[data-claim-line]', root)
+      const top = gsap.utils.toArray<HTMLElement>('[data-cover-top]', root)
+      const cells = gsap.utils.toArray<HTMLElement>('[data-cover-read]', root)
       const actions = root.querySelector<HTMLElement>('.cover__actions')
-      const stamp = root.querySelector<HTMLElement>('.cover__stamp')
-      const rhythm = root.querySelector<HTMLElement>('.cover__rhythm')
-      const cells = gsap.utils.toArray<HTMLElement>('[data-cartouche-cell]', root)
 
       const tl = gsap.timeline({ defaults: { ease: MOTION.ease } })
 
-      if (ink && ghost) {
+      if (lines.length > 0) {
         tl.fromTo(
-          ink,
-          { yPercent: MOTION.travel },
-          {
-            yPercent: 0,
-            duration: MOTION.duration,
-            ease: MOTION.ease,
-            onComplete: () => {
-              ghost.dataset.ghost = 'ready'
-            },
-          },
+          lines,
+          { yPercent: 112 },
+          { yPercent: 0, duration: 0.95, stagger: 0.07 },
           0,
         )
       }
 
-      if (claimUnits.length > 0) {
+      if (top.length > 0) {
         tl.fromTo(
-          claimUnits,
-          { yPercent: MOTION.travel },
-          { yPercent: 0, duration: MOTION.duration, stagger: MOTION.stagger },
+          top,
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 0.6, stagger: 0.07 },
           0.08,
         )
       }
 
       if (actions) {
-        tl.fromTo(actions, { opacity: 0 }, { opacity: 1, duration: MOTION.instrumentDuration }, 0.3)
+        tl.fromTo(actions, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5 }, 0.34)
       }
 
       if (cells.length > 0) {
         tl.fromTo(
           cells,
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: MOTION.instrumentDuration, stagger: 0.08 },
-          0.24,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.45, stagger: 0.05 },
+          0.28,
         )
-      }
-
-      if (stamp) {
-        tl.fromTo(stamp, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: MOTION.instrumentDuration }, 0.6)
-      }
-
-      if (rhythm) {
-        tl.fromTo(rhythm, { opacity: 0 }, { opacity: 1, duration: MOTION.instrumentDuration }, 0.66)
       }
     }, root)
 
@@ -99,47 +107,58 @@ export default function Cover() {
 
   return (
     <section className="cover" id="cover" aria-labelledby="cover-title" ref={rootRef}>
-      <div className="cover__inner">
-        <div className="cover__head">
-          <div className="cover__top">
-            <p className="cover__kicker">
+      <div className="cover__sticky">
+        <div className="cover__top">
+          <div className="cover__id" data-cover-top="">
+            <p className="cover__kicker label">
               <span className="cover__kicker-mark" aria-hidden="true" />
               {pick(ui.kicker)}
             </p>
-
-            <div className="cover__avail">
-              <span className="cover__stamp">
-                <StatusStamp text={stampText} accent={stampWord} />
-              </span>
-              <p className="cover__rhythm label">{pick(site.profile.availability.rhythm)}</p>
-            </div>
+            <h2 className="cover__name">{site.profile.name}</h2>
           </div>
 
-          <Ghost className="cover__name" id="cover-title" text={site.profile.name} mask />
+          <div className="cover__avail" data-cover-top="">
+            <StatusStamp text={stampText} accent={stampWord} />
+            <p className="cover__rhythm label">{pick(site.profile.availability.rhythm)}</p>
+          </div>
+        </div>
 
-          <SplitText as="h2" className="cover__claim" text={pick(site.profile.claim)} />
+        <div className="cover__center">
+          <div className="cover__bg" aria-hidden="true">
+            <Motif className="cover__motif cover__motif--base" />
+            <span className="cover__band">
+              <Motif className="cover__motif" />
+            </span>
+            <span className="cover__wedge">
+              <Motif className="cover__motif" />
+            </span>
+          </div>
+
+          <div className="cover__zone cover__zone--a">
+            <ClaimLines text={claim} heading />
+          </div>
+          <div className="cover__zone cover__zone--b">
+            <ClaimLines text={claim} />
+          </div>
+          <div className="cover__zone cover__zone--c">
+            <ClaimLines text={claim} />
+          </div>
 
           <div className="cover__actions">
-            <RolloverLink
-              className="cover__see"
-              href="#network"
-              text={`${pick(ui.seeNetwork)} →`}
-              onClick={(event) => {
-                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-                event.preventDefault()
-                scrollToAnchor('network')
-              }}
-            />
-
+            <a className="rect-btn cover__see" href="#network" onClick={anchorClick('network')}>
+              <span>{pick(ui.seeNetwork)}</span>
+              <Arrow />
+            </a>
             {cvLink?.href ? (
               <a
-                className="plate-btn cover__cv"
+                className="rect-btn rect-btn--cream cover__cv"
                 href={cvLink.href}
                 target="_blank"
                 rel="noreferrer"
                 download
               >
-                {`${pick(ui.cvPdf)} ↓`}
+                <span>{pick(ui.cvPdf)}</span>
+                <Arrow />
               </a>
             ) : null}
           </div>

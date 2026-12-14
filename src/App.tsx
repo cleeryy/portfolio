@@ -1,8 +1,7 @@
 import { useEffect } from 'react'
-import SheetGrid from './chrome/SheetGrid'
-import NavBar from './chrome/NavBar'
+import RailNav from './chrome/RailNav'
+import Clock from './chrome/Clock'
 import Footer from './chrome/Footer'
-import Grain from './ui/Grain'
 import Home from './pages/home/Home'
 import { useLang } from './lib/i18n'
 import { initMotionSystem } from './lib/reveal'
@@ -10,9 +9,8 @@ import { anchorClick, initAnchorHash } from './lib/anchors'
 import { ui } from './ui/copy'
 
 /**
- * The shell: the sheet chrome, the five-chapter page, the footer.
- * i18n is provided in `main.tsx`; there is no router — five anchors and the
- * cover's own links are the whole navigation.
+ * The shell: fixed rail + overlay menu + vertical clock, the five-chapter
+ * page, the footer. i18n is provided in main.tsx; there is no router.
  */
 export default function App() {
   const { pick } = useLang()
@@ -25,11 +23,10 @@ export default function App() {
       <a className="skip-link" href="#network" onClick={anchorClick('network')}>
         {pick(ui.skip)}
       </a>
-      <SheetGrid />
-      <NavBar />
+      <RailNav />
+      <Clock />
       <Home />
       <Footer />
-      <Grain />
     </>
   )
 }

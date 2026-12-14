@@ -10,17 +10,22 @@
       content="Clery Arque-Ferradou, Toulouse. A segmented home network: 2 Proxmox nodes, 8 segments, 53 guests, 47 services. Security on both sides: TryHackMe top 2%, 8 writeups, a SIEM cut from 14,700 alerts to 2,940. Four projects and 20 repositories."
     />
 
-    <meta name="theme-color" content="#e7e9e2" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#760000" />
+    <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Archivo (width + weight axes) for names and prose; Spline Sans Mono for
-         the operational data: values, VLANs, CVEs, dates. Two families, no icon font. -->
+    <!-- Anton (display), Newsreader 500 (serif leads), Archivo (body/labels),
+         Spline Sans Mono (data). All Google Fonts, loaded early. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Archivo:wght@400;500&amp;family=Newsreader:opsz,wght@6..72,500&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap"
+    />
+    <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..115,300..700&amp;family=Spline+Sans+Mono:wght@300..600&amp;display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Archivo:wght@400;500&amp;family=Newsreader:opsz,wght@6..72,500&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap"
     />
 
     <meta property="og:type" content="website" />
@@ -40,7 +45,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="The cleeryy dossier cover: the name set in heavy type on a pale sheet, with an availability stamp and four graduated rulers at the foot."
+      content="The cleeryy cover: a maroon sheet with a black patterned diagonal, an orange wedge, and the claim in giant condensed type."
     />
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -78,7 +83,7 @@
     <div id="root"></div>
 
     <!-- The page is drawn with JavaScript. This is the printed fallback: the
-         five chapters, the readings and the four addresses, in the same ink,
+         five chapters, the readings and the addresses, in the same palette,
          with no font request and no script. -->
     <noscript>
       <div
@@ -86,8 +91,8 @@
           min-height: 100dvh;
           box-sizing: border-box;
           padding: clamp(20px, 5vw, 64px);
-          background: #e7e9e2;
-          color: #131c19;
+          background: #760000;
+          color: #eee3d1;
           font-family: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
         "
       >
@@ -97,35 +102,42 @@
             align-items: center;
             gap: 10px;
             margin: 0 0 clamp(20px, 5vw, 48px);
-            font: 400 11px/1.2 'Spline Sans Mono', ui-monospace, Menlo, monospace;
-            color: #3f4c47;
+            font: 400 12px/1.2 'Archivo', Arial, sans-serif;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #eee3d1;
           "
         >
-          <span style="display: inline-block; width: 6px; height: 6px; background: #bf1f34"></span>
-          Toulouse · FR — dossier d'exploitation
+          <span style="display: inline-block; width: 8px; height: 8px; background: #f85e34"></span>
+          Toulouse · FR
         </p>
 
         <h1
           style="
-            margin: 0 0 clamp(14px, 3vw, 24px);
-            font-size: clamp(52px, 14.5vw, 152px);
-            font-weight: 580;
-            line-height: 0.92;
-            letter-spacing: -0.045em;
+            margin: 0 0 clamp(16px, 3vw, 28px);
+            max-width: 12ch;
+            font-family: 'Anton', Impact, 'Arial Narrow', sans-serif;
+            font-size: clamp(48px, 12vw, 150px);
+            font-weight: 400;
+            line-height: 0.88;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            color: #f85e34;
           "
         >
-          Clery Arque-Ferradou
+          Je fais tourner un réseau. J’apprends à le casser.
         </h1>
 
         <p
           style="
             margin: 0 0 clamp(16px, 3vw, 24px);
-            max-width: 28ch;
-            font-size: clamp(20px, 3vw, 26px);
-            line-height: 1.2;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: clamp(22px, 3vw, 36px);
+            line-height: 1;
+            color: #eee3d1;
           "
         >
-          Je fais tourner un réseau. J’apprends à le casser. / I run a network. I’m learning to break it.
+          Clery Arque-Ferradou — I run a network. I’m learning to break it.
         </p>
 
         <p
@@ -133,12 +145,15 @@
             margin: 0 0 clamp(22px, 4vw, 36px);
             padding: 10px 12px;
             display: inline-block;
-            border: 1px solid #131c19;
+            background: #eee3d1;
+            color: #020202;
             transform: rotate(-1.5deg);
-            font: 400 11px/1.4 'Spline Sans Mono', ui-monospace, Menlo, monospace;
+            font: 500 12px/1.3 'Archivo', Arial, sans-serif;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
           "
         >
-          <span style="color: #bf1f34">disponible</span> — alternance septembre 2027 · 3 semaines entreprise / 1 semaine école
+          <span style="color: #760000">disponible</span> — alternance septembre 2027 · 3 semaines entreprise / 1 semaine école
         </p>
 
         <dl
@@ -147,45 +162,45 @@
             grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
             gap: 16px 24px;
             margin: 0 0 clamp(24px, 5vw, 40px);
-            padding: 18px 0;
-            border-top: 1px solid #131c19;
-            border-bottom: 1px solid #131c19;
-            font: 400 11px/1.3 'Spline Sans Mono', ui-monospace, Menlo, monospace;
-            color: #55625d;
+            padding: 18px 20px;
+            background: #eee3d1;
+            color: #020202;
           "
         >
-          <div><dt>nœuds</dt><dd style="margin: 4px 0 0; font-size: 18px; color: #131c19">2</dd><dd style="margin: 2px 0 0">pve1 + pve3</dd></div>
-          <div><dt>invités</dt><dd style="margin: 4px 0 0; font-size: 18px; color: #131c19">53</dd><dd style="margin: 2px 0 0">42 LXC + 11 VM</dd></div>
-          <div><dt>services</dt><dd style="margin: 4px 0 0; font-size: 18px; color: #131c19">47</dd><dd style="margin: 2px 0 0">services, edge, infra, labo</dd></div>
-          <div><dt>segments</dt><dd style="margin: 4px 0 0; font-size: 18px; color: #131c19">8</dd><dd style="margin: 2px 0 0">LAN + 7 VLAN</dd></div>
+          <div><dt style="color: #760000; font: 500 11px/1.3 'Archivo', Arial, sans-serif; text-transform: uppercase">nœuds</dt><dd style="margin: 4px 0 0; font-family: 'Anton', Impact, sans-serif; font-size: 32px; line-height: 1">2</dd><dd style="margin: 2px 0 0; font-size: 12px">pve1 + pve3</dd></div>
+          <div><dt style="color: #760000; font: 500 11px/1.3 'Archivo', Arial, sans-serif; text-transform: uppercase">invités</dt><dd style="margin: 4px 0 0; font-family: 'Anton', Impact, sans-serif; font-size: 32px; line-height: 1">53</dd><dd style="margin: 2px 0 0; font-size: 12px">42 LXC + 11 VM</dd></div>
+          <div><dt style="color: #760000; font: 500 11px/1.3 'Archivo', Arial, sans-serif; text-transform: uppercase">services</dt><dd style="margin: 4px 0 0; font-family: 'Anton', Impact, sans-serif; font-size: 32px; line-height: 1">47</dd><dd style="margin: 2px 0 0; font-size: 12px">services, edge, infra, labo</dd></div>
+          <div><dt style="color: #760000; font: 500 11px/1.3 'Archivo', Arial, sans-serif; text-transform: uppercase">segments</dt><dd style="margin: 4px 0 0; font-family: 'Anton', Impact, sans-serif; font-size: 32px; line-height: 1">8</dd><dd style="margin: 2px 0 0; font-size: 12px">LAN + 7 VLAN</dd></div>
         </dl>
 
-        <p style="margin: 0 0 10px; max-width: 62ch; font-size: 16px; line-height: 1.55">
+        <p style="margin: 0 0 10px; max-width: 62ch; font-size: 16px; line-height: 1.5">
           <strong>02 réseau.</strong> Deux serveurs d’occasion dans un appartement, huit segments, cinquante-trois invités.
           Ce site tourne dessus. Quatre portes, trois opérations datées, un relevé le 08/11/2026.
         </p>
-        <p style="margin: 0 0 10px; max-width: 62ch; font-size: 16px; line-height: 1.55">
+        <p style="margin: 0 0 10px; max-width: 62ch; font-size: 16px; line-height: 1.5">
           <strong>03 sécurité.</strong> Top 2 % sur TryHackMe (relevé le 14/12/2026), huit writeups publiés, CPTS en cours —
           examen pas passé. Côté défense : 28 agents, 14 700 alertes ramenées à 2 940, cinq tests unitaires.
         </p>
-        <p style="margin: 0 0 10px; max-width: 62ch; font-size: 16px; line-height: 1.55">
+        <p style="margin: 0 0 10px; max-width: 62ch; font-size: 16px; line-height: 1.5">
           <strong>04 projets.</strong> Quatre pièces : ludex, fleett, calque, cipherbot — et vingt dépôts en annexe.
         </p>
-        <p style="margin: 0 0 clamp(20px, 4vw, 32px); max-width: 62ch; font-size: 16px; line-height: 1.55">
+        <p style="margin: 0 0 clamp(20px, 4vw, 32px); max-width: 62ch; font-size: 16px; line-height: 1.5">
           <strong>05 contact.</strong> Alternance cyber, septembre 2027, Toulouse. ESGI B3 SRC · rythme 3/1.
         </p>
 
         <p style="margin: 0 0 clamp(14px, 3vw, 22px); max-width: 60ch; font-size: 15px; line-height: 1.6">
-          <a href="mailto:clery.arqueferradou@gmail.com" style="color: #bf1f34">clery.arqueferradou@gmail.com</a>
+          <a href="mailto:clery.arqueferradou@gmail.com" style="color: #f85e34">clery.arqueferradou@gmail.com</a>
           &nbsp;·&nbsp;
-          <a href="https://github.com/cleeryy" style="color: #131c19">github.com/cleeryy</a>
+          <a href="/cv.pdf" style="color: #eee3d1">cv (pdf)</a>
           &nbsp;·&nbsp;
-          <a href="https://tryhackme.com/p/cleeryy" style="color: #131c19">tryhackme.com/p/cleeryy</a>
+          <a href="https://github.com/cleeryy" style="color: #eee3d1">github.com/cleeryy</a>
           &nbsp;·&nbsp;
-          <a href="https://blog.cleeryy.cloud" style="color: #131c19">blog.cleeryy.cloud</a>
+          <a href="https://tryhackme.com/p/cleeryy" style="color: #eee3d1">tryhackme.com/p/cleeryy</a>
+          &nbsp;·&nbsp;
+          <a href="https://blog.cleeryy.cloud" style="color: #eee3d1">blog.cleeryy.cloud</a>
         </p>
 
-        <p style="margin: 0; max-width: 62ch; font-size: 14px; line-height: 1.6; color: #55625d">
+        <p style="margin: 0; max-width: 62ch; font-size: 14px; line-height: 1.6; color: #eee3d1">
           English: Clery Arque-Ferradou, Toulouse. Two second-hand Proxmox nodes, eight segments, 53 guests, 47 services.
           TryHackMe top 2%, eight writeups, 14,700 alerts cut to 2,940, four projects and 20 repositories. The full page is
           drawn with JavaScript.

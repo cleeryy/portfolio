@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useLang } from '../../lib/i18n'
-import { initSectionRig } from '../../lib/reveal'
+import { initChapterReveal } from '../../lib/reveal'
 import { chapterRef } from '../../lib/chapters'
 import { dropPercent, formatNumber, slashDate } from '../../lib/format'
 import { inventory } from '../../content/inventory'
@@ -33,8 +33,7 @@ export default function Security() {
   useLayoutEffect(() => {
     const root = rootRef.current
     if (!root) return
-    const rig = initSectionRig(root)
-    return () => rig.dispose()
+    return initChapterReveal(root)
   }, [])
 
   const block = inventory.security
@@ -55,16 +54,15 @@ export default function Security() {
 
   return (
     <section
-      className="chapter on-deep sec"
+      className="chapter sec"
       id="security"
       aria-labelledby="security-title"
       ref={rootRef}
     >
-      <span className="rig-tick" data-rig-tick="" aria-hidden="true" />
-
+      <div className="chapter__reveal">
       <div className="chapter__inner">
         <header className="chapter__head">
-          <p className="chapter__ref label" data-rig-ref="">
+          <p className="chapter__ref label">
             {chapterRef('security')}
           </p>
           <SplitText
@@ -201,6 +199,7 @@ export default function Security() {
         </div>
 
         <SourceLine text={pick(site.security.source)} />
+      </div>
       </div>
     </section>
   )

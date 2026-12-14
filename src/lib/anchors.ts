@@ -11,11 +11,6 @@ import { getLenis } from './scroll'
    `<chapter>-title`.
    ========================================================================== */
 
-function navHeight(): number {
-  const row = document.querySelector<HTMLElement>('.nav__inner') ?? document.querySelector<HTMLElement>('.nav')
-  return row ? row.offsetHeight : 0
-}
-
 function headingFor(id: string): HTMLElement | null {
   return (
     document.getElementById(`${id}-title`) ??
@@ -40,12 +35,11 @@ export function scrollToAnchor(
     }
   }
 
-  const offset = -navHeight()
   const lenis = getLenis()
   if (lenis) {
-    lenis.scrollTo(target, { offset, duration: 0.9 })
+    lenis.scrollTo(target, { offset: 0, duration: 0.9 })
   } else {
-    const top = target.getBoundingClientRect().top + window.scrollY + offset
+    const top = target.getBoundingClientRect().top + window.scrollY
     window.scrollTo({ top: Math.max(0, top), behavior: 'auto' })
   }
 
