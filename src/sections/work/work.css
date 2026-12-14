@@ -1,0 +1,275 @@
+/* ============================================================================
+   work.css — chapter 04: the 2×2 plates and the repository annex
+   ========================================================================== */
+
+.work .chapter__head {
+  margin-block-end: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.plates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block-start: var(--hair) solid var(--ink);
+}
+
+.plate {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding: clamp(1.25rem, 2.2vw, 1.85rem) clamp(1.25rem, 2.4vw, 2.25rem) clamp(1.5rem, 2.4vw, 2rem) 0;
+  border-block-end: var(--hair) solid var(--contour);
+}
+
+.plate:nth-child(even) {
+  padding-inline: clamp(1.25rem, 2.4vw, 2.25rem) 0;
+  border-inline-start: var(--hair) solid var(--contour);
+}
+
+.plate__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.plate__ref {
+  margin: 0;
+  padding-block-start: 0.25rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.plate__seal {
+  flex: none;
+  inline-size: 72px;
+  block-size: 72px;
+}
+
+.plate__name {
+  margin: 0.65rem 0 0;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 500;
+  font-stretch: var(--width-body);
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.plate__claim {
+  max-inline-size: 62ch;
+  margin-block-start: 0.55rem;
+  font-size: var(--step-0);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.plate__proof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.5rem;
+  margin-block: 1rem 0;
+  padding-block-start: 0.65rem;
+  border-block-start: var(--hair) solid var(--contour-soft);
+}
+
+.plate__proof-label {
+  color: var(--ink-3);
+}
+
+.plate__proof-text {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.4;
+  letter-spacing: var(--tracking-mono);
+  color: var(--ink);
+}
+
+.plate__meta {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.9rem 0 0;
+}
+
+.plate__meta-row {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  align-items: baseline;
+}
+
+.plate__meta-row dt {
+  margin: 0;
+}
+
+.plate__meta-row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+}
+
+.plate__repo {
+  align-self: flex-start;
+  margin-block-start: 0.85rem;
+  color: var(--ink);
+}
+
+/* Mobile: one column, rules only between rows. */
+@media (max-width: 760px) {
+  .plates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plate,
+  .plate:nth-child(even) {
+    padding-inline: 0;
+    border-inline-start: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Annex — the one assumed wall, 20 lines in two columns on sunk ground
+   ------------------------------------------------------------------------ */
+
+.annex {
+  margin-block-start: clamp(3rem, 6vw, 5rem);
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  padding-block: clamp(1.75rem, 3.5vw, 2.75rem);
+  background-color: var(--ground-sunk);
+  border-block: var(--hair) solid var(--contour);
+}
+
+.annex__inner {
+  inline-size: 100%;
+  max-inline-size: var(--field-wide);
+  margin-inline: auto;
+}
+
+.annex__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-5);
+  padding-block-end: var(--s-3);
+  margin-block-end: var(--s-4);
+  border-block-end: var(--hair) solid var(--ink);
+}
+
+.annex__title {
+  margin: 0;
+  color: var(--ink);
+}
+
+.annex__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+}
+
+.annex__meta p {
+  margin: 0;
+}
+
+.annex__legend {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.annex__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(1.5rem, 4vw, 3.5rem);
+  row-gap: 0;
+  margin: 0;
+}
+
+.annex__item {
+  min-inline-size: 0;
+  padding-block: 0.45rem 0.5rem;
+  border-block-end: var(--hair) solid var(--contour-soft);
+  color: var(--ink-2);
+  transition: opacity var(--t-state) var(--ease-state);
+}
+
+.annex__line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.35;
+  letter-spacing: var(--tracking-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.annex__mark {
+  flex: none;
+  inline-size: 0.95rem;
+  color: var(--ink);
+  font-size: 0.72em;
+}
+
+.annex__name {
+  flex: none;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.annex__item:not([data-featured='true']) .annex__name {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.annex__leader {
+  min-inline-size: 1rem;
+}
+
+.annex__year {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.annex__claim {
+  margin: 0.1rem 0 0 1.3rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.4;
+  letter-spacing: var(--tracking-mono);
+  color: var(--ink-3);
+}
+
+/* Plate ↔ annex correspondence: active line to ink, the rest to 40 %. */
+.annex__list[data-active='true'] .annex__item {
+  opacity: 0.4;
+}
+
+.annex__list[data-active='true'] .annex__item[data-match='true'] {
+  opacity: 1;
+}
+
+.annex__item[data-match='true'] .annex__name,
+.annex__item[data-match='true'] .annex__claim,
+.annex__item[data-match='true'] .annex__year {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .annex__item {
+    transition: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .annex__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .annex__claim {
+    margin-inline-start: 0;
+  }
+}

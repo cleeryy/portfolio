@@ -1,0 +1,422 @@
+/* ============================================================================
+   security.css — chapter 03, the ink band
+   ========================================================================== */
+
+.sec {
+  padding-block: var(--chapter-gap);
+  border-block-end: 0;
+}
+
+.sec__stamp {
+  grid-column: 9 / 13;
+  grid-row: 2;
+  margin-block-start: var(--s-4);
+}
+
+@media (max-width: 1023px) {
+  .sec__stamp {
+    grid-column: 2 / -1;
+    grid-row: 3;
+  }
+}
+
+@media (max-width: 560px) {
+  .sec__stamp {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Two columns, one rule, one cross
+   ------------------------------------------------------------------------ */
+
+.sec__cols {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-block-start: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.sec__cols::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  background-color: var(--deep-2);
+  pointer-events: none;
+}
+
+.sec__cross {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+  inline-size: 13px;
+  block-size: 13px;
+  transform: translate(-50%, -50%);
+  background-image:
+    linear-gradient(var(--deep-ink-2), var(--deep-ink-2)),
+    linear-gradient(var(--deep-ink-2), var(--deep-ink-2));
+  background-size:
+    13px 1px,
+    1px 13px;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.sec__col {
+  min-inline-size: 0;
+}
+
+.sec__offense {
+  padding-inline-end: clamp(1.25rem, 2.5vw, 2.5rem);
+}
+
+.sec__defense {
+  padding-inline-start: clamp(1.25rem, 2.5vw, 2.5rem);
+}
+
+.sec__col-label {
+  margin: 0 0 var(--s-4);
+  padding-block-end: var(--s-2);
+  border-block-end: var(--hair) solid var(--deep-2);
+  color: var(--deep-ink);
+}
+
+@media (max-width: 899px) {
+  .sec__cols {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-7);
+  }
+
+  .sec__cols::before,
+  .sec__cross {
+    display: none;
+  }
+
+  .sec__offense,
+  .sec__defense {
+    padding-inline: 0;
+  }
+
+  .sec__defense {
+    padding-block-start: var(--s-6);
+    border-block-start: var(--hair) solid var(--deep-2);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Offense registry
+   ------------------------------------------------------------------------ */
+
+.reg {
+  margin: 0;
+}
+
+.reg__row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding-block: 0.8rem;
+  border-block-end: var(--hair) solid var(--deep-2);
+  align-items: baseline;
+}
+
+.reg__row:first-child {
+  padding-block-start: 0;
+}
+
+.reg__label {
+  color: var(--deep-ink-2);
+}
+
+.reg__value {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.reg__rank {
+  font-family: var(--font-mono);
+  font-size: var(--step-1);
+  font-weight: var(--w-medium);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.reg__note {
+  color: var(--deep-ink-2);
+}
+
+.reg__link {
+  display: inline;
+  color: var(--deep-ink);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--hair);
+  text-decoration-color: var(--deep-ink-2);
+  text-underline-offset: 0.24em;
+  transition:
+    text-decoration-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reg__link:hover {
+    text-decoration-color: var(--deep-ink);
+  }
+}
+
+.reg__link:focus-visible {
+  text-decoration-color: var(--mark-on-deep);
+}
+
+.reg__link:not(.writeup__link) {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+}
+
+.writeups {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.writeup__link {
+  display: grid;
+  gap: 0.05rem;
+  min-block-size: 44px;
+  align-content: center;
+  padding-block: 0.2rem;
+  text-decoration: none;
+}
+
+.writeup__title {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--deep-ink);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--hair);
+  text-decoration-color: transparent;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color var(--t-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .writeup__link:hover .writeup__title {
+    text-decoration-color: var(--deep-ink);
+  }
+}
+
+.writeup__link:focus-visible .writeup__title {
+  text-decoration-color: var(--mark-on-deep);
+}
+
+.writeup__subject {
+  font-size: var(--step--1);
+  line-height: 1.4;
+  color: var(--deep-ink-2);
+}
+
+/* --------------------------------------------------------------------------
+   Defense: crible
+   ------------------------------------------------------------------------ */
+
+.noise {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+
+.crible-btn {
+  display: grid;
+  gap: 0.65rem;
+  padding: 6px;
+  border: var(--hair) solid var(--deep-2);
+  background: none;
+  color: var(--deep-ink);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .crible-btn:hover {
+    border-color: var(--deep-ink-2);
+  }
+}
+
+.crible-btn:focus-visible {
+  border-color: var(--mark-on-deep);
+}
+
+.crible {
+  display: grid;
+  gap: 2px;
+  inline-size: min(100%, 320px);
+  aspect-ratio: 1;
+  padding: 0;
+}
+
+.crible__cell {
+  display: block;
+  aspect-ratio: 1;
+  background-color: var(--deep-ink);
+  transition: opacity 100ms linear calc(var(--band, 0) * 60ms);
+}
+
+.crible[data-filtered='true'] .crible__cell--off {
+  opacity: 0.13;
+}
+
+.crible__hint {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  padding-inline: 0.1rem;
+  color: var(--deep-ink-2);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--hair);
+  text-underline-offset: 0.28em;
+}
+
+.crible__legend {
+  color: var(--deep-ink-2);
+}
+
+.crible-btn[aria-pressed='true'] .crible__hint {
+  color: var(--deep-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crible__cell {
+    transition: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Defense: figures, note, blind line, CVE
+   ------------------------------------------------------------------------ */
+
+.sec__noise {
+  margin-block-start: var(--s-5);
+}
+
+.sec__noise-label {
+  color: var(--deep-ink-2);
+}
+
+.sec__noise-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+  margin: 0.25rem 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--step-2);
+  font-weight: var(--w-medium);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  color: var(--deep-ink);
+}
+
+.sec__noise-after {
+  color: var(--deep-ink);
+}
+
+.sec__arrow {
+  color: var(--deep-ink-2);
+  font-weight: 400;
+}
+
+.sec__noise-drop {
+  margin-inline-start: auto;
+  font-size: var(--step-1);
+  color: var(--deep-ink-2);
+}
+
+.sec__mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin: var(--s-4) 0 0;
+  padding-block: var(--s-3);
+  border-block: var(--hair) solid var(--deep-2);
+}
+
+.sec__mini-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.sec__mini-item dt {
+  color: var(--deep-ink-2);
+}
+
+.sec__mini-item dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+  font-variant-numeric: tabular-nums;
+  color: var(--deep-ink);
+}
+
+.sec__note {
+  max-inline-size: 46ch;
+  margin-block-start: var(--s-4);
+  font-size: var(--step-0);
+  line-height: 1.5;
+  color: var(--deep-ink-2);
+}
+
+.sec__blind {
+  max-inline-size: 46ch;
+  margin-block-start: var(--s-4);
+  padding-inline-start: 0.85rem;
+  border-inline-start: var(--hair) solid var(--deep-ink-2);
+  line-height: 1.45;
+  color: var(--deep-ink);
+}
+
+.sec__blind-label {
+  display: block;
+  margin-block-end: 0.15rem;
+  color: var(--deep-ink-2);
+}
+
+.sec__cve {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  margin-block-start: var(--s-5);
+}
+
+.sec__cve-status {
+  margin-block-start: 0.3rem;
+  color: var(--deep-ink);
+}
+
+.sec__cve-scope {
+  color: var(--deep-ink-2);
+}
+
+/* Mobile: crible at 240 px, registry stacked tighter. */
+@media (max-width: 899px) {
+  .crible {
+    inline-size: 240px;
+  }
+}
+
+@media (max-width: 520px) {
+  .reg__row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.25rem;
+  }
+}

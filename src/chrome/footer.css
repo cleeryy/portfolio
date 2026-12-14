@@ -1,0 +1,137 @@
+/* ============================================================================
+   footer.css — the colophon
+   ----------------------------------------------------------------------------
+   The sheet's last trim: the giant wordmark cropped by the bottom edge,
+   behind the credit, the way back up, and the last source line.
+   ========================================================================== */
+
+.clp {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  padding-inline: var(--gutter);
+  padding-block: var(--s-6) clamp(3rem, 9vw, 8rem);
+  padding-block-end: max(clamp(3rem, 9vw, 8rem), env(safe-area-inset-bottom, 0px));
+  border-top: var(--hair) solid var(--rule);
+  background-color: transparent;
+}
+
+.clp__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'credit top'
+    'source source';
+  align-items: baseline;
+  column-gap: var(--s-6);
+  row-gap: var(--s-4);
+  inline-size: 100%;
+  max-inline-size: var(--field);
+  margin-inline: auto;
+  padding-block-start: var(--s-3);
+  border-top: var(--hair) solid var(--ink);
+}
+
+.clp__ghost {
+  position: absolute;
+  inset-block-end: -0.2em;
+  inset-inline-start: var(--gutter);
+  z-index: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--width-plate);
+  font-size: clamp(6rem, 25vw, 23rem);
+  font-weight: var(--w-semi);
+  line-height: 0.72;
+  letter-spacing: var(--tracking-plate);
+  color: var(--ink);
+  opacity: 0.055;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.clp__credit {
+  grid-area: credit;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  margin: 0;
+  font-size: var(--step--1);
+  line-height: 1.3;
+  color: var(--text-soft);
+}
+
+.clp__year {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-quiet);
+}
+
+.clp__top {
+  grid-area: top;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-block: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.3;
+  letter-spacing: var(--tracking-mono);
+  color: var(--ink);
+  text-decoration: none;
+  --roll-rule: var(--contour);
+}
+
+.clp__top .roll::after {
+  background-color: var(--contour);
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .clp__top:hover {
+    --roll-rule: var(--ink);
+  }
+
+  .clp__top:hover .roll::after {
+    background-color: var(--ink);
+  }
+}
+
+.clp__top:focus-visible .roll::after {
+  background-color: var(--ink);
+}
+
+.clp__top[data-roll='plain'] {
+  text-decoration: underline;
+  text-decoration-thickness: var(--hair);
+  text-underline-offset: 0.26em;
+}
+
+.clp__source {
+  grid-area: source;
+  margin: 0;
+  padding-block-start: var(--s-3);
+  border-block-start: var(--hair) solid var(--contour-soft);
+}
+
+@media (max-width: 700px) {
+  .clp__inner {
+    grid-template-areas:
+      'credit credit'
+      'top top'
+      'source source';
+  }
+
+  .clp__top {
+    justify-self: start;
+  }
+
+  .clp__ghost {
+    font-size: clamp(5rem, 28vw, 12rem);
+  }
+}

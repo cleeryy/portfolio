@@ -1,147 +1,454 @@
 import type { Bi } from '../lib/i18n'
 import { fr } from '../lib/typo'
+import type { ContactStatus, Project } from './inventory'
+import { inventory } from './inventory'
 
 /* ============================================================================
-   site.ts — chrome copy: the one navigation table, document metadata, the 404.
+   site.ts — the copy of the dossier
    ----------------------------------------------------------------------------
-   Everything a page needs that is not the page. Kept apart from the content
-   modules so a route can change its title without touching a project.
+   Five chapters, one page. This module holds every sentence a visitor reads;
+   `inventory.ts` holds every number those sentences are allowed to state. The
+   import order is the rule: a number is interpolated here, never typed here.
 
-   There is exactly **one** navigation table, and it is split by what a reader
-   can do with each entry:
+   Rules that hold for every block:
 
-   - `documents` are the five places a reader can open. The index overlay prints
-     them at plate scale; the bar still links only to the cover, because a bar
-     with six destinations in it was the thing this pass replaced.
-   - `chapters` are the eight plates of the home sheet, in reading order, named
-     in the site's own lowercase voice. `homeSections` is *derived* from them, so
-     a chapter inserted here is known by every instrument at once (the margin
-     chrome, the bar's live reading, the overlay's numbered column, the
-     atmosphere's pose table) and no surface can print a plate the others do not
-     have.
-
-   `routeReading` is the bar's answer on a document that is not the cover: a
-   route prints its own name and no plate number, because a route is not a plate
-   of the cover. A file under `/work` reads the project's name instead, and an
-   address the sheet does not hold reads `missingReading`.
+   - one sentence, one fact; three lines maximum; the detail lives behind a
+     link, a repository or the receipt;
+   - French is written, English is written. Neither is a translation of the
+     other, and the technical nouns (VLAN, CVE, writeup, *arr) do not move;
+   - a claim carries a date or a proof, so the TryHackMe line prints its own
+     reading date and the CV slot says it is empty instead of hiding it;
+   - the project copy is re-exposed from `inventory.ts` rather than copied:
+     a claim and its release belong in the same file, and two files would
+     eventually disagree.
    ========================================================================== */
 
-/** A document: a place a reader can open, with the label the index prints. */
-export type SiteDocument = { id: string; label: Bi; href: string }
+export type SiteLinkId = 'email' | 'cv' | 'github' | 'thm' | 'blog'
 
-export const documents: SiteDocument[] = [
-  { id: 'work', label: { en: 'Work', fr: 'Projets' }, href: '/work' },
-  { id: 'practice', label: { en: 'Practice', fr: 'Pratique' }, href: '/practice' },
-  { id: 'notes', label: { en: 'Notes', fr: 'Notes' }, href: '/notes' },
-  { id: 'about', label: { en: 'About', fr: fr('À propos') }, href: '/about' },
-  { id: 'contact', label: { en: 'Contact', fr: 'Contact' }, href: '/#contact' },
-]
-
-/** A chapter of the home sheet: an id the section carries, and its name. */
-export type Chapter = { id: string; label: Bi }
-
-export const chapters: Chapter[] = [
-  { id: 'cover', label: { en: 'cover', fr: 'couverture' } },
-  { id: 'work', label: { en: 'selected work', fr: fr('travaux choisis') } },
-  { id: 'index', label: { en: 'the index', fr: fr('l’index') } },
-  { id: 'statement', label: { en: 'statement', fr: fr('déclaration') } },
-  { id: 'territory', label: { en: 'territory', fr: 'territoire' } },
-  { id: 'flight', label: { en: 'passage', fr: 'passage' } },
-  { id: 'operator', label: { en: 'operator', fr: fr('l’opérateur') } },
-  { id: 'contact', label: { en: 'contact', fr: 'contact' } },
-]
-
-/**
- * Home section ids, in reading order — derived from `chapters`, never written
- * twice.
- *
- * The margin chrome counts the plates from this list (`03/08`), the bar's live
- * reading names the chapter under the reading line and prints its number, the
- * index overlay prints the eight rows with the same numbers, and the
- * atmosphere's pose table is keyed by the same ids — so a chapter inserted here
- * is a chapter the whole sheet knows about, and the numbers on three surfaces
- * cannot drift apart.
- */
-export const homeSections = chapters.map((chapter) => chapter.id)
-
-/**
- * What the bar prints on a route: the route's name, no plate number. A route is
- * a document, not a plate of the cover, so counting it in eighths would be a
- * measurement of nothing.
- */
-export const routeReading: Record<'work' | 'notes' | 'practice' | 'about', Bi> = {
-  work: { en: 'the register', fr: 'le registre' },
-  notes: { en: 'field notes', fr: fr('notes de terrain') },
-  practice: { en: 'practice', fr: 'pratique' },
-  about: { en: 'about', fr: fr('à propos') },
+export type SiteLink = {
+  id: SiteLinkId
+  /** Language-invariant: an address is a name, not a sentence. */
+  label: string
+  href: string | null
+  note: Bi
 }
 
-/**
- * An address the sheet does not hold. The 404 page and a `/work/:slug` the
- * register does not carry both read this — the bar states the fact instead of
- * going quiet.
- */
-export const missingReading: Bi = { en: 'no such plate', fr: fr('planche introuvable') }
-
-export type RouteKey = 'cover' | 'work' | 'notes' | 'practice' | 'about' | 'notFound'
-
-export const titles: Record<RouteKey, Bi> = {
-  cover: { en: 'cleeryy — infrastructure & security', fr: fr('cleeryy — infrastructure & sécurité') },
-  work: { en: 'cleeryy — the register', fr: 'cleeryy — le registre' },
-  notes: { en: 'cleeryy — field notes', fr: fr('cleeryy — notes de terrain') },
-  practice: { en: 'cleeryy — practice', fr: 'cleeryy — pratique' },
-  about: { en: 'cleeryy — about', fr: fr('cleeryy — à propos') },
-  notFound: { en: 'cleeryy — no such plate', fr: 'cleeryy — planche introuvable' },
+export type SiteReading = {
+  value: string
+  label: Bi
+  /** The derivation, printed under the value in 11 px. */
+  note: Bi
 }
 
-export const descriptions: Record<RouteKey, Bi> = {
-  cover: {
-    en: 'Cléry A-Ferradou, Toulouse. Two Proxmox nodes, eight network segments, forty-five services — and twenty projects, documented one file at a time.',
-    fr: fr('Cléry A-Ferradou, Toulouse. Deux nœuds Proxmox, huit segments réseau, quarante-cinq services — et vingt projets, documentés fiche par fiche.'),
-  },
+export type DocketRow = {
+  label: Bi
+  value: string
+}
+
+export type Docket = {
+  title: Bi
+  rows: DocketRow[]
+  total: DocketRow
+  stamp: Bi
+  foot: Bi
+}
+
+export type Site = {
+  asOf: string
+
+  profile: {
+    name: string
+    role: Bi
+    claim: Bi
+    availability: { start: Bi; place: Bi; rhythm: Bi; line: Bi }
+    links: SiteLink[]
+  }
+
+  readings: SiteReading[]
+  /** The one date the four readings share, printed once under the cartouche. */
+  readingsSource: Bi
+
+  network: {
+    title: Bi
+    lead: Bi
+    opsIntro: Bi
+    /** The honest backup line: two tiers, one drill. */
+    backup: Bi
+    ledger: {
+      title: Bi
+      head: { segment: Bi; vlan: Bi; guests: Bi; services: Bi; exposed: Bi }
+      yes: Bi
+      no: Bi
+      note: Bi
+      foot: Bi
+    }
+    map: {
+      title: Bi
+      note: Bi
+      nodes: Bi
+      doors: Bi
+      segments: Bi
+      readout: Bi
+    }
+    toggle: { before: Bi; after: Bi }
+    source: Bi
+  }
+
+  security: {
+    title: Bi
+    lead: Bi
+    labels: {
+      offense: Bi
+      defense: Bi
+      rank: Bi
+      writeups: Bi
+      cpts: Bi
+      ctf: Bi
+      agents: Bi
+      noise: Bi
+      tests: Bi
+      blind: Bi
+    }
+    noiseNote: Bi
+    cveStamp: Bi
+    blindLine: Bi
+    source: Bi
+  }
+
   work: {
-    en: 'Twenty projects: infrastructure, security tooling, applications and the archive. What each one is, what I did, and where it stands.',
-    fr: fr('Vingt projets\u00a0: infrastructure, outils de sécurité, applications et archives. Ce que chacun est, ce que j’ai fait, et où il en est.'),
+    title: Bi
+    lead: Bi
+    projectLabels: {
+      proof: Bi
+      stack: Bi
+      license: Bi
+      status: Bi
+      release: Bi
+      repo: Bi
+      commits: Bi
+    }
+    /** The four plates, by reference: the copy lives beside the facts. */
+    projects: Project[]
+    annex: { title: Bi; note: Bi; featuredLabel: Bi }
+    source: Bi
+  }
+
+  contact: {
+    title: Bi
+    lead: Bi
+    status: ContactStatus
+    links: SiteLink[]
+    docket: Docket
+    receipt: Bi
+    source: Bi
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Derivation                                                                 */
+/* -------------------------------------------------------------------------- */
+
+const { counts, backups, security: facts, contact: contactFacts } = inventory
+const projects = inventory.projects.rows
+
+/** The service pages whose host sits on a segment. The rest run off site. */
+const ledgerServices = inventory.segments.rows.reduce((sum, row) => sum + row.services, 0)
+
+/** The page prints five chapters: one route, five anchors. */
+const CHAPTERS = 5
+
+/** Two digits, the way a printed docket counts. */
+const two = (value: number): string => String(value).padStart(2, '0')
+
+/** '2026-11-08' → '08/11/2026'. Every source line prints a French date. */
+function slashDate(iso: string): string {
+  const parts = iso.split('-')
+  return `${parts[2]}/${parts[1]}/${parts[0]}`
+}
+
+const readOn = slashDate(inventory.asOf)
+const rankOn = slashDate(facts.rankAsOf)
+
+const noise = facts.defense.noise
+const noiseDrop = Math.round((1 - noise.after / noise.before) * 100)
+const blindDays = facts.defense.wazuhBlindDays
+const cve = facts.defense.cve
+const thm = facts.offense.thm
+
+const availability: { start: Bi; place: Bi; rhythm: Bi } = {
+  start: contactFacts.status.start,
+  place: { en: contactFacts.status.place, fr: contactFacts.status.place },
+  rhythm: contactFacts.status.rhythmLong,
+}
+
+const availabilityLine: Bi = {
+  en: `Cybersecurity alternance — ${availability.start.en} — ${availability.place.en} — ${availability.rhythm.en}.`,
+  fr: fr(
+    `Alternance cyber — ${availability.start.fr} — ${availability.place.fr} — ${availability.rhythm.fr}.`,
+  ),
+}
+
+const links: SiteLink[] = [
+  {
+    id: 'email',
+    label: 'email',
+    href: `mailto:${contactFacts.email}`,
+    note: { en: contactFacts.email, fr: contactFacts.email },
   },
-  notes: {
-    en: 'Posts and writeups: Proxmox, SSH, Docker, and the CTF challenges I worked through.',
-    fr: fr('Articles et writeups\u00a0: Proxmox, SSH, Docker, et les challenges CTF que j’ai traversés.'),
+  {
+    id: 'cv',
+    label: 'cv',
+    href: contactFacts.cv,
+    note: { en: 'PDF — not provided yet', fr: fr('PDF — pas encore fourni') },
   },
-  practice: {
-    en: 'Eight writeups and one CTF: the offensive record, the public accounts, and the instruments installed in the lab.',
-    fr: fr('Huit writeups et un CTF\u00a0: le versant offensif, les comptes publics et les instruments installés dans le labo.'),
+  {
+    id: 'github',
+    label: 'github',
+    href: contactFacts.github,
+    note: { en: 'github.com/cleeryy', fr: 'github.com/cleeryy' },
   },
-  about: {
-    en: 'The record: school, work, the lab — and what is deliberately missing from this site.',
-    fr: fr('Le parcours\u00a0: l’école, le travail, le labo — et ce qui manque volontairement à ce site.'),
+  {
+    id: 'thm',
+    label: 'tryhackme',
+    href: contactFacts.thm,
+    note: {
+      en: `top ${thm.percent}% — read ${rankOn}`,
+      fr: fr(`top ${thm.percent}\u00a0% — relevé le ${rankOn}`),
+    },
   },
-  notFound: {
-    en: 'No such plate on this sheet.',
-    fr: fr('Aucune planche de ce nom sur cette feuille.'),
+  {
+    id: 'blog',
+    label: 'blog',
+    href: contactFacts.blog,
+    note: { en: 'writeups and lab notes', fr: fr('writeups et notes de labo') },
+  },
+]
+
+/* -------------------------------------------------------------------------- */
+/* The copy                                                                   */
+/* -------------------------------------------------------------------------- */
+
+export const site: Site = {
+  asOf: inventory.asOf,
+
+  profile: {
+    name: 'Clery Arque-Ferradou',
+    role: {
+      en: 'Infrastructure operator, cybersecurity student',
+      fr: fr('Exploitant d’infrastructure, étudiant en cybersécurité'),
+    },
+    claim: {
+      en: "I run a network. I'm learning to break it.",
+      fr: fr('Je fais tourner un réseau. J’apprends à le casser.'),
+    },
+    availability: { ...availability, line: availabilityLine },
+    links,
+  },
+
+  // Four readings, one scale: the same four numbers the receipt repeats.
+  readings: [
+    {
+      value: String(counts.nodes),
+      label: { en: 'nodes', fr: 'nœuds' },
+      note: { en: 'pve1 + pve3', fr: 'pve1 + pve3' },
+    },
+    {
+      value: String(counts.guests),
+      label: { en: 'guests', fr: 'invités' },
+      note: {
+        en: `${counts.lxc} LXC + ${counts.vm} VM · ${counts.running} running`,
+        fr: fr(`${counts.lxc} LXC + ${counts.vm} VM · ${counts.running} en marche`),
+      },
+    },
+    {
+      value: String(counts.services),
+      label: { en: 'services', fr: 'services' },
+      note: { en: 'services, edge, infra, lab', fr: fr('services, edge, infra, labo') },
+    },
+    {
+      value: String(counts.segments),
+      label: { en: 'segments', fr: 'segments' },
+      note: { en: 'LAN + 7 VLANs', fr: 'LAN + 7 VLAN' },
+    },
+  ],
+
+  readingsSource: {
+    en: `read ${readOn}`,
+    fr: fr(`relevé le ${readOn}`),
+  },
+
+  network: {
+    title: { en: 'network', fr: 'réseau' },
+    lead: {
+      en: `${counts.nodes} second-hand servers in a flat, ${counts.segments} segments, ${counts.guests} guests. This site runs on them.`,
+      fr: fr(
+        `${counts.nodes} serveurs d’occasion dans un appartement, ${counts.segments} segments, ${counts.guests} invités. Ce site tourne dessus.`,
+      ),
+    },
+    opsIntro: {
+      en: 'What broke, and what I did about it.',
+      fr: fr('Ce qui a cassé, ce que j’en ai fait.'),
+    },
+    backup: {
+      en: `Backups: ${backups.tiers} PBS tiers. ${backups.restores} restore drilled, ${slashDate(backups.lastRestore)}.`,
+      fr: fr(
+        `Sauvegardes\u00a0: ${backups.tiers} niveaux PBS. ${backups.restores} restauration testée, le ${slashDate(backups.lastRestore)}.`,
+      ),
+    },
+    ledger: {
+      title: { en: 'the segments', fr: 'les segments' },
+      head: {
+        segment: { en: 'segment', fr: 'segment' },
+        vlan: { en: 'VLAN', fr: 'VLAN' },
+        guests: { en: 'guests', fr: 'invités' },
+        services: { en: 'services', fr: 'services' },
+        exposed: { en: 'exposed', fr: 'exposé' },
+      },
+      yes: { en: 'yes', fr: 'oui' },
+      no: { en: 'no', fr: 'non' },
+      note: {
+        en: 'Exposed means a service on the segment is reachable from the internet.',
+        fr: fr('Exposé veut dire qu’un service du segment est joignable depuis internet.'),
+      },
+      foot: {
+        en: `Of ${counts.services} service pages, ${ledgerServices} describe a host on site. The others run on the VPS and the Toulouse Pi.`,
+        fr: fr(
+          `Sur ${counts.services} pages de service, ${ledgerServices} décrivent un hôte sur site. Les autres tournent sur le VPS et le Pi de Toulouse.`,
+        ),
+      },
+    },
+    map: {
+      title: { en: 'segmentation map', fr: 'carte de segmentation' },
+      note: {
+        en: `Drawn from the inventory file, read ${readOn}. This is not a live view.`,
+        fr: fr(`Dessinée depuis le fichier d’inventaire, relevé le ${readOn}. Pas une vue en direct.`),
+      },
+      nodes: { en: 'nodes', fr: 'nœuds' },
+      doors: { en: 'doors', fr: 'portes' },
+      segments: { en: 'segments', fr: 'segments' },
+      readout: {
+        en: `${counts.segments} segments · ${counts.guests} guests · ${counts.services} services · ${counts.doors} doors`,
+        fr: fr(
+          `${counts.segments} segments · ${counts.guests} invités · ${counts.services} services · ${counts.doors} portes`,
+        ),
+      },
+    },
+    toggle: { before: { en: 'before', fr: 'avant' }, after: { en: 'after', fr: 'après' } },
+    source: {
+      en: `source — proxmox inventory · firewall · ${readOn}`,
+      fr: fr(`source — inventaire proxmox · pare-feu · ${readOn}`),
+    },
+  },
+
+  security: {
+    title: { en: 'security', fr: 'sécurité' },
+    lead: {
+      en: `Top ${thm.percent}% on TryHackMe, ${counts.writeups} published writeups, CPTS in progress — exam not taken.`,
+      fr: fr(
+        `Top ${thm.percent}\u00a0% sur TryHackMe, ${counts.writeups} writeups publiés, CPTS en cours — examen pas passé.`,
+      ),
+    },
+    labels: {
+      offense: { en: 'offense', fr: 'offensive' },
+      defense: { en: 'defense', fr: 'défense' },
+      rank: { en: 'TryHackMe', fr: 'TryHackMe' },
+      writeups: { en: 'writeups', fr: 'writeups' },
+      cpts: { en: 'CPTS', fr: 'CPTS' },
+      ctf: { en: 'THCon 2025', fr: 'THCon 2025' },
+      agents: { en: 'agents', fr: 'agents' },
+      noise: { en: 'alert noise', fr: fr('bruit d’alertes') },
+      tests: { en: 'unit tests', fr: 'tests unitaires' },
+      blind: { en: 'days unmonitored', fr: fr('jours sans alerte') },
+    },
+    // Three lines: what the filter drops, what it was worth, what still passes.
+    noiseNote: {
+      en: `The filter drops ET INFO and ET POLICY before the Discord webhook. Those two classes were ${noiseDrop}% of the volume, with near-zero security value. An ET INFO alert rated severity 1 still gets through.`,
+      fr: fr(
+        `Le filtre coupe ET INFO et ET POLICY avant le webhook Discord. Ces deux classes faisaient ${noiseDrop}\u00a0% du volume, sans valeur de sécurité. Une alerte ET INFO de sévérité 1 passe quand même.`,
+      ),
+    },
+    cveStamp: {
+      en: `CVSS ${cve.score} — interim mitigation`,
+      fr: fr(`CVSS ${cve.score} — mitigation provisoire`),
+    },
+    blindLine: {
+      en: `The manager stayed silent ${blindDays} days before anyone found it.`,
+      fr: fr(`Le manager est resté muet ${blindDays} jours avant d’être trouvé.`),
+    },
+    source: {
+      en: `source — wazuh · writeups · ${readOn} · THM ${rankOn}`,
+      fr: fr(`source — wazuh · writeups · ${readOn} · THM ${rankOn}`),
+    },
+  },
+
+  work: {
+    title: { en: 'work', fr: 'projets' },
+    lead: {
+      en: `${projects.length} pieces, ${projects.length} different problems.`,
+      fr: fr(`${projects.length} pièces, ${projects.length} problèmes différents.`),
+    },
+    projectLabels: {
+      proof: { en: 'proof', fr: 'preuve' },
+      stack: { en: 'stack', fr: 'stack' },
+      license: { en: 'license', fr: 'licence' },
+      status: { en: 'state', fr: 'état' },
+      release: { en: 'release', fr: 'version' },
+      repo: { en: 'repository', fr: 'dépôt' },
+      commits: { en: 'commits', fr: 'commits' },
+    },
+    projects,
+    annex: {
+      title: { en: 'annex', fr: 'annexe' },
+      note: {
+        en: `${counts.repos} repositories, ${projects.length} of them plated above. One line each.`,
+        fr: fr(
+          `${counts.repos} dépôts, dont ${projects.length} en plaque ci-dessus. Une ligne par dépôt.`,
+        ),
+      },
+      featuredLabel: { en: 'plated', fr: 'en plaque' },
+    },
+    source: {
+      en: `source — repositories and releases · ${slashDate(inventory.projects.asOf)}`,
+      fr: fr(`source — dépôts et releases · ${slashDate(inventory.projects.asOf)}`),
+    },
+  },
+
+  contact: {
+    title: { en: 'contact', fr: 'contact' },
+    lead: {
+      en: `Cybersecurity alternance, ${availability.start.en}, ${contactFacts.status.place}.`,
+      fr: fr(`Alternance cyber, ${availability.start.fr}, ${contactFacts.status.place}.`),
+    },
+    status: contactFacts.status,
+    links,
+    docket: {
+      title: { en: 'the receipt', fr: 'le reçu' },
+      rows: [
+        { label: { en: 'chapters', fr: 'chapitres' }, value: two(CHAPTERS) },
+        { label: { en: 'segments', fr: 'segments' }, value: two(counts.segments) },
+        { label: { en: 'guests', fr: 'invités' }, value: two(counts.guests) },
+        { label: { en: 'services', fr: 'services' }, value: two(counts.services) },
+        { label: { en: 'writeups', fr: 'writeups' }, value: two(counts.writeups) },
+        { label: { en: 'repositories', fr: 'dépôts' }, value: two(counts.repos) },
+      ],
+      total: { label: { en: 'the letter', fr: 'la lettre' }, value: '01' },
+      stamp: { en: 'complete', fr: 'complet' },
+      foot: {
+        en: `alternance · ${availability.start.en} · ${contactFacts.status.place}`,
+        fr: fr(`alternance · ${availability.start.fr} · ${contactFacts.status.place}`),
+      },
+    },
+    receipt: {
+      en: `${two(CHAPTERS)} chapters · ${two(counts.segments)} segments · ${two(counts.guests)} guests · ${two(counts.services)} services · ${two(counts.writeups)} writeups · ${two(counts.repos)} repositories`,
+      fr: fr(
+        `${two(CHAPTERS)} chapitres · ${two(counts.segments)} segments · ${two(counts.guests)} invités · ${two(counts.services)} services · ${two(counts.writeups)} writeups · ${two(counts.repos)} dépôts`,
+      ),
+    },
+    source: {
+      en: `source — declared status · ${slashDate(contactFacts.asOf)}`,
+      fr: fr(`source — statut déclaré · ${slashDate(contactFacts.asOf)}`),
+    },
   },
 }
 
-export type NotFoundCopy = {
-  margin: string
-  title: string
-  lead: string
-  coverCta: string
-  workCta: string
-}
 
-export const notFound: Bi<NotFoundCopy> = {
-  en: {
-    margin: 'plate missing',
-    title: 'No such plate.',
-    lead: 'The address exists, the sheet does not have it. It was renamed, or it never was.',
-    coverCta: 'The cover',
-    workCta: 'The register',
-  },
-  fr: {
-    margin: 'planche absente',
-    title: fr('Aucune planche de ce nom.'),
-    lead: fr('L’adresse existe, la feuille ne l’a pas. Renommée, ou jamais dressée.'),
-    coverCta: 'La couverture',
-    workCta: 'Le registre',
-  },
-}

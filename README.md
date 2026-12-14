@@ -1,83 +1,87 @@
 # cleeryy.com
 
-A portfolio built as **a survey sheet of a network I run** — the lab drawn as a map,
-and twenty projects documented one file at a time on the same sheet.
+A one-page dossier of the infrastructure I operate and the security I practise:
+five chapters — cover, network, security, work, contact — built from a single
+inventory of dated numbers and bilingual copy.
 
-Live: <https://cleeryy.com> · Design rationale: [`DESIGN.md`](./DESIGN.md) · Source map: [`ARCHITECTURE.md`](./ARCHITECTURE.md)
+Live: <https://cleeryy.com> · Direction: [`DIRECTION-V11.md`](./DIRECTION-V11.md) · Locked copy and facts: [`BRIEF-V11.md`](./BRIEF-V11.md) · Source map: [`ARCHITECTURE.md`](./ARCHITECTURE.md)
 
 ## Stack
 
 | Layer | Choice |
 | --- | --- |
-| Build | Vite 8 + React 19 + TypeScript |
-| Motion | GSAP 3 (ScrollTrigger) + **Lenis** (the only smooth-scroll engine) |
-| 3D | Three.js — two scenes only: the territory schema and the passage |
-| Sound | Web Audio API, fully synthesized (no audio files), **off by default** |
-| Copy | Bilingual EN/FR, written twice — see `src/content/*` |
-| Routing | 60-line history router, no dependency (`src/lib/router.tsx`) |
+| Build | Vite 8 + React 19 + TypeScript 7 |
+| Motion | GSAP 3 (ScrollTrigger) + Lenis, the only smooth-scroll engine |
+| Rendering | DOM, CSS and inline SVG — no WebGL, no three.js, no sound |
+| Copy | Bilingual EN/FR (`{ en, fr }` pairs) |
+| Navigation | Five in-page anchors; no router |
 
-## Routes
+## Chapters
 
-| Route | What it is |
-| --- | --- |
-| `/` | cover → selected work → territory → passage → operator → contact |
-| `/work` | the register: 20 projects, grouped by domain |
-| `/work/:slug` | one file per project (claim, what it is, what I did, state, links) |
-| `/notes` | the writing: posts and CTF writeups, linked to the blog |
-| `/about` | the record, five domains of practice, what is deliberately absent |
-| `*` | a 404 that is not a dead end |
+| # | Anchor | Content |
+| --- | --- | --- |
+| 01 | `#cover` | name, claim, availability stamp, four readings derived from the inventory |
+| 02 | `#network` | eight-segment ledger, three dated operations, segmentation map, before/after toggle |
+| 03 | `#security` | offense (TryHackMe, writeups, CPTS) and defense (alert-noise screen, CVE) on the one ink band |
+| 04 | `#work` | four project plates and the 20-repository annex |
+| 05 | `#contact` | ask, status, addresses, email copy, derived receipt |
+
+There is one route, `/`. Unknown paths fall back to the app shell via nginx; there are
+no secondary pages and no overlay.
 
 ## Develop
 
 ```sh
 pnpm install
 pnpm dev        # http://localhost:5173
-pnpm build      # tsc -b && vite build → dist/
 pnpm typecheck  # tsc -b --noEmit
-pnpm preview    # serve dist/
 pnpm lint       # oxlint
+pnpm build      # tsc -b && vite build → dist/
+pnpm preview    # serve dist/
 ```
 
 ## Where content lives
 
 | File | Holds |
 | --- | --- |
-| `src/content/cover.ts` | the cover: claim, note, four readings, the four-band section |
-| `src/content/work.ts` | the register: 20 projects, domains, page and file copy |
-| `src/content/notes.ts` | the writing: 16 entries with dates and real URLs |
-| `src/content/about.ts` | the operator chapter, the record, the five domains |
-| `src/content/contact.ts` | the ask, three addresses (email is owner-supplied) |
-| `src/content/site.ts` | navigation, page titles, meta descriptions, 404 |
-| `src/lib/typo.ts` | `fr()` — French punctuation spacing, applied once at authoring |
+| `src/content/inventory.ts` | every number on the sheet, written once; each block carries `asOf` and `source` |
+| `src/content/site.ts` | every sentence of the five chapters; interpolates numbers from `inventory.ts` |
+| `src/ui/copy.ts` | interface micro-copy: navigation labels, buttons, control labels |
 
-Every string is a `{ en, fr }` pair consumed through `useLang().pick(...)`.
+`site.ts` imports `inventory.ts`: a count is computed or interpolated there, never typed
+in a component. Every string is a `{ en, fr }` pair consumed through `useLang().pick(...)`;
+French punctuation spacing is applied once with `fr()` in `src/lib/typo.ts`.
+`src/content/inventory.ts` is the live source of counts; `FACTS.md` is historical.
 
-## Deploy
+## Tokens
 
-Container listens on **8080** (nginx unprivileged, uid 101); the compose file publishes
-**7747** on the host. nginx already has the SPA fallback, so deep links (`/work/lab`)
-resolve to the app shell.
+`src/styles/tokens.css` is the only place a colour, size or curve is written; components
+read tokens, never raw hex. Palette: pale sage ground (`--ground` `#e7e9e2`), drafting ink
+(`--ink` `#131c19`), crimson as a state only (`--mark` `#bf1f34`, `--mark-on-deep`
+`#d93a4e`), and one ink band (`--deep` `#07160f`). Type: Archivo (width axis) + Spline Sans
+Mono. Square corners, hairline rules.
+
+## Non-negotiables
+
+- One smooth-scroll engine (Lenis); no second RAF loop, no ambient animation.
+- `prefers-reduced-motion` renders final states: no Lenis, no masks, no stagger.
+- No WebGL, no canvas, no sound, no custom cursor.
+- Every displayed number comes from `src/content/inventory.ts` with its date and source.
+- No invented metrics, ranks, certifications or testimonials; partial facts say they are partial.
+- Tokens only — no raw hex in components.
+
+## Deploy and CI
+
+The Dockerfile builds with node:22-alpine and serves `dist/` with nginx-unprivileged:1.27
+on port **8080** (uid 101); `docker-compose.yml` publishes **7747:8080** and Dokploy
+builds the stack. Caddy routes `cleeryy.com` → `obiwan:7747` (`www` → 301) from the
+`caddy-config` repo (`sites/public/portfolio.caddy`).
 
 ```sh
 docker compose up -d --build
 curl -I http://127.0.0.1:7747/
 ```
 
-Dokploy: app type **Docker Compose**, compose path `docker-compose.yml`, container port
-**8080**, healthcheck path `/`. Caddy route lives in the `caddy-config` repo
-(`sites/public/portfolio.caddy`): `cleeryy.com` → `obiwan:7747`, `www` → 301.
-
-## Non-negotiables
-
-- One smooth-scroll engine (Lenis). Never add Locomotive or a second RAF loop.
-- `prefers-reduced-motion` renders final states: no boot, no drift, no pin, no smooth
-  scroll, no route wipe.
-- The cover has **no canvas**. The only two WebGL scenes are the territory and the
-  passage, and both must degrade to their DOM/SVG poster.
-- Every project page comes from `src/content/work.ts`. A project added without an entry
-  does not exist.
-- No invented metrics, ranks, certifications, employers or testimonials. Numbers come
-  from the thing they describe; the register says which links are private and why.
-- Tokens only (`src/styles/tokens.css`) — no raw hex in components.
-
-CI (`.github/workflows/ci.yml`): lint + build on every push to `main`.
+`.github/workflows/ci.yml` runs on push and pull request to `main`: Node 22, pnpm 9,
+`pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm build`, then uploads `dist` as a
+workflow artifact (7-day retention). It does not publish or deploy.

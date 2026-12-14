@@ -1,262 +1,175 @@
 /* ============================================================================
-   contact.css — the closing page and the colophon
-   ----------------------------------------------------------------------------
-   The section is named by what it asks for: the margin column carries `the
-   request` and its coordinate, the reading column the ask and one invitation,
-   then a ledger of three addresses. The keys sit in the same margin column
-   every other section uses; the mail sits on the reading column in display
-   type, and all three carry the sheet's link language (a hairline underline
-   that turns to the survey mark).
-
-   After the ledger, the docket: the sheet's own manifest, printed as the
-   estimate slip a workshop hands over with the drawing. It is a receipt — a
-   dashed edge, dotted leaders, one solid total, a stamp and a printed code —
-   and it is laid off the reading column's right edge so it reads as a slip
-   dropped on the sheet rather than as a fourth ledger row. The chapter keeps
-   one crimson mark, on the ledger's registration square; the docket is ink.
-
-   The footer is the colophon of a printed sheet: the credit line, a scale bar,
-   a way back to the top, and the section reference — with the sheet's own name
-   set at plate scale behind them and cropped by the footer's bottom edge. The
-   name is decoration at 5.5% ink: behind the links in the stack, never over
-   them, and it cannot widen the page because the footer clips.
+   contact.css — chapter 05: status, addresses, receipt
    ========================================================================== */
 
-.ct {
-  position: relative;
-  padding-block: clamp(3.5rem, 7vw, 5.5rem) clamp(2.5rem, 5vw, 4rem);
-  padding-inline: var(--gutter);
-  background-color: var(--ground);
-  /* The closing band's top rule, and the line the registration tick is drawn
-     along. The sheet ends ruled, the way a printed plate is trimmed. */
-  border-top: var(--hair) solid var(--rule);
-  scroll-margin-block-start: var(--nav-h);
+.ct .chapter__head {
+  margin-block-end: clamp(2.5rem, 5vw, 4.5rem);
 }
 
-.ct__inner {
-  width: 100%;
-  max-width: 72rem;
-  margin-inline: auto;
-}
-
-/* ---------------------------------------------------------------------------
-   Head
-   --------------------------------------------------------------------------- */
-
-.ct__head {
+.ct__body {
   display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
-  grid-template-areas:
-    'margin title'
-    'margin invite';
-  column-gap: clamp(1.5rem, 3.5vw, 3.25rem);
-  row-gap: var(--s-5);
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  column-gap: clamp(1.5rem, 4vw, 4rem);
   align-items: start;
 }
 
-/* The margin label, and the section's printed coordinate under it. The rail is
-   the same column the ledger keys use, so the page is annotated on one edge. */
-.ct__margin {
-  grid-area: margin;
-  padding-block-start: 0.85rem;
-  font-size: var(--step--2);
-  line-height: 1.3;
-  color: var(--text-quiet);
+.ct__left {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2rem, 4vw, 2.75rem);
+  min-inline-size: 0;
 }
 
-.ct__title {
-  grid-area: title;
-  max-width: 20ch;
+/* --------------------------------------------------------------------------
+   Status — four lines
+   ------------------------------------------------------------------------ */
+
+.ct__status {
   margin: 0;
-  font-size: clamp(var(--step-4), 1.9vw + 1.75rem, var(--step-5));
-  font-weight: var(--w-semi);
-  line-height: 1.02;
-  letter-spacing: var(--tracking-display);
-  color: var(--ink);
+  border-block-start: var(--hair) solid var(--ink);
 }
 
-.ct__invite {
-  grid-area: invite;
-  max-width: 50ch;
-  margin: 0;
-  font-size: var(--step-1);
-  line-height: 1.5;
-  color: var(--text-soft);
-}
-
-/* ---------------------------------------------------------------------------
-   Address ledger
-   --------------------------------------------------------------------------- */
-
-.ct__address {
-  position: relative;
-  margin-block-start: clamp(2.5rem, 5vw, 4rem);
-  border-top: var(--hair) solid var(--ink);
-}
-
-/* The one red mark: a registration square pinned to the rule, at the ledger's
-   own left edge — which is the label column's edge, not the page gutter. The
-   six is the same mark the location point and the station mark use. */
-.ct__registration {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  inline-size: 6px;
-  block-size: 6px;
-  background-color: var(--mark);
-  transform: translateY(-50%);
-}
-
-.ct__ledger {
-  margin: 0;
-}
-
-.ct__row {
+.ct__status-row {
   display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
-  column-gap: clamp(1.5rem, 3.5vw, 3.25rem);
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  column-gap: 1rem;
   align-items: baseline;
-  padding-block: var(--s-3);
+  padding-block: 0.55rem;
+  border-block-end: var(--hair) solid var(--contour-soft);
 }
 
-.ct__row + .ct__row {
-  border-top: var(--hair) solid var(--contour-soft);
-}
-
-.ct__row dt {
-  font-size: var(--step--2);
-  line-height: 1.3;
-  color: var(--text-quiet);
-}
-
-.ct__row dd {
+.ct__status-row dt {
   margin: 0;
-  min-width: 0;
 }
 
-/* The primary action of the whole sheet. Set at subhead size — the address is
-   an address, not a poster — underlined at rest like every other link on the
-   page, and a real `mailto:`: if the script dies, it still opens a mail client.
-   The rest rule is an ink, not a contour: a 1px contour on the ground is a
-   watermark, and these three values have to read as the links they are. */
-.ct__mail {
-  display: inline-block;
-  padding-block: 0.15rem;
-  font-family: var(--font-display);
-  font-size: var(--step-2);
-  font-weight: var(--w-medium);
-  font-stretch: var(--width-heading);
-  line-height: 1.2;
-  letter-spacing: -0.012em;
+.ct__status-row dd {
+  margin: 0;
   color: var(--ink);
-  overflow-wrap: anywhere;
-  text-decoration: underline;
-  text-decoration-thickness: var(--hair);
-  text-decoration-color: var(--text-quiet);
-  text-underline-offset: 0.28em;
-  transition:
-    text-decoration-color var(--t-fast) var(--ease-out),
-    text-decoration-thickness var(--t-fast) var(--ease-out);
 }
 
-.ct__mail:hover,
-.ct__mail:focus-visible {
-  text-decoration-color: var(--mark);
-  text-decoration-thickness: 2px;
+/* --------------------------------------------------------------------------
+   Address ledger
+   ------------------------------------------------------------------------ */
+
+.ct__links {
+  margin: 0;
+  border-block-start: var(--hair) solid var(--ink);
 }
 
-/* The two external addresses are measurements, not a second call to action. */
-.ct__link {
-  display: inline-block;
+.ct__link-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 52px;
   padding-block: 0.35rem;
+  border-block-end: var(--hair) solid var(--contour-soft);
+}
+
+.ct__link-key {
+  flex: none;
+  inline-size: 5.5rem;
+  color: var(--ink-3);
+}
+
+.ct__link-value {
+  display: inline-block;
+  min-inline-size: 0;
+  padding-block: 0.85rem;
+  color: var(--ink);
   font-family: var(--font-mono);
   font-size: var(--step--1);
+  line-height: 1.35;
   letter-spacing: var(--tracking-mono);
-  line-height: 1.3;
-  color: var(--text-soft);
   overflow-wrap: anywhere;
-  text-decoration: underline;
+  text-decoration-line: underline;
   text-decoration-thickness: var(--hair);
-  text-decoration-color: var(--text-quiet);
-  text-underline-offset: 0.28em;
-  transition: text-decoration-color var(--t-fast) var(--ease-out);
-  /* The rolled label paints the hairline itself (see rollover.css): a
-     text-decoration would be cut by each character's mask. Same ink as the
-     decoration, so the two registers read as one link at rest. */
-  --roll-rule: var(--text-quiet);
+  text-decoration-color: var(--contour);
+  text-underline-offset: 0.24em;
+  transition:
+    text-decoration-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
 }
 
-.ct__link:hover,
-.ct__link:focus-visible {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .ct__link-value:hover {
+    text-decoration-color: var(--ink);
+  }
+}
+
+.ct__link-value:focus-visible {
   text-decoration-color: var(--mark);
-  --roll-rule: var(--mark);
 }
 
-/* ---------------------------------------------------------------------------
-   Docket — the sheet's own manifest
-   ---------------------------------------------------------------------------
-   A receipt, not a card: square corners, no shadow, no radius, a dashed trim
-   and one strong rule at the head. It is `--ground-raised` because a slip of
-   paper laid on the sheet is a half-step lighter than the sheet, and nothing
-   else in the chapter is. The rail carries the annotation; the slip is right
-   aligned in the reading column and narrower than the prose, so the white space
-   to its left is the page's margin, not a gap to fill.
-   --------------------------------------------------------------------------- */
-
-.ct__docket-wrap {
-  display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
-  column-gap: clamp(1.5rem, 3.5vw, 3.25rem);
-  align-items: start;
-  margin-block-start: clamp(3rem, 6vw, 4.75rem);
+.ct__link-arrow {
+  flex: none;
+  color: var(--ink-3);
+  font-size: var(--step--1);
 }
 
-/* The same annotation the ledger keys use, in the same rail. It is real text,
-   not decoration: it names the block for anyone who lands on the slip's head
-   without reading the margin. */
-.ct__docket-kicker {
-  padding-block-start: 1.55rem;
-  line-height: 1.3;
-  color: var(--text-quiet);
+.copy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
 }
 
-.ct__docket {
+.copy__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding-inline: 0.65rem;
+  border: var(--hair) solid var(--contour);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: var(--tracking-mono);
+  line-height: 1;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .copy__btn:hover {
+    border-color: var(--ink);
+  }
+}
+
+.copy__btn:active {
+  transform: scale(0.97);
+}
+
+/* --------------------------------------------------------------------------
+   Receipt
+   ------------------------------------------------------------------------ */
+
+.receipt {
   justify-self: end;
-  inline-size: min(34rem, 100%);
+  inline-size: min(100%, 30rem);
   padding: var(--s-5) var(--s-5) var(--s-4);
   background-color: var(--ground-raised);
-  /* One dashed trim, plus a solid ink rule at the head: a slip is torn on three
-     edges and printed on the fourth. */
   border: var(--hair) dashed var(--contour);
   border-block-start: var(--hair-strong) solid var(--ink);
   color: var(--ink);
 }
 
-.ct__docket-head {
+.receipt__head {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-2) var(--s-4);
+  justify-content: flex-end;
+  gap: var(--s-3);
   padding-block-end: var(--s-3);
   border-block-end: var(--hair) solid var(--contour);
 }
 
-/* The masthead is ink; the number is quiet. Prefixed with the section so the
-   colour cannot depend on the order the two stylesheets happen to load in. */
-.ct .ct__docket-head {
-  color: var(--ink);
+.receipt__place {
+  color: var(--ink-3);
 }
 
-.ct__docket-ref {
-  margin-inline-start: auto;
-  color: var(--text-quiet);
-}
-
-/* The one display line on the slip. Everything else is a measurement. */
-.ct__docket-title {
+.receipt__title {
   margin-block-start: var(--s-3);
+  font-family: var(--font-display);
   font-size: var(--step-2);
   font-weight: var(--w-semi);
   line-height: 1.08;
@@ -264,357 +177,122 @@
   color: var(--ink);
 }
 
-.ct__docket-rows {
+.receipt__rows {
   margin-block-start: var(--s-4);
 }
 
-.ct__docket-row {
+.receipt__row {
   display: flex;
   align-items: baseline;
-  gap: var(--s-3);
-  min-inline-size: 0;
+  gap: 0.45rem;
   padding-block: 0.3rem;
 }
 
-/* Key and leader share one flex line, so the dots always start where the label
-   stops — whatever the language does to the word's length. */
-.ct__docket-key {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: baseline;
-  gap: 0.45rem;
-  min-inline-size: 0;
-  color: var(--text-quiet);
+.receipt__key {
+  margin: 0;
+  flex: none;
+  color: var(--ink-3);
 }
 
-/* The leader is printed, not typed: one 1px dash on a 4px pitch, lifted just
-   above the baseline where an index sets its dots. No second line box, no
-   repeating character, no extra node. */
-.ct__docket-key::after {
-  content: '';
-  flex: 1 1 1.5rem;
-  min-inline-size: 1rem;
-  block-size: 1px;
-  transform: translateY(-0.3em);
-  background-image: linear-gradient(90deg, var(--contour) 0 1px, transparent 1px);
-  background-size: 4px 1px;
-  background-repeat: repeat-x;
-}
-
-/* The key takes the row's spare width, so the value is pushed to the right
-   edge; it stays in ink because the readings are the part a reader came for. */
-.ct__docket .ct__docket-value {
+.receipt__value {
+  margin: 0;
   flex: none;
   color: var(--ink);
   text-align: end;
 }
 
-/* The one filled surface in the chapter. It bleeds to the slip's trim on both
-   sides — a printed total runs the width of the paper, not of the padding. */
-.ct__docket-total {
+.receipt__row .leader {
+  min-inline-size: 1.25rem;
+}
+
+/* Full-filled total, bleeding to the slip's trim. */
+.receipt__total {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--s-3);
-  margin-block-start: var(--s-4);
-  margin-inline: calc(var(--s-5) * -1);
-  padding: 0.5rem var(--s-5);
+  margin: var(--s-4) calc(var(--s-5) * -1) 0;
+  padding: 0.55rem var(--s-5);
   background-color: var(--ink);
   color: var(--ground);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-mono);
+  font-size: var(--step--1);
   line-height: 1.4;
 }
 
-.ct__docket-foot {
+.receipt__foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--s-4);
   margin-block-start: var(--s-4);
   padding-block-start: var(--s-3);
-  border-block-start: var(--hair) solid var(--contour);
+  border-block-start: var(--hair) dashed var(--contour);
 }
 
-/* A stamp, straight on: an outline and a tracked word, no rotation. A tilt
-   would be a costume; a docket filed by a machine is set square. */
-.ct__docket .ct__docket-stamp {
-  flex: none;
-  padding: 0.2rem 0.5rem 0.16rem;
-  border: var(--hair-strong) solid var(--ink);
-  color: var(--ink);
-  line-height: 1.1;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.receipt__perf {
+  flex: 1;
+  block-size: 1px;
+  background-image: linear-gradient(90deg, var(--contour) 50%, transparent 50%);
+  background-size: 4px 1px;
 }
 
-/* The code strip, built from one repeating gradient: no image, no request, and
-   it prints at any width without resampling. Irregular bar widths, because a
-   strip of even bars reads as a pattern rather than as a mark. */
-.ct__docket-code {
-  flex: 0 1 7.5rem;
-  min-inline-size: 4.5rem;
-  block-size: 1.55rem;
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--ink) 0 1.5px,
-    transparent 1.5px 3.5px,
-    var(--ink) 3.5px 4.5px,
-    transparent 4.5px 7.5px,
-    var(--ink) 7.5px 9px,
-    transparent 9px 11px,
-    var(--ink) 11px 14px,
-    transparent 14px 16px
-  );
-}
-
-/* The fine print: what the total actually means, in the quiet ink, with the
-   bottom of the slip left clean. */
-.ct__docket-note {
+.receipt__note {
   margin-block-start: var(--s-3);
   line-height: 1.5;
-  color: var(--text-quiet);
+  color: var(--ink-3);
 }
 
-/* ---------------------------------------------------------------------------
-   Colophon
-   --------------------------------------------------------------------------- */
-
-.clp {
-  /* The footer is a print sheet's last trim: the name is set inside it and cut
-     by its bottom edge, so the block is positioned and clips its own overflow.
-     `hidden` is the fallback where `clip` is unsupported: either way the name
-     adds no scroll extent to the page. */
-  position: relative;
-  overflow: hidden;
-  overflow: clip;
-  padding-inline: var(--gutter);
-  padding-block-end: clamp(3rem, 9vw, 8rem);
-  background-color: var(--ground);
-}
-
-.clp__inner {
-  /* Above the ghost. The wordmark is decoration and must never sit over the
-     credit, the scale or the way back up — at 5.5% it would only tint them. */
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'credit top'
-    'scale  ref';
-  align-items: baseline;
-  column-gap: var(--s-6);
-  row-gap: var(--s-3);
-  width: 100%;
-  max-width: 72rem;
-  margin-inline: auto;
-  padding-block-start: var(--s-3);
-  border-top: var(--hair) solid var(--ink);
-}
-
-/* The sheet's name, printed once at plate scale and cropped by the footer's
-   bottom edge. `inset-block-end: -0.2em` is what makes the crop a crop: the
-   baseline sits below the trim, so the word loses its feet rather than resting
-   on a line. It is absolute, so it adds no height and no scroll extent; the
-   footer's `clip` is the guarantee. Decorative in the strongest sense — hidden
-   from assistive tech, unselectable, and inert to the pointer. */
-.clp__ghost {
-  position: absolute;
-  inset-block-end: -0.2em;
-  inset-inline-start: var(--gutter);
-  z-index: 0;
-  font-family: var(--font-display);
-  /* The plate axis, like the cover's handle: this is the same word at the same
-     lettering, only larger than the sheet. */
-  font-stretch: var(--width-plate);
-  font-size: clamp(6rem, 25vw, 23rem);
-  line-height: 0.72;
-  letter-spacing: var(--tracking-plate);
-  color: var(--ink);
-  opacity: 0.055;
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-}
-
-.clp__credit {
-  grid-area: credit;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem 0.9rem;
-  margin: 0;
-  font-size: var(--step--1);
-  line-height: 1.3;
-  color: var(--text-soft);
-}
-
-.clp__year {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: var(--tracking-mono);
-  color: var(--text-quiet);
-}
-
-.clp__top {
-  grid-area: top;
-  justify-self: end;
-  padding-block: 0.35rem;
-  font-size: var(--step--1);
-  line-height: 1.3;
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-thickness: var(--hair);
-  text-decoration-color: var(--contour);
-  text-underline-offset: 0.26em;
-  transition: text-decoration-color var(--t-fast) var(--ease-out);
-  /* As on the ledger links: the rolled label carries the rule. */
-  --roll-rule: var(--contour);
-}
-
-.clp__top:hover,
-.clp__top:focus-visible {
-  text-decoration-color: var(--mark);
-  --roll-rule: var(--mark);
-}
-
-.clp__scale {
-  grid-area: scale;
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  margin: 0;
-}
-
-/* Four ticks on a baseline, exactly the hero collar's scale bar at legend
-   size. Built with gradients, so it costs nothing and never shifts. */
-.clp__bar {
+.receipt__barcode {
   display: block;
-  flex: none;
-  inline-size: 72px;
-  block-size: 7px;
-  border-bottom: var(--hair) solid var(--ink);
-  background-image:
-    linear-gradient(90deg, var(--ink) 0 1px, transparent 1px),
-    linear-gradient(90deg, var(--ink) 0 1px, transparent 1px),
-    linear-gradient(90deg, var(--ink) 0 1px, transparent 1px),
-    linear-gradient(90deg, var(--ink) 0 1px, transparent 1px);
-  background-repeat: no-repeat;
-  background-size: 1px 7px;
-  background-position:
-    0 100%,
-    33.33% 100%,
-    66.66% 100%,
-    100% 100%;
+  margin-block-start: var(--s-3);
+  block-size: 14px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 1px,
+    transparent 1px 3px,
+    var(--ink) 3px 4px,
+    transparent 4px 7px
+  );
+  opacity: 0.5;
 }
 
-.clp__scale-note {
-  font-size: var(--step--2);
-  line-height: 1.2;
-  color: var(--text-quiet);
-}
+/* --------------------------------------------------------------------------
+   Mobile
+   ------------------------------------------------------------------------ */
 
-.clp__ref {
-  grid-area: ref;
-  justify-self: end;
-  font-size: var(--step--2);
-  color: var(--text-quiet);
-}
-
-/* ---------------------------------------------------------------------------
-   Responsive
-   --------------------------------------------------------------------------- */
-
-@media (max-width: 760px) {
-  .ct {
-    padding-block-start: clamp(3rem, 9vw, 4rem);
-    scroll-margin-block-start: var(--nav-h-compact);
-  }
-
-  .ct__head {
+@media (max-width: 899px) {
+  .ct__body {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'margin'
-      'title'
-      'invite';
-    row-gap: var(--s-4);
+    row-gap: var(--s-7);
   }
 
-  .ct__margin {
-    padding-block-start: 0;
-  }
-
-  .ct__title {
-    font-size: var(--step-4);
-  }
-
-  .ct__invite {
-    font-size: var(--step-0);
-  }
-
-  /* The rail collapses: the key sits above the address, which is the order the
-     ledger is read in anyway. */
-  .ct__row {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0.15rem;
-    padding-block: var(--s-4);
-  }
-
-  /* The docket loses the rail and takes the sheet's full width: on a phone a
-     34rem slip pinned to the right would be a column with a margin to its left
-     that buys nothing. Its own padding steps down so the leaders keep their
-     length at 320px. */
-  .ct__docket-wrap {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--s-3);
-    margin-block-start: clamp(2.5rem, 8vw, 3.5rem);
-  }
-
-  /* The rail label would sit one line above the slip's own masthead on a
-     phone, reading as a stutter. The spread already names the block. */
-  .ct__docket-kicker {
-    display: none;
-  }
-
-  .ct__docket {
+  .receipt {
     justify-self: stretch;
     inline-size: 100%;
     padding-inline: var(--s-4);
   }
 
-  .ct__docket-total {
+  .receipt__total {
     margin-inline: calc(var(--s-4) * -1);
     padding-inline: var(--s-4);
   }
-
-  /* A smaller plate on the small sheet: 28vw keeps the word wider than the
-     viewport, so it is cropped on the right as well as at the foot — still a
-     wordmark, never a label sitting in the corner. */
-  .clp__ghost {
-    font-size: clamp(5rem, 28vw, 12rem);
-  }
 }
 
-@media (max-width: 700px) {
-  .clp__inner {
-    grid-template-areas:
-      'credit credit'
-      'top    top'
-      'scale  ref';
+@media (max-width: 460px) {
+  .ct__link-row {
+    flex-wrap: wrap;
+    gap: 0.15rem 0.6rem;
+    padding-block: 0.55rem;
   }
 
-  .clp__top {
-    justify-self: start;
+  .ct__link-key {
+    inline-size: 100%;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .ct__mail,
-  .ct__link,
-  .clp__top {
-    transition: none;
+  .ct__link-row .leader {
+    display: none;
+  }
+
+  .ct__link-value {
+    flex: 1 1 auto;
   }
 }

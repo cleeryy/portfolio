@@ -1,14 +1,13 @@
 /* ============================================================================
-   tokens.css — cleeryy portfolio
+   tokens.css — cleeryy portfolio, the dossier
    ----------------------------------------------------------------------------
-   A survey sheet, not a dashboard. Every value below is traceable to a piece of
-   the subject's actual practice: a plotted network diagram, a printed graticule,
-   drafting ink, a red grease-pencil mark on a printout.
+   The survey sheet became an operating dossier: same paper, same ink, same
+   mono, but five dated chapters and one moving thing — what the reader asks
+   to see. Every value below is a surface, an ink, or a measured step; the one
+   accent is a state (available / selected / focus), never a decoration.
 
-   Nothing here is borrowed from a "security" aesthetic. There is no terminal
-   green, no near-black hero, no cream paper. The ground is the pale sage of a
-   topographic land tint; the accent is the cool crimson of a survey control
-   mark, rationed to a handful of marks per screen.
+   Palette: pale sage ground, drafting ink, one cool crimson, one ink band.
+   Nothing here is a terminal green or a cream editorial tint.
    ========================================================================== */
 
 :root {
@@ -16,62 +15,43 @@
 
   /* --------------------------------------------------------------------------
      COLOUR
-     Six surfaces and inks + one accent. Each has a single job.
      ------------------------------------------------------------------------ */
 
-  /* The plotting sheet. Pale sage-grey, deliberately cool: a printed topographic
-     land tint, not paper cream (which would drag the whole page toward the
-     editorial template this brief forbids). */
+  /* The plotting sheet. Pale sage-grey, deliberately cool. */
   --ground: #e7e9e2;
 
-  /* Same hue, one step lighter — used for the fixed nav and any panel that must
-     separate from the sheet without a shadow. */
+  /* One step lighter — a slip laid on the sheet (receipts, raised plates). */
   --ground-raised: #eef0ea;
 
-  /* One step down — recessed bands, the base of the hero collar, and the ground
-     the `#index` chapter is printed on. */
+  /* One step down — the annex of repositories. */
   --ground-sunk: #dde1d8;
 
-  /* Drafting ink. Near-black with a green cast so it sits inside the ground's
-     family instead of punching a hole in it. Never #000. */
+  /* Drafting ink. Near-black with a green cast. Never #000. */
   --ink: #131c19;
-
-  /* Secondary ink for body copy; still ~9:1 on --ground. */
   --ink-2: #3f4c47;
-
-  /* Annotations and quiet metadata; ~5.6:1 on --ground, so it stays AA at the
-     small sizes it is used at. */
   --ink-3: #55625d;
 
-  /* The graticule: the hairline grid printed under everything, and every rule
-     on the page. One constructor token, one soft step. */
+  /* The graticule: the hairline grid under everything, and every rule. */
   --contour: #b2bcb1;
   --contour-soft: #cbd2c8;
 
-  /* Shallow-water tint. Used by the WebGL plot and by quiet fill panels, and it
-     now also carries the `#statement` chapter — ink prints 11.32:1 on it, so the
-     chapter's type is safe. Still the only blue-green on the site, and still
-     never used for body copy anywhere else. */
-  --chart: #c9d3cc;
-
-  /* Hard chapter break. The single dark surface in the whole design — it appears
-     exactly once, where the map stops and the training ranges begin. */
+  /* The one dark band: chapter 03, cut top and bottom. */
   --deep: #07160f;
   --deep-2: #0e2419;
   --deep-ink: #dbe7dd;
   --deep-ink-2: #93ab9b;
 
-  /* ACCENT — the survey mark. A cool crimson closer to a grease pencil than to
-     terracotta or vermilion. Used for: the registration mark, the live packet in
-     the plot, the active language, focus rings, one rule under the collar.
-     Never for body text, never as a large fill. */
+  /* ACCENT — a state. Grease-pencil crimson for available / selected / focus.
+     Never body copy, never a large fill. Rationed to three marks a screen. */
   --mark: #bf1f34;
-  --mark-deep: #a81f34;
   --mark-wash: rgb(191 31 52 / 10%);
+
+  /* The same state on the deep band. Lightened until it measures: 4.13:1 on
+     --deep and 3.63:1 on --deep-2, both above the 3:1 non-text floor. */
+  --mark-on-deep: #d93a4e;
 
   /* --------------------------------------------------------------------------
      SEMANTIC ALIASES
-     Components should reach for these, not for raw hexes.
      ------------------------------------------------------------------------ */
   --surface: var(--ground);
   --surface-raised: var(--ground-raised);
@@ -84,13 +64,8 @@
 
   /* --------------------------------------------------------------------------
      TYPE
-     Two families, both defending a specific job.
-
-     Archivo — a grotesque drawn for signage and high-density print. Its width
-     axis lets the handle sit wide and plate-like (a map title) while body copy
-     stays at 100%. This is the surveyor's lettering.
-     Spline Sans Mono — humanist mono used ONLY for measurements: coordinates,
-     legend keys, the scale bar. Never for prose, never for every small label.
+     Archivo — grotesque with a width axis; the display and body face.
+     Spline Sans Mono — the facts: values, statuses, dates, VLANs, CVEs.
      ------------------------------------------------------------------------ */
   --font-display: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-text: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -98,29 +73,27 @@
     Consolas, monospace;
 
   /* Width axis positions for Archivo (variable, 75%–115%). */
-  --width-plate: 112%; /* map-title lettering */
-  --width-heading: 104%; /* section titles, one notch wide */
+  --width-plate: 112%;
+  --width-heading: 104%;
   --width-body: 100%;
-  --width-tight: 92%; /* annotations that must not sprawl */
 
-  /* Weights. Archivo is variable, so these are real interpolations. */
+  /* Weights. */
   --w-light: 340;
   --w-regular: 400;
   --w-medium: 500;
   --w-semi: 580;
-  /* The statement's strong word: one step above `--w-semi`, the brief's 600. */
   --w-strong: 600;
 
-  /* Scale — a 1.22–1.5 ratio with fluid steps. Every size in the UI maps here. */
-  --step--2: 0.6875rem; /* 11px  legend keys, scale bar */
-  --step--1: 0.8125rem; /* 13px  legend values, captions */
-  --step-0: 1rem; /* 16px  base */
-  --step-1: 1.125rem; /* 18px  lead paragraph */
-  --step-2: clamp(1.25rem, 1.1rem + 0.62vw, 1.5rem); /* 20 → 24  subheads */
-  --step-3: clamp(1.5rem, 1.19rem + 1.24vw, 2.125rem); /* 24 → 34  claim */
-  --step-4: clamp(2rem, 1.32rem + 2.6vw, 3.25rem); /* 32 → 52  section titles */
-  --step-5: clamp(2.75rem, 1.2rem + 5.4vw, 5.5rem); /* 44 → 88  chapter numbers */
-  --step-6: clamp(3.25rem, 0.5rem + 17vw, 10.5rem); /* 52 → 168 the handle */
+  /* Scale. No intermediate sizes are invented in components. */
+  --step--2: 0.6875rem; /* 11px  labels, derivations, source */
+  --step--1: 0.8125rem; /* 13px  operational data, annex */
+  --step-0: 1rem; /* 16px  body */
+  --step-1: 1.125rem; /* 18px  lead */
+  --step-2: clamp(1.25rem, 1.1rem + 0.62vw, 1.5rem); /* 20 → 24 */
+  --step-3: clamp(1.5rem, 1.19rem + 1.24vw, 2.125rem); /* 24 → 34  H3 */
+  --step-4: clamp(2rem, 1.32rem + 2.6vw, 3.25rem); /* 32 → 52 */
+  --step-5: clamp(2.5rem, 1.5rem + 4vw, 4.5rem); /* 40 → 72 */
+  --step-6: clamp(3.5rem, 14.5vw, 9.5rem); /* 56 → 152  H1 */
 
   --leading-none: 0.92;
   --leading-tight: 1.06;
@@ -132,14 +105,11 @@
   --tracking-body: -0.006em;
   --tracking-mono: 0.02em;
 
-  /* Measure. The brief caps lines at 80ch; these are the deliberate ceilings. */
   --measure: 62ch;
-  --measure-tight: 40ch;
-  --measure-narrow: 30ch;
+  --measure-lead: 46ch;
 
   /* --------------------------------------------------------------------------
-     SPACE — a 4px base, then a wide-gutter rhythm. The page breathes in units
-     that match a plotted sheet: margin, gutter, annotation rail.
+     SPACE — a 4px base.
      ------------------------------------------------------------------------ */
   --s-1: 0.25rem;
   --s-2: 0.5rem;
@@ -152,35 +122,32 @@
   --s-9: 7rem;
   --s-10: 10rem;
 
-  /* Page gutter: the sheet margin. Collapses on small screens but never to zero. */
+  /* Page gutter: the sheet margin. Collapses on small screens, never to zero. */
   --gutter: clamp(1.25rem, 4.2vw, 4.5rem);
-  /* Width of the annotation rail used beside section titles. */
-  --rail: 8.5rem;
+  /* Chapter rhythm. */
+  --chapter-gap: clamp(3.5rem, 8vw, 7.5rem);
+  --block-gap: 2rem;
+  --row-gap: 1rem;
 
-  /* Fixed chrome heights. Other lanes: use these to offset section tops. */
+  /* Fixed bar height. */
   --nav-h: 4rem;
-  --nav-h-compact: 3.25rem;
+  --nav-h-compact: 3.5rem;
 
   /* --------------------------------------------------------------------------
-     MOTION
-     One easing family: a fast, slightly un-mechanical settle (the pen travelling
-     to the next mark). No bounce, no elastic — a plotter has no personality.
+     MOTION — three durations, two curves, no ambient loop.
+     140 ms hover / rule; 280 ms state; 900 ms chapter entry.
      ------------------------------------------------------------------------ */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.2, 1);
-  --ease-draw: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-state: cubic-bezier(0.33, 1, 0.68, 1);
 
   --t-fast: 140ms;
-  --t-base: 280ms;
-  --t-slow: 640ms;
-  --t-draw: 1100ms;
+  --t-state: 280ms;
+  --t-enter: 900ms;
 
   /* --------------------------------------------------------------------------
-     GEOMETRY — corners are square. A chart has no rounded cards.
+     GEOMETRY — square corners.
      ------------------------------------------------------------------------ */
   --r-0: 0;
-  --r-1: 1px;
-  --r-2: 2px;
   --hair: 1px;
   --hair-strong: 1.5px;
 
@@ -188,10 +155,8 @@
      LAYERS
      ------------------------------------------------------------------------ */
   --z-sheet: 0;
-  --z-plot: 1;
   --z-content: 2;
   --z-nav: 60;
   --z-grain: 90;
-  --z-cursor: 100;
   --z-skip: 120;
 }

@@ -7,29 +7,32 @@ gsap.registerPlugin(ScrollTrigger)
 
 let lenis: Lenis | null = null
 let tick: ((time: number) => void) | null = null
+let nativeScroll: (() => void) | null = null
 let mediaCleanup: (() => void) | null = null
 
 /**
- * The single smooth-scroll instance for the whole site.
- * Lenis drives scroll; GSAP's ticker drives Lenis so both share one RAF loop,
- * and ScrollTrigger is told to update on every Lenis scroll event.
+ * The single smooth-scroll instance for the whole page.
+ *
+ * Lenis drives scroll, GSAP's ticker drives Lenis so both share one RAF loop,
+ * and ScrollTrigger is told to update on every Lenis scroll event. Under
+ * reduced motion (system or stored override) there is no Lenis at all: the
+ * page scrolls natively and a passive scroll listener keeps ScrollTrigger
+ * aligned.
  */
 export function initSmoothScroll(): Lenis | null {
-  if (lenis) return lenis
+  if (lenis || nativeScroll) return lenis
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-  // The engine is built once, so it asks once — and it asks the sheet's own
-  // predicate, not the machine's: a stored override must open on native scroll.
+
   if (effectiveReduced()) {
-    // Native scrolling: still let ScrollTrigger know about scroll position.
     const onScroll = () => ScrollTrigger.update()
     window.addEventListener('scroll', onScroll, { passive: true })
-    mediaCleanup = () => window.removeEventListener('scroll', onScroll)
+    nativeScroll = onScroll
     return null
   }
 
   lenis = new Lenis({
-    duration: 1.15,
+    duration: 0.9,
     easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     smoothWheel: true,
     syncTouch: false,
@@ -45,13 +48,12 @@ export function initSmoothScroll(): Lenis | null {
   gsap.ticker.lagSmoothing(0)
 
   const onPrefChange = () => {
-    // A reduced-motion switch mid-session must not leave the page frozen.
-    if (reduced.matches) {
-      lenis?.destroy()
-      lenis = null
-      if (tick) gsap.ticker.remove(tick)
-      tick = null
-      document.documentElement.classList.remove('has-smooth-scroll')
+    if (!reduced.matches) return
+    destroySmoothScroll()
+    if (!nativeScroll) {
+      const onScroll = () => ScrollTrigger.update()
+      window.addEventListener('scroll', onScroll, { passive: true })
+      nativeScroll = onScroll
     }
   }
   reduced.addEventListener('change', onPrefChange)
@@ -67,24 +69,6 @@ export function getLenis(): Lenis | null {
   return lenis
 }
 
-export function scrollToId(id: string) {
-  const target = document.getElementById(id)
-  if (!target) return
-  if (lenis) {
-    lenis.scrollTo(target, { offset: 0, duration: 1.4 })
-  } else {
-    target.scrollIntoView({ behavior: 'auto', block: 'start' })
-  }
-}
-
-export function lockScroll(locked: boolean) {
-  if (lenis) {
-    if (locked) lenis.stop()
-    else lenis.start()
-  }
-  document.documentElement.style.overflow = locked ? 'hidden' : ''
-}
-
 export function destroySmoothScroll() {
   mediaCleanup?.()
   mediaCleanup = null
@@ -93,4 +77,12 @@ export function destroySmoothScroll() {
   lenis?.destroy()
   lenis = null
   document.documentElement.classList.remove('has-smooth-scroll')
+}
+
+/** Remove the native fallback listener too, if one was installed. */
+export function releaseNativeScroll() {
+  if (nativeScroll) {
+    window.removeEventListener('scroll', nativeScroll)
+    nativeScroll = null
+  }
 }

@@ -1,11 +1,8 @@
 /* ============================================================================
-   base.css — cleeryy portfolio
+   base.css — cleeryy portfolio, the dossier
    ----------------------------------------------------------------------------
-   Reset, page type, and the states that must be identical everywhere: focus,
-   selection, scrollbars, smooth-scroll interplay, reduced motion.
-
-   Loaded after tokens.css. Nothing here targets a section layout; sections own
-   their own files.
+   Reset, page type, links, focus, selection, scrollbars, Lenis interplay,
+   reduced motion, and the printed field every chapter lays into.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -23,17 +20,25 @@
 }
 
 html {
-  /* The sheet colour shows through overscroll and behind the nav. */
+  /* The sheet: one ground plus one static radial so the plate has thickness
+     at its edges (-2% ink). No canvas, no ticker at rest. */
   background-color: var(--ground);
+  background-image: radial-gradient(
+    120% 95% at 50% 35%,
+    transparent 58%,
+    rgb(19 28 25 / 0.02) 100%
+  );
+  background-attachment: fixed;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scrollbar-color: var(--ink-3) var(--ground);
   scrollbar-width: thin;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   min-height: 100svh;
-  background-color: var(--ground);
+  background-color: transparent;
   color: var(--text);
   font-family: var(--font-text);
   font-size: var(--step-0);
@@ -43,10 +48,6 @@ body {
   letter-spacing: var(--tracking-body);
   font-kerning: normal;
   font-variant-ligatures: common-ligatures contextual;
-
-  /* Guarantees no horizontal scroll at 320px without turning <body> into a
-     scroll container (which would break position: sticky for later lanes).
-     `clip` wins where supported; `hidden` is the fallback. */
   overflow-x: hidden;
   overflow-x: clip;
 }
@@ -74,6 +75,9 @@ button {
   border: 0;
   padding: 0;
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 ul,
@@ -96,8 +100,6 @@ h3,
 h4 {
   font-family: var(--font-display);
   font-weight: var(--w-semi);
-  /* The width axis only. `font-variation-settings` is avoided here on purpose:
-     it is inherited and would override any `font-stretch` a component sets. */
   font-stretch: var(--width-heading);
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-display);
@@ -113,38 +115,35 @@ p {
   text-wrap: pretty;
 }
 
-/* Prose blocks cap their measure here; components may narrow it further. */
-.prose {
-  max-width: var(--measure);
-  font-size: var(--step-1);
-  line-height: var(--leading-body);
-  color: var(--text-soft);
-}
-
-.prose > * + * {
-  margin-block-start: 1em;
-}
-
 strong,
 b {
   font-weight: var(--w-semi);
   color: var(--text);
 }
 
-/* Measurements only. Coordinate strings, legend keys, the scale bar. */
+/* Operational data: values, statuses, dates, VLANs, CVEs. */
 .mono {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-weight: var(--w-regular);
+  letter-spacing: var(--tracking-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+
+/* Labels: never prose, never tracked caps. 11px mono. */
+.label {
   font-family: var(--font-mono);
   font-size: var(--step--2);
   font-weight: var(--w-regular);
   letter-spacing: var(--tracking-mono);
-  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
   color: var(--text-quiet);
 }
 
 /* --------------------------------------------------------------------------
    3. Links
-   A link is a marked measurement: a hairline under the text, not an arrow and
-   not a colour change. Colour is reserved for the survey accent.
    ------------------------------------------------------------------------ */
 
 a {
@@ -154,12 +153,8 @@ a {
   text-decoration-color: currentColor;
 }
 
-a:hover {
-  text-decoration-color: var(--mark);
-}
-
 /* --------------------------------------------------------------------------
-   4. Focus — visible on every surface, keyboard only
+   4. Focus — visible on every surface, keyboard only, never removed
    ------------------------------------------------------------------------ */
 
 :focus {
@@ -169,13 +164,22 @@ a:hover {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
-  border-radius: var(--r-1);
+  border-radius: 0;
 }
 
-/* Utility: force the ring for roving-focus patterns that manage focus themselves. */
-.focus-ring:focus {
-  outline: var(--hair-strong) solid var(--focus);
-  outline-offset: 3px;
+.on-deep :focus-visible {
+  outline-color: var(--mark-on-deep);
+}
+
+/* Headings receive focus programmatically after an anchor jump; keep the
+   ring available for keyboards but do not draw a box on a plain mouse jump. */
+[data-anchor-title]:focus {
+  outline: none;
+}
+
+[data-anchor-title]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
 }
 
 /* --------------------------------------------------------------------------
@@ -185,6 +189,11 @@ a:hover {
 ::selection {
   background-color: var(--mark);
   color: var(--ground);
+}
+
+.on-deep ::selection {
+  background-color: var(--mark-on-deep);
+  color: var(--deep);
 }
 
 /* --------------------------------------------------------------------------
@@ -211,11 +220,7 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   7. Smooth-scroll interplay
-   scroll.ts creates one Lenis instance at boot and adds `.has-smooth-scroll`.
-   When it is active, native smooth scrolling must be off so the two do not
-   fight. These are Lenis's own required rules, kept here because the design
-   layer owns the stylesheet load order.
+   7. Smooth-scroll interplay (Lenis)
    ------------------------------------------------------------------------ */
 
 html.has-smooth-scroll {
@@ -244,9 +249,7 @@ html.lenis body {
 }
 
 /* --------------------------------------------------------------------------
-   8. Dark chapter break
-   Exactly one section of the page sits on ink. These overrides let later lanes
-   drop `.on-deep` on that section and keep using the same token names.
+   8. The one dark band
    ------------------------------------------------------------------------ */
 
 .on-deep {
@@ -256,13 +259,13 @@ html.lenis body {
   --text-soft: var(--deep-ink-2);
   --text-quiet: var(--deep-ink-2);
   --rule: #2b3733;
+  /* The accent is a state everywhere: on ink it is the measured lightened
+     crimson, so focus, selection and the stamp stay legible. */
+  --mark: var(--mark-on-deep);
+  --focus: var(--mark-on-deep);
+  --mark-wash: rgb(217 58 78 / 16%);
   color: var(--text);
   background-color: var(--deep);
-}
-
-.on-deep ::selection {
-  background-color: var(--mark);
-  color: var(--deep);
 }
 
 /* --------------------------------------------------------------------------
@@ -301,52 +304,43 @@ html.lenis body {
   outline-color: var(--ground);
 }
 
+/* The printed field: every chapter centres in 72rem; only the map and the
+   repository annex widen to 86rem. */
+:root {
+  --field: 72rem;
+  --field-wide: 86rem;
+  --field-start: max(var(--gutter), calc((100% - var(--field)) / 2));
+  --field-width: min(var(--field), calc(100% - (var(--gutter) * 2)));
+}
+
 /* --------------------------------------------------------------------------
-   10. Mobile chrome (≤900px)
-   --------------------------------------------------------------------------
-   Not a different design — the same sheet, read with a thumb. Three things
-   change and nothing else: an anchor lands under the fixed bar instead of
-   behind it, a tap answers without the grey flash and without the double-tap
-   wait, and the page's last row clears a home indicator.
+   10. Touch baseline
    ------------------------------------------------------------------------ */
 
-@media (max-width: 900px) {
-  html {
-    /* Every in-page anchor clears the compact bar, including the sections that
-       set no scroll-margin of their own. */
-    scroll-padding-block-start: calc(
-      var(--nav-h-compact) + var(--s-2) + env(safe-area-inset-top, 0px)
-    );
-  }
+a,
+button,
+[role='button'],
+summary,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
 
-  body {
-    padding-block-end: env(safe-area-inset-bottom, 0px);
-  }
+a,
+[role='button'],
+summary {
+  touch-action: manipulation;
+}
 
-  a,
-  button,
-  [role='button'],
-  summary,
-  label {
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  /* The press is the answer. Nothing here needs the 300ms double-tap wait. */
-  a,
-  button,
-  [role='button'] {
-    touch-action: manipulation;
-  }
-
-  a:active {
-    text-decoration-color: var(--mark);
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
   }
 }
 
 /* --------------------------------------------------------------------------
-   11. Reduced motion
-   JS-driven animation gates itself on the same query; this block is the floor.
-   It never hides content — only removes movement and smoothing.
+   11. Reduced motion — final states, no motion
    ------------------------------------------------------------------------ */
 
 @media (prefers-reduced-motion: reduce) {
@@ -366,11 +360,6 @@ html.lenis body {
   }
 }
 
-/* The same four declarations again, for the reader who asked the sheet itself
-   (`lib/motion`, the index panel's Motion control) rather than the machine. They
-   are one rule split in two because a media query cannot join a selector list;
-   the two blocks move together. The flag is present only while the override is
-   on — the system case is already covered above. */
 html[data-motion='reduced'] *,
 html[data-motion='reduced'] *::before,
 html[data-motion='reduced'] *::after {
@@ -380,30 +369,4 @@ html[data-motion='reduced'] *::after {
   transition-duration: 0.01ms !important;
   transition-delay: 0ms !important;
   scroll-behavior: auto !important;
-}
-
-/* --------------------------------------------------------------------------
-   12. The printed field — one coordinate system
-   --------------------------------------------------------------------------
-   Every section is `padding-inline: var(--gutter)` around a centred 72rem
-   column, and the sheet's 12-column grid (chrome/SheetGrid) is the twelve-way
-   subdivision of exactly that field. Both expressions are declared here, once,
-   so a rule can never drift from the text it is drawn under: widen the field
-   and the grid follows in the same frame.
-
-   `--measure` (62ch) is a line-length cap *inside* this field, not an edge.
-   The field is the page's geometry; the measure is the reading's.
-
-   Both expressions resolve `100%` against the element that uses them, so they
-   describe the field of a full-viewport box: they are for the fixed grid layer,
-   not for a child inside a padded section.
-   ------------------------------------------------------------------------ */
-
-:root {
-  --field: 72rem;
-  /* Where the field starts: the larger of the sheet margin and the centred
-     column's own edge. */
-  --field-start: max(var(--gutter), calc((100% - var(--field)) / 2));
-  /* …and how wide it is, whichever of the two limits is tighter. */
-  --field-width: min(var(--field), calc(100% - (var(--gutter) * 2)));
 }

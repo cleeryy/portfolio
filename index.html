@@ -4,18 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-    <title>cleeryy — infrastructure &amp; security</title>
+    <title>cleeryy — network, security, work</title>
     <meta
       name="description"
-      content="Cléry A-Ferradou, Toulouse. Two Proxmox nodes, eight network segments, forty-five services — and twenty projects, documented one file at a time."
+      content="Clery Arque-Ferradou, Toulouse. A segmented home network: 2 Proxmox nodes, 8 segments, 53 guests, 47 services. Security on both sides: TryHackMe top 2%, 8 writeups, a SIEM cut from 14,700 alerts to 2,940. Four projects and 20 repositories."
     />
 
     <meta name="theme-color" content="#e7e9e2" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Archivo (width + weight axes) for the map lettering; Spline Sans Mono
-         only for measurements. Two families, no icon font. -->
+    <!-- Archivo (width + weight axes) for names and prose; Spline Sans Mono for
+         the operational data: values, VLANs, CVEs, dates. Two families, no icon font. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -25,10 +25,10 @@
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="cleeryy" />
-    <meta property="og:title" content="cleeryy — infrastructure &amp; security" />
+    <meta property="og:title" content="cleeryy — network, security, work" />
     <meta
       property="og:description"
-      content="A network he actually operates: two Proxmox nodes, eight segments, forty-five services, a backup he restores on purpose. And twenty projects, one file each."
+      content="A segmented network he actually operates: 2 nodes, 8 segments, 53 guests, 47 services. TryHackMe top 2%, 8 writeups, 14,700 alerts cut to 2,940. Four projects, 20 repositories."
     />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:locale:alternate" content="fr_FR" />
@@ -40,24 +40,46 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="The cleeryy cover: the handle set in heavy type on a pale sheet, over a faint contour field, with four measured bands at the foot."
+      content="The cleeryy dossier cover: the name set in heavy type on a pale sheet, with an availability stamp and four graduated rulers at the foot."
     />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://cleeryy.com/og.jpg" />
-    <meta name="twitter:title" content="cleeryy — infrastructure &amp; security" />
+    <meta name="twitter:title" content="cleeryy — network, security, work" />
     <meta
       name="twitter:description"
-      content="A network he actually operates, and twenty projects documented one file at a time."
+      content="One page, five chapters: network, security, work, contact — 53 guests, 47 services, 8 writeups, 20 repositories."
     />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Clery Arque-Ferradou",
+        "alternateName": "cleeryy",
+        "url": "https://cleeryy.com/",
+        "jobTitle": "Infrastructure operator, cybersecurity student",
+        "email": "mailto:clery.arqueferradou@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Toulouse",
+          "addressCountry": "FR"
+        },
+        "alumniOf": "ESGI Toulouse",
+        "sameAs": [
+          "https://github.com/cleeryy",
+          "https://tryhackme.com/p/cleeryy",
+          "https://blog.cleeryy.cloud"
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
 
-    <!-- The sheet is drawn with JavaScript. This is the printed fallback: the
-         cover, the four readings and the three addresses, in the same ink, with
-         no font request and no script. It is also what a crawler that ignores
-         the app will read. -->
+    <!-- The page is drawn with JavaScript. This is the printed fallback: the
+         five chapters, the readings and the four addresses, in the same ink,
+         with no font request and no script. -->
     <noscript>
       <div
         style="
@@ -74,77 +96,99 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            margin: 0 0 clamp(24px, 6vw, 56px);
+            margin: 0 0 clamp(20px, 5vw, 48px);
             font: 400 11px/1.2 'Spline Sans Mono', ui-monospace, Menlo, monospace;
             color: #3f4c47;
           "
         >
           <span style="display: inline-block; width: 6px; height: 6px; background: #bf1f34"></span>
-          Toulouse, FR — infrastructure &amp; security
+          Toulouse · FR — dossier d'exploitation
         </p>
 
         <h1
           style="
-            margin: 0 0 clamp(16px, 3vw, 28px);
-            font-size: clamp(52px, 15vw, 168px);
-            font-weight: 600;
+            margin: 0 0 clamp(14px, 3vw, 24px);
+            font-size: clamp(52px, 14.5vw, 152px);
+            font-weight: 580;
             line-height: 0.92;
             letter-spacing: -0.045em;
           "
         >
-          cleeryy
+          Clery Arque-Ferradou
         </h1>
 
         <p
           style="
             margin: 0 0 clamp(16px, 3vw, 24px);
-            max-width: 22ch;
-            font-size: clamp(22px, 3.4vw, 34px);
-            line-height: 1.14;
-            letter-spacing: -0.028em;
+            max-width: 28ch;
+            font-size: clamp(20px, 3vw, 26px);
+            line-height: 1.2;
           "
         >
-          I run the network I learn on.
+          Je fais tourner un réseau. J’apprends à le casser. / I run a network. I’m learning to break it.
         </p>
 
-        <p style="margin: 0 0 clamp(24px, 5vw, 40px); max-width: 54ch; font-size: 18px; line-height: 1.55; color: #3f4c47">
-          Two Proxmox nodes, eight network segments, forty-five services, and a backup I restore on
-          purpose. Third year at ESGI Toulouse, three afternoons a week in a company's IT department,
-          the rest in the lab.
+        <p
+          style="
+            margin: 0 0 clamp(22px, 4vw, 36px);
+            padding: 10px 12px;
+            display: inline-block;
+            border: 1px solid #131c19;
+            transform: rotate(-1.5deg);
+            font: 400 11px/1.4 'Spline Sans Mono', ui-monospace, Menlo, monospace;
+          "
+        >
+          <span style="color: #bf1f34">disponible</span> — alternance septembre 2027 · 3 semaines entreprise / 1 semaine école
         </p>
 
         <dl
           style="
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
             gap: 16px 24px;
             margin: 0 0 clamp(24px, 5vw, 40px);
-            padding: 20px 0;
-            border-top: 1px solid #b2bcb1;
-            border-bottom: 1px solid #b2bcb1;
+            padding: 18px 0;
+            border-top: 1px solid #131c19;
+            border-bottom: 1px solid #131c19;
             font: 400 11px/1.3 'Spline Sans Mono', ui-monospace, Menlo, monospace;
             color: #55625d;
           "
         >
-          <div><dt style="color: #55625d">nodes</dt><dd style="margin: 4px 0 0; font-size: 20px; color: #131c19">2</dd></div>
-          <div><dt style="color: #55625d">guests</dt><dd style="margin: 4px 0 0; font-size: 20px; color: #131c19">52</dd></div>
-          <div><dt style="color: #55625d">services</dt><dd style="margin: 4px 0 0; font-size: 20px; color: #131c19">45</dd></div>
-          <div><dt style="color: #55625d">routes</dt><dd style="margin: 4px 0 0; font-size: 20px; color: #131c19">66</dd></div>
+          <div><dt>nœuds</dt><dd style="margin: 4px 0 0; font-size: 18px; color: #131c19">2</dd><dd style="margin: 2px 0 0">pve1 + pve3</dd></div>
+          <div><dt>invités</dt><dd style="margin: 4px 0 0; font-size: 18px; color: #131c19">53</dd><dd style="margin: 2px 0 0">42 LXC + 11 VM</dd></div>
+          <div><dt>services</dt><dd style="margin: 4px 0 0; font-size: 18px; color: #131c19">47</dd><dd style="margin: 2px 0 0">services, edge, infra, labo</dd></div>
+          <div><dt>segments</dt><dd style="margin: 4px 0 0; font-size: 18px; color: #131c19">8</dd><dd style="margin: 2px 0 0">LAN + 7 VLAN</dd></div>
         </dl>
 
-        <p style="margin: 0 0 clamp(16px, 4vw, 28px); max-width: 60ch; font-size: 16px; line-height: 1.6">
+        <p style="margin: 0 0 10px; max-width: 62ch; font-size: 16px; line-height: 1.55">
+          <strong>02 réseau.</strong> Deux serveurs d’occasion dans un appartement, huit segments, cinquante-trois invités.
+          Ce site tourne dessus. Quatre portes, trois opérations datées, un relevé le 08/11/2026.
+        </p>
+        <p style="margin: 0 0 10px; max-width: 62ch; font-size: 16px; line-height: 1.55">
+          <strong>03 sécurité.</strong> Top 2 % sur TryHackMe (relevé le 14/12/2026), huit writeups publiés, CPTS en cours —
+          examen pas passé. Côté défense : 28 agents, 14 700 alertes ramenées à 2 940, cinq tests unitaires.
+        </p>
+        <p style="margin: 0 0 10px; max-width: 62ch; font-size: 16px; line-height: 1.55">
+          <strong>04 projets.</strong> Quatre pièces : ludex, fleett, calque, cipherbot — et vingt dépôts en annexe.
+        </p>
+        <p style="margin: 0 0 clamp(20px, 4vw, 32px); max-width: 62ch; font-size: 16px; line-height: 1.55">
+          <strong>05 contact.</strong> Alternance cyber, septembre 2027, Toulouse. ESGI B3 SRC · rythme 3/1.
+        </p>
+
+        <p style="margin: 0 0 clamp(14px, 3vw, 22px); max-width: 60ch; font-size: 15px; line-height: 1.6">
           <a href="mailto:clery.arqueferradou@gmail.com" style="color: #bf1f34">clery.arqueferradou@gmail.com</a>
           &nbsp;·&nbsp;
           <a href="https://github.com/cleeryy" style="color: #131c19">github.com/cleeryy</a>
+          &nbsp;·&nbsp;
+          <a href="https://tryhackme.com/p/cleeryy" style="color: #131c19">tryhackme.com/p/cleeryy</a>
           &nbsp;·&nbsp;
           <a href="https://blog.cleeryy.cloud" style="color: #131c19">blog.cleeryy.cloud</a>
         </p>
 
         <p style="margin: 0; max-width: 62ch; font-size: 14px; line-height: 1.6; color: #55625d">
-          En français&nbsp;: je m'appelle Cléry, je suis en troisième année à l'ESGI Toulouse, et
-          j'exploite le réseau sur lequel j'apprends — deux nœuds Proxmox, huit segments, quarante-cinq
-          services, une sauvegarde que je restaure exprès. Le reste du site (vingt projets, les
-          writeups, le territoire) est dessiné avec JavaScript.
+          English: Clery Arque-Ferradou, Toulouse. Two second-hand Proxmox nodes, eight segments, 53 guests, 47 services.
+          TryHackMe top 2%, eight writeups, 14,700 alerts cut to 2,940, four projects and 20 repositories. The full page is
+          drawn with JavaScript.
         </p>
       </div>
     </noscript>

@@ -1,5 +1,11 @@
 # DESIGN.md — cleeryy
 
+> **v11 note (2026-12-14).** This document records the earlier survey-sheet direction.
+> v11 supersedes its **information architecture** (one page, five chapters), its
+> **chrome** and its **motion** sections. The current direction is
+> [`DIRECTION-V11.md`](./DIRECTION-V11.md); the locked copy and facts are
+> [`BRIEF-V11.md`](./BRIEF-V11.md). The thesis, tokens and refusals below still hold.
+
 A portfolio built as **a map of a territory he operates**.
 
 ---

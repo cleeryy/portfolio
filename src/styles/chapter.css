@@ -1,0 +1,270 @@
+/* ============================================================================
+   chapter.css — the five chapters share one frame
+   ----------------------------------------------------------------------------
+   Every chapter is a ruled plate: its top rule and registration tick, a head
+   laid on the 12-column field (reference in col 1, title cols 2–8, lead cols
+   9–12), then the instrument, the register and the source line. The map and
+   the repository annex are the only blocks that widen to 86rem.
+   ========================================================================== */
+
+.chapter {
+  --chapter-field: var(--field);
+  position: relative;
+  padding-block: var(--chapter-gap);
+  padding-inline: var(--gutter);
+  border-top: var(--hair) solid var(--rule);
+  background-color: transparent;
+}
+
+.chapter--wide {
+  --chapter-field: var(--field-wide);
+}
+
+.on-deep.chapter {
+  border-top-color: var(--deep-2);
+  background-color: var(--deep);
+}
+
+.chapter__inner {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: var(--chapter-field);
+  margin-inline: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Registration tick on the chapter rule
+   ------------------------------------------------------------------------ */
+
+.rig-tick {
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-start: max(var(--gutter), calc((100% - var(--chapter-field)) / 2));
+  inline-size: 76px;
+  block-size: 2px;
+  background-color: var(--text);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.rig-rule {
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline: 0;
+  block-size: var(--hair);
+  background-color: var(--rule);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.on-deep .rig-rule {
+  background-color: var(--deep-2);
+}
+
+/* --------------------------------------------------------------------------
+   Chapter head
+   ------------------------------------------------------------------------ */
+
+.chapter__head {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(0.75rem, 1.4vw, 1.25rem);
+  align-items: start;
+}
+
+.chapter__ref {
+  grid-column: 1;
+  grid-row: 1;
+  padding-block-start: 0.55rem;
+  color: var(--text-quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter__title {
+  grid-column: 2 / 9;
+  grid-row: 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4.8vw, 4rem);
+  font-weight: var(--w-semi);
+  font-stretch: var(--width-heading);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  color: var(--text);
+}
+
+.chapter__lead {
+  grid-column: 9 / 13;
+  grid-row: 1;
+  align-self: end;
+  max-inline-size: var(--measure-lead);
+  margin: 0 0 0.25rem;
+  font-size: var(--step-1);
+  font-weight: var(--w-regular);
+  line-height: 1.42;
+  letter-spacing: -0.008em;
+  color: var(--text-soft);
+}
+
+@media (max-width: 1023px) {
+  .chapter__title {
+    grid-column: 2 / -1;
+  }
+
+  .chapter__lead {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    align-self: start;
+    margin-block-start: var(--s-5);
+  }
+}
+
+@media (max-width: 560px) {
+  .chapter__lead {
+    grid-column: 1 / -1;
+    margin-block-start: var(--s-4);
+    font-size: var(--step-0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Source line
+   ------------------------------------------------------------------------ */
+
+.source-line {
+  margin-block-start: clamp(2.5rem, 5vw, 4rem);
+  padding-block-start: var(--s-3);
+  border-block-start: var(--hair) solid var(--contour-soft);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  line-height: 1.4;
+  letter-spacing: var(--tracking-mono);
+  color: var(--text-quiet);
+}
+
+.on-deep .source-line {
+  border-block-start-color: var(--deep-2);
+}
+
+/* --------------------------------------------------------------------------
+   Status stamp — 1px frame, -1.5°, one crimson word
+   ------------------------------------------------------------------------ */
+
+.status-stamp {
+  display: inline-block;
+  inline-size: fit-content;
+  padding: 0.32rem 0.6rem 0.26rem;
+  border: var(--hair) solid currentColor;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: var(--w-regular);
+  line-height: 1.35;
+  letter-spacing: var(--tracking-mono);
+  color: var(--ink);
+  transform: rotate(-1.5deg);
+  transform-origin: left center;
+}
+
+.status-stamp__accent {
+  color: var(--mark);
+}
+
+.on-deep .status-stamp {
+  color: var(--deep-ink);
+}
+
+.on-deep .status-stamp__accent {
+  color: var(--mark-on-deep);
+}
+
+/* --------------------------------------------------------------------------
+   Small shared controls
+   ------------------------------------------------------------------------ */
+
+/* A plain text link that draws its hairline from the left on hover/focus. */
+.link-draw {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 44px;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: var(--tracking-mono);
+  text-decoration: none;
+}
+
+.link-draw::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0.55rem;
+  block-size: var(--hair);
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link-draw:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+.link-draw:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.on-deep .link-draw {
+  color: var(--deep-ink);
+}
+
+/* A filled plate: square corners, lifts 2px on hover/focus. */
+.plate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-block-size: 44px;
+  padding-inline: 1.05rem;
+  border: var(--hair) solid var(--ink);
+  background-color: var(--ink);
+  color: var(--ground);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1;
+  letter-spacing: var(--tracking-mono);
+  text-decoration: none;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .plate-btn:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.plate-btn:focus-visible {
+  transform: translateY(-2px);
+}
+
+.plate-btn:active {
+  transform: translateY(0);
+}
+
+/* Dotted leader: 1px dash on a 4px pitch, printed, not typed. */
+.leader {
+  flex: 1 1 1.5rem;
+  min-inline-size: 1rem;
+  block-size: 1px;
+  align-self: center;
+  transform: translateY(-0.12em);
+  background-image: linear-gradient(90deg, var(--rule) 0 1px, transparent 1px);
+  background-size: 4px 1px;
+  background-repeat: repeat-x;
+}
+
+.on-deep .leader {
+  background-image: linear-gradient(90deg, #2b3733 0 1px, transparent 1px);
+}

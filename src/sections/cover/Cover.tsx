@@ -1,99 +1,97 @@
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { useLang } from '../../lib/i18n'
-import { Link, navigate } from '../../lib/router'
+import { scrollToAnchor } from '../../lib/anchors'
 import { MOTION, prefersReducedMotion } from '../../lib/reveal'
-import { handle, cover } from '../../content/cover'
-import MagneticButton from '../../ui/MagneticButton'
+import { site } from '../../content/site'
 import SplitText from '../../ui/SplitText'
 import Ghost from '../../ui/Ghost'
+import RolloverLink from '../../ui/Rollover'
+import { ui } from '../../ui/copy'
+import StatusStamp from '../../chrome/StatusStamp'
+import Cartouche from './Cartouche'
 import './cover.css'
 
 /* ============================================================================
-   Cover — the title sheet
+   Cover — chapter 01, situate and state availability
    ----------------------------------------------------------------------------
-   Type, then one drawing. The order of the plate is fixed: a location line,
-   the handle at plate scale, the claim, the note, two actions, and the collar —
-   four readings in the right margin, set to the handle's cap-height. At the foot
-   the section is printed: four bands, one hairline each, the value at the right
-   edge, a caption in the margin.
+   Kicker + crimson point, availability stamp (rotated −1.5°, `disponible` in
+   crimson), H1 with its static overprint, claim, one text action (the CV plate
+   renders only when a CV link exists), and the measured cartouche at the foot.
 
-   The cover is not a hero: no canvas, no scene, no image, no scroll trigger. The
-   atmosphere is the ground and the only motion is the first printing of the
-   words and the four rules — one timeline, run once, over before the reader has
-   read the claim. Reduced motion renders the final state and creates nothing.
-
-   The bands are measurements, not controls: no tabIndex, no role, no handler.
-   The crimson tick under the pointer is a registration mark on the rule (CSS
-   `:hover` only). `#work` arrives in phase B; the href stays honest until then.
+   One intro timeline on mount: H1 out of its mask (900 ms), claim +80 ms,
+   cartouche cells +240 ms (80 ms apart), stamp 280 ms at +600 ms. Transform
+   and opacity only; reduced motion creates nothing and prints the final state.
    ========================================================================== */
 
 export default function Cover() {
   const { pick } = useLang()
-  const copy = pick(cover)
   const rootRef = useRef<HTMLElement | null>(null)
+
+  const cvLink = site.profile.links.find((link) => link.id === 'cv' && link.href !== null)
+  const stampWord = pick(ui.available)
+  const stampText = `${stampWord} — ${pick(ui.alternance)} ${pick(site.profile.availability.start)}`
 
   useLayoutEffect(() => {
     const root = rootRef.current
     if (!root || prefersReducedMotion()) return
 
     const ctx = gsap.context(() => {
-      const handleEl = root.querySelector<HTMLElement>('.cover__handle')
-      const handleInk = root.querySelector<HTMLElement>('.cover__handle [data-ghost-ink]')
+      const ghost = root.querySelector<HTMLElement>('.cover__name')
+      const ink = root.querySelector<HTMLElement>('[data-ghost-ink]')
       const claimUnits = gsap.utils.toArray<HTMLElement>('.cover__claim [data-split-unit]', root)
-      const note = root.querySelector<HTMLElement>('.cover__note')
-      const rules = gsap.utils.toArray<HTMLElement>('.cover__band-rule', root)
+      const actions = root.querySelector<HTMLElement>('.cover__actions')
+      const stamp = root.querySelector<HTMLElement>('.cover__stamp')
+      const rhythm = root.querySelector<HTMLElement>('.cover__rhythm')
+      const cells = gsap.utils.toArray<HTMLElement>('[data-cartouche-cell]', root)
 
       const tl = gsap.timeline({ defaults: { ease: MOTION.ease } })
 
-      // The handle rises out of its own line box first: the sheet is titled
-      // before anything is said on it. The crimson plate is deferred while the
-      // ink is still inside the mask, then fades in once the word has landed —
-      // a second impression pulled after the first, never during it.
-      if (handleInk && handleEl) {
+      if (ink && ghost) {
         tl.fromTo(
-          handleInk,
+          ink,
           { yPercent: MOTION.travel },
           {
             yPercent: 0,
             duration: MOTION.duration,
             ease: MOTION.ease,
             onComplete: () => {
-              handleEl.dataset.ghost = 'ready'
+              ghost.dataset.ghost = 'ready'
             },
           },
           0,
         )
       }
 
-      // The claim prints word by word, on the same curve and the same stagger.
-      tl.fromTo(
-        claimUnits,
-        { yPercent: MOTION.travel },
-        { yPercent: 0, duration: MOTION.duration, stagger: MOTION.stagger },
-        MOTION.entry.titleAt,
-      )
-
-      // The note is prose: it rises whole, never split per line.
-      if (note) {
+      if (claimUnits.length > 0) {
         tl.fromTo(
-          note,
-          { y: MOTION.blockRise, opacity: 0 },
-          { y: 0, opacity: 1, duration: MOTION.duration },
-          MOTION.entry.ref,
+          claimUnits,
+          { yPercent: MOTION.travel },
+          { yPercent: 0, duration: MOTION.duration, stagger: MOTION.stagger },
+          0.08,
         )
       }
 
-      // The drawing is ruled last, one band after another: four hairlines,
-      // 60 ms apart, drawn left to right on real spans (a border cannot draw).
-      // It starts once the note is under way, never while the claim is landing
-      // across it.
-      tl.fromTo(
-        rules,
-        { scaleX: 0 },
-        { scaleX: 1, duration: MOTION.entry.rule, stagger: 0.06 },
-        MOTION.entry.ref + MOTION.entry.refAt,
-      )
+      if (actions) {
+        tl.fromTo(actions, { opacity: 0 }, { opacity: 1, duration: MOTION.instrumentDuration }, 0.3)
+      }
+
+      if (cells.length > 0) {
+        tl.fromTo(
+          cells,
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: MOTION.instrumentDuration, stagger: 0.08 },
+          0.24,
+        )
+      }
+
+      if (stamp) {
+        tl.fromTo(stamp, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: MOTION.instrumentDuration }, 0.6)
+      }
+
+      if (rhythm) {
+        tl.fromTo(rhythm, { opacity: 0 }, { opacity: 1, duration: MOTION.instrumentDuration }, 0.66)
+      }
     }, root)
 
     return () => ctx.revert()
@@ -103,74 +101,51 @@ export default function Cover() {
     <section className="cover" id="cover" aria-labelledby="cover-title" ref={rootRef}>
       <div className="cover__inner">
         <div className="cover__head">
-          <p className="cover__kicker">
-            <span className="cover__kicker-mark" aria-hidden="true" />
-            {copy.kicker}
-          </p>
-
-          <Ghost as="h1" id="cover-title" className="cover__handle" text={handle} mask />
-
-          <SplitText as="p" className="cover__claim" text={copy.claim} />
-
-          <p className="cover__note">{copy.note}</p>
-
-          <div className="cover__actions">
-            <MagneticButton
-              href="#work"
-              onClick={(event) => {
-                event.preventDefault()
-                navigate('#work')
-              }}
-            >
-              {copy.primaryCta}
-            </MagneticButton>
-
-            <Link className="cover__secondary" to="#territory" data-hud="#territory">
-              {copy.secondaryCta}
-            </Link>
-
-            {/* The one line a recruiter reads, in the action row after the two
-                CTAs. It is a reading, not a third button: mono, one crimson
-                square, separated by a hairline. On a phone the stylesheet gives
-                it the row to itself. */}
-            <p className="cover__ask">
-              <span className="cover__ask-mark" aria-hidden="true" />
-              {copy.ask}
+          <div className="cover__top">
+            <p className="cover__kicker">
+              <span className="cover__kicker-mark" aria-hidden="true" />
+              {pick(ui.kicker)}
             </p>
+
+            <div className="cover__avail">
+              <span className="cover__stamp">
+                <StatusStamp text={stampText} accent={stampWord} />
+              </span>
+              <p className="cover__rhythm label">{pick(site.profile.availability.rhythm)}</p>
+            </div>
           </div>
 
-          {/* The collar: an instrument reading, not a scoreboard. Placed last in
-              the reading order so the cover is read as copy first, then as
-              measurements — the grid puts it back beside the handle on a wide
-              sheet. */}
-          <dl className="cover__collar">
-            {copy.readouts.map((readout) => (
-              <div className="cover__reading" key={readout.key}>
-                <dt>{readout.label}</dt>
-                <dd>{readout.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <Ghost className="cover__name" id="cover-title" text={site.profile.name} mask />
+
+          <SplitText as="h2" className="cover__claim" text={pick(site.profile.claim)} />
+
+          <div className="cover__actions">
+            <RolloverLink
+              className="cover__see"
+              href="#network"
+              text={`${pick(ui.seeNetwork)} →`}
+              onClick={(event) => {
+                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                event.preventDefault()
+                scrollToAnchor('network')
+              }}
+            />
+
+            {cvLink?.href ? (
+              <a
+                className="plate-btn cover__cv"
+                href={cvLink.href}
+                target="_blank"
+                rel="noreferrer"
+                download
+              >
+                {`${pick(ui.cvPdf)} ↓`}
+              </a>
+            ) : null}
+          </div>
         </div>
 
-        <figure className="cover__figure">
-          <ol className="cover__bands">
-            {copy.bands.map((band) => (
-              <li className="cover__band" key={band.ref}>
-                <span className="cover__band-rule" aria-hidden="true" />
-                <span className="cover__band-ref">{band.ref}</span>{' '}
-                <span className="cover__band-name">{band.name}</span>{' '}
-                <span className="cover__band-detail">{band.detail}</span>{' '}
-                <span className="cover__band-value">{band.value}</span>
-              </li>
-            ))}
-          </ol>
-
-          <figcaption className="cover__caption">
-            <span className="cover__caption-label">{copy.figureLabel}</span>{' '}
-            <span className="cover__caption-note">{copy.figureNote}</span>
-          </figcaption>
-        </figure>
+        <Cartouche />
       </div>
     </section>
   )

@@ -1,83 +1,47 @@
 /* ============================================================================
-   nav.css — the fixed collar, now three controls and one reading
+   nav.css — the bar
    ----------------------------------------------------------------------------
-   The bar used to carry six destinations and a push-down panel. It now carries
-   what a fixed edge is actually for: the mark that walks home, the reading that
-   says where the reader is, and one way into the index. Everything a reader can
-   *go* to lives in the index plate (`overlay.css`), printed at a size that
-   deserves a whole screen.
-
-   The row is a three-column grid — `1fr auto 1fr` — so the reading is centred on
-   the sheet itself, not centred in whatever the brand and the tools left over.
-   A reading that is longer than its column truncates: it may never wrap, may
-   never widen the bar, and may never push the two controls that flank it.
-
-   Nothing here loops. The Rollover ticker runs only while a label rolls, the
-   square answers a pointer in 140ms, the index frame draws once per hover, and
-   the reading moves only when the plate under it changes. A bar with no pointer
-   on it is a still drawing.
+   Sticky in the document flow (so the mobile panel really pushes the page
+   down instead of overlaying it). Three zones on a wide sheet: brand, five
+   anchors, language + optional CV plate. Under 1100px: brand, current chapter,
+   chapters button. One 1px progress rule along the bottom.
    ========================================================================== */
 
 .nav {
-  position: fixed;
+  position: sticky;
   top: 0;
-  right: 0;
-  left: 0;
   z-index: var(--z-nav);
+  padding-block-start: env(safe-area-inset-top, 0px);
   color: var(--ink);
   background-color: var(--ground);
   border-bottom: var(--hair) solid var(--contour);
-  transition:
-    color var(--t-base) var(--ease-out),
-    background-color var(--t-base) var(--ease-out),
-    border-color var(--t-base) var(--ease-out);
+  transition: border-color var(--t-fast) var(--ease-out);
 }
 
 .nav[data-scrolled='true'] {
   border-bottom-color: var(--ink);
 }
 
-/* Open: the bar stops being a surface and becomes part of the plate. The index
-   overlay is a child of this header and is painted under it, so the bar's own
-   ground and rule would otherwise cut a light band across the deep sheet. The
-   ink flips here, once, and every control inherits it. */
-.nav[data-open='true'] {
-  color: var(--deep-ink);
-  background-color: transparent;
-  border-bottom-color: transparent;
-}
-
 .nav__inner {
-  /* Inside the header's own stacking context these two numbers only order the
-     bar against the plate beneath it; the header is `--z-nav` on the page. */
   position: relative;
-  z-index: var(--z-nav);
   display: grid;
-  /* The reading is the column that yields. It is centred on the sheet (equal
-     `1fr` tracks either side, each holding its own content) and capped at half
-     the row, so a long project name truncates instead of squeezing the mark or
-     the way in. */
-  grid-template-columns: minmax(auto, 1fr) fit-content(50%) minmax(auto, 1fr);
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: var(--s-4);
   height: var(--nav-h);
   padding-inline: var(--gutter);
-  transition: height var(--t-base) var(--ease-out);
 }
 
-.nav[data-scrolled='true'] .nav__inner {
-  height: var(--nav-h-compact);
-}
-
-/* ---------------------------------------------------------------------------
-   Brand — a station mark and the handle
-   --------------------------------------------------------------------------- */
+/* --------------------------------------------------------------------------
+   Brand
+   ------------------------------------------------------------------------ */
 
 .nav__brand {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
   justify-self: start;
+  min-block-size: 44px;
   color: inherit;
   font-family: var(--font-display);
   font-size: 0.9375rem;
@@ -87,114 +51,123 @@
   text-decoration: none;
 }
 
-/* The mark grows, the handle does not move.
-   The pseudo element is a 10px box whose *painted* square is 6px at rest — the
-   other 4px are its own inline margins. Growing the square to 10px and dropping
-   the margins keeps the outer box at exactly 10px, so the label's x position is
-   identical in both states and only the ink changes. Block growth is centred by
-   the flex line above. */
 .nav__brand::before {
   content: '';
   display: block;
   flex: none;
   inline-size: 6px;
   block-size: 6px;
-  margin-inline: 2px;
-  background-color: var(--mark);
-  transition:
-    inline-size var(--t-fast) var(--ease-out),
-    block-size var(--t-fast) var(--ease-out),
-    margin-inline-start var(--t-fast) var(--ease-out),
-    margin-inline-end var(--t-fast) var(--ease-out);
+  background-color: var(--ink);
 }
 
-.nav__brand:hover::before,
-.nav__brand:focus-visible::before {
-  inline-size: 10px;
-  block-size: 10px;
-  margin-inline: 0;
-}
+/* --------------------------------------------------------------------------
+   Anchors
+   ------------------------------------------------------------------------ */
 
-/* ---------------------------------------------------------------------------
-   The reading — the plate under the reading line, and its number
-   ---------------------------------------------------------------------------
-   A measurement, so it is set in the mono face with tabular figures. The name is
-   a text node React owns; the number is written by GSAP so a re-render can never
-   fight the flip that is already in flight. */
-
-.nav__read {
+.nav__anchors {
   display: flex;
   align-items: center;
+  gap: clamp(0.75rem, 1.8vw, 1.65rem);
+  justify-self: center;
+}
+
+.nav__anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 44px;
+  padding-inline: 0.1rem;
+  color: var(--ink-2);
+  font-family: var(--font-text);
+  font-size: 0.9375rem;
+  font-weight: var(--w-medium);
+  line-height: 1;
+  letter-spacing: -0.004em;
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease-out);
+}
+
+/* The active square is a mark of state, reserved at rest so the label never
+   shifts when it appears. */
+.nav__anchor::before {
+  content: '';
+  display: block;
+  flex: none;
+  inline-size: 6px;
+  block-size: 6px;
+  background-color: var(--mark);
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.nav__anchor[aria-current] {
+  color: var(--ink);
+}
+
+.nav__anchor[aria-current]::before {
+  opacity: 1;
+}
+
+/* Hover rule: the 1px filet draws under the label in 140 ms. */
+.nav__anchor .roll::after {
+  background-color: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav__anchor:hover {
+    color: var(--ink);
+  }
+
+  .nav__anchor:hover .roll::after {
+    transform: scaleX(1);
+  }
+}
+
+.nav__anchor:focus-visible {
+  color: var(--ink);
+}
+
+.nav__anchor[aria-current] .roll::after,
+.nav__anchor:focus-visible .roll::after {
+  transform: scaleX(1);
+}
+
+/* --------------------------------------------------------------------------
+   Current chapter (compact bar)
+   ------------------------------------------------------------------------ */
+
+.nav__reading {
+  display: none;
+  align-items: baseline;
   gap: 0;
   justify-self: center;
   min-inline-size: 0;
   max-inline-size: 100%;
+  margin: 0;
   font-family: var(--font-mono);
   font-size: var(--step--1);
-  font-weight: var(--w-regular);
-  line-height: 1;
+  line-height: 1.2;
   letter-spacing: var(--tracking-mono);
   font-variant-numeric: tabular-nums;
-  color: var(--text-soft);
+  color: var(--ink);
   white-space: nowrap;
 }
 
-.nav[data-open='true'] .nav__read {
-  color: var(--deep-ink-2);
+.nav__reading-ref {
+  color: var(--ink-3);
 }
 
-/* The name's clipping box. It is `block` rather than `inline-block` so the
-   ellipsis has a width to resolve against, and it owns the mask the cross-fade
-   lifts out of. */
-.nav__read-name {
-  position: relative;
-  display: block;
-  min-inline-size: 0;
-  overflow: hidden;
-  line-height: 1.25;
+.nav__reading-sep {
+  color: var(--ink-3);
 }
 
-.nav__read-in {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* The departing copy. Created for one 160ms move, removed when it lands: the
-   resting DOM is always the single React text node above. */
-.nav__read-out {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-/* The number's mask: exactly one line tall, so a flip has nowhere to spill.
-   `5ch` is the format's own width (`02/08`, five mono glyphs) and it holds the
-   box open while the two layers inside it are absolutely positioned. */
-.nav__read-num {
-  position: relative;
-  display: block;
-  flex: none;
-  inline-size: 5ch;
-  block-size: 1em;
-  overflow: hidden;
-  line-height: 1;
-  letter-spacing: 0;
-}
-
-.nav__read-flip {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  white-space: nowrap;
-}
-
-/* ---------------------------------------------------------------------------
-   Tools: Index, language, sound
-   --------------------------------------------------------------------------- */
+/* --------------------------------------------------------------------------
+   Tools
+   ------------------------------------------------------------------------ */
 
 .nav__tools {
   display: flex;
@@ -204,113 +177,120 @@
   color: inherit;
 }
 
-/* SoundToggle and the language pair own their own shapes; the bar owns the ink.
-   Both read `currentColor`, so the flip to the deep plate is one inheritance. */
-.nav__sound {
-  color: var(--text-soft);
+.nav__cv {
+  min-block-size: 36px;
+  padding-inline: 0.75rem;
 }
 
-.nav[data-open='true'] .nav__sound {
-  color: var(--deep-ink-2);
-}
-
-.nav__index {
-  position: relative;
-  display: inline-flex;
+.nav__toggle {
+  display: none;
   align-items: center;
-  gap: 0.5rem;
-  min-block-size: 32px;
-  padding: 0 0.35rem;
-  color: inherit;
-  font-size: 0.8125rem;
+  min-block-size: 44px;
+  padding-inline: 0.7rem;
+  border: var(--hair) solid var(--contour);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: var(--tracking-mono);
+  transition: border-color var(--t-fast) var(--ease-out);
+}
+
+.nav__toggle[aria-expanded='true'] {
+  border-color: var(--ink);
+}
+
+/* --------------------------------------------------------------------------
+   Mobile panel — in flow under the bar
+   ------------------------------------------------------------------------ */
+
+.nav__panel {
+  padding: var(--s-2) var(--gutter) var(--s-4);
+  border-top: var(--hair) solid var(--contour);
+  background-color: var(--ground);
+}
+
+.nav__panel-list {
+  margin: 0;
+}
+
+.nav__panel-link {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-block-size: 44px;
+  border-bottom: var(--hair) solid var(--contour-soft);
+  color: var(--ink-2);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
   font-weight: var(--w-medium);
+  font-stretch: var(--width-heading);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  text-decoration: none;
 }
 
-/* The frame draws in from its top-left corner rather than fading: a rule that is
-   being drawn is the sheet's whole hover vocabulary. `clip-path` keeps it a
-   paint operation, and there is no loop — it holds while the control is under
-   the pointer or the focus ring, and retracts when it is not. */
-.nav__index::after {
-  content: '';
+.nav__panel-ref {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-stretch: 100%;
+  letter-spacing: var(--tracking-mono);
+  color: var(--ink-3);
+}
+
+.nav__panel-link[aria-current] {
+  color: var(--ink);
+}
+
+.nav__panel-link[aria-current] .nav__panel-ref {
+  color: var(--mark);
+}
+
+.nav__panel-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-block-start: var(--s-3);
+}
+
+/* --------------------------------------------------------------------------
+   Progress rule
+   ------------------------------------------------------------------------ */
+
+.nav__progress {
   position: absolute;
-  inset: -0.35rem;
-  border: var(--hair) solid currentColor;
-  clip-path: inset(0 100% 100% 0);
-  transition: clip-path var(--t-base) var(--ease-draw);
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 1px;
+  background-color: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left center;
   pointer-events: none;
+  will-change: transform;
 }
 
-.nav__index:hover::after,
-.nav__index:focus-visible::after {
-  clip-path: inset(0 0 0 0);
-}
+/* --------------------------------------------------------------------------
+   Compact bar (< 1100px)
+   ------------------------------------------------------------------------ */
 
-.nav__index-sign {
-  position: relative;
-  display: block;
-  inline-size: 10px;
-  block-size: 10px;
-  transition: transform var(--t-base) var(--ease-out);
-}
-
-.nav__index-sign::before,
-.nav__index-sign::after {
-  content: '';
-  position: absolute;
-  background-color: currentColor;
-}
-
-.nav__index-sign::before {
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: var(--hair);
-  margin-top: -0.5px;
-}
-
-.nav__index-sign::after {
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: var(--hair);
-  margin-left: -0.5px;
-}
-
-/* The plus becomes the cross: one rotation, no second icon. */
-.nav__index[aria-expanded='true'] .nav__index-sign {
-  transform: rotate(45deg);
-}
-
-/* ---------------------------------------------------------------------------
-   Responsive — a phone keeps the mark, the reading, and the way in
-   ---------------------------------------------------------------------------
-   The language pair and the sound plate are not deleted from the site: they
-   move into the index plate, where a thumb can reach them and where they have
-   room to say what they are. The reading stays, because it is the one piece of
-   feedback that tells a reader where the scroll has taken them. */
-
-@media (max-width: 900px) {
-  .nav {
-    padding-block-start: env(safe-area-inset-top, 0px);
-  }
-
+@media (max-width: 1099px) {
   .nav__inner {
+    height: var(--nav-h-compact);
     gap: var(--s-2);
   }
 
-  .nav__brand {
-    min-block-size: 44px;
-  }
-
-  .nav__index {
-    min-inline-size: 44px;
-    min-block-size: 44px;
-    justify-content: center;
-    padding-inline: 0.4rem;
-  }
-
+  .nav__anchors,
   .nav__lang,
-  .nav__sound {
+  .nav__cv {
     display: none;
+  }
+
+  .nav__reading,
+  .nav__toggle {
+    display: inline-flex;
+  }
+
+  .nav__brand {
+    min-inline-size: 44px;
   }
 }

@@ -1,0 +1,599 @@
+/* ============================================================================
+   network.css — chapter 02: ledger, operations, map plate and the switch
+   ========================================================================== */
+
+.net .chapter__head {
+  margin-block-end: clamp(2.5rem, 5vw, 5rem);
+}
+
+.net__body {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+}
+
+.net__map-col {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: calc(var(--nav-h) + 1rem);
+  min-inline-size: 0;
+}
+
+.net__text-col {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2rem, 4vw, 3rem);
+  min-inline-size: 0;
+}
+
+@media (max-width: 1099px) {
+  .net .chapter__head {
+    margin-block-end: clamp(2rem, 5vw, 3rem);
+  }
+
+  .net__body {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-7);
+  }
+
+  .net__map-col {
+    grid-column: 1;
+    grid-row: 1;
+    position: static;
+  }
+
+  .net__text-col {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Map plate
+   ------------------------------------------------------------------------ */
+
+.map-plate {
+  padding: 0.9rem 1rem 0.85rem;
+  border: var(--hair) solid var(--contour);
+  border-block-start: var(--hair-strong) solid var(--ink);
+  background-color: var(--ground);
+}
+
+.map-plate__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding-block-end: 0.65rem;
+  margin-block-end: var(--s-2);
+  border-block-end: var(--hair) solid var(--contour-soft);
+}
+
+.map-plate__titles {
+  display: grid;
+  gap: 0.2rem;
+  min-inline-size: 0;
+}
+
+.map-plate__titles .label {
+  color: var(--ink-2);
+}
+
+.map-plate__readout {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.map-plate__note {
+  margin-block-start: var(--s-3);
+  line-height: 1.45;
+}
+
+/* Switch AVANT | APRÈS */
+
+.map-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 0.15rem;
+}
+
+.map-toggle__btn {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 0.4rem;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: var(--tracking-mono);
+  line-height: 1;
+  transition: color var(--t-fast) var(--ease-out);
+}
+
+.map-toggle__btn[aria-pressed='true'] {
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--hair);
+  text-underline-offset: 4px;
+}
+
+.map-toggle__sep {
+  color: var(--contour);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .map-toggle__btn:hover {
+    color: var(--ink);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   The SVG map
+   ------------------------------------------------------------------------ */
+
+.map {
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+  user-select: none;
+}
+
+.map__box,
+.map__band-box,
+.map__flat-box,
+.map__line {
+  vector-effect: non-scaling-stroke;
+}
+
+.map__box,
+.map__band-box,
+.map__flat-box {
+  fill: none;
+  stroke: var(--contour);
+  stroke-width: 1;
+}
+
+.map__band-box {
+  stroke: var(--contour-soft);
+}
+
+.map__flat-box {
+  stroke: var(--ink);
+  stroke-dasharray: 4 3;
+}
+
+.map__line {
+  stroke: var(--contour);
+  stroke-width: 1;
+}
+
+.map__line--strong {
+  stroke: var(--ink-3);
+}
+
+.map__group-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  fill: var(--ink-3);
+}
+
+.map__door-name {
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 500;
+  fill: var(--ink-2);
+}
+
+.map__node-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  fill: var(--ink);
+}
+
+.map__mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink-3);
+}
+
+.map__cluster {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  fill: var(--ink-3);
+}
+
+.map__node-spec {
+  font-size: 10px;
+}
+
+.map__flat-count {
+  fill: var(--ink);
+}
+
+.map__flat-label {
+  fill: var(--ink-2);
+}
+
+.map__band-name {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  fill: var(--ink);
+}
+
+.map__band-vlan {
+  fill: var(--ink-3);
+}
+
+.map__band-guests {
+  fill: var(--ink);
+}
+
+/* State: before / after. The block is printed only before; the 49 moved
+   points travel on `transform` with a 6 ms per-point delay (640 ms). */
+.map__flat {
+  transition: opacity var(--t-state) var(--ease-state);
+}
+
+.map[data-phase='after'] .map__flat {
+  opacity: 0;
+}
+
+.map__band {
+  transition: opacity var(--t-state) var(--ease-state);
+}
+
+.map__band[data-selected='true'] .map__band-box {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  fill: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.map[data-selected] .map__band:not([data-selected='true']) {
+  opacity: 0.25;
+}
+
+.map__pt {
+  fill: var(--ink-3);
+}
+
+.map__pt--moved {
+  fill: var(--ink);
+  transform: translate(0px, 0px);
+  transition: transform 640ms var(--ease-state) calc(var(--i) * 6ms);
+}
+
+.map[data-phase='before'] .map__pt--moved {
+  transform: translate(var(--mx), var(--my));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map__pt--moved,
+  .map__band,
+  .map__flat {
+    transition: none;
+  }
+}
+
+/* Mobile: the map is a figure; its labels grow in user units so they stay
+   legible once the viewBox scales down to the column. */
+@media (max-width: 1099px) {
+  .map__band-name,
+  .map__node-name {
+    font-size: 19px;
+  }
+
+  .map__door-name {
+    font-size: 16px;
+  }
+
+  .map__mono,
+  .map__cluster {
+    font-size: 14px;
+  }
+
+  .map__node-spec {
+    font-size: 11px;
+  }
+
+  .map__group-label {
+    font-size: 13px;
+  }
+}
+
+/* Mobile order: toggle → map → readout → note. `display: contents` lets the
+   head's two children join the plate's flex column. */
+@media (max-width: 1099px) {
+  .map-plate {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .map-plate__head {
+    display: contents;
+  }
+
+  .map-toggle {
+    order: 1;
+    align-self: flex-end;
+    margin-block-end: var(--s-2);
+  }
+
+  .map {
+    order: 2;
+  }
+
+  .map-plate__titles {
+    order: 3;
+    margin-block-start: var(--s-3);
+    padding-block-start: var(--s-3);
+    border-block-start: var(--hair) solid var(--contour-soft);
+  }
+
+  .map-plate__note {
+    order: 4;
+    margin-block-start: var(--s-2);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Segment ledger
+   ------------------------------------------------------------------------ */
+
+.ledger__title {
+  margin: 0 0 0.4rem;
+  color: var(--ink-2);
+}
+
+.ledger__cols,
+.ledger__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.25rem 3rem 3.5rem 3rem;
+  column-gap: 0.35rem;
+  align-items: baseline;
+}
+
+.ledger__cols {
+  padding-block: 0.45rem;
+  border-block: var(--hair) solid var(--ink);
+}
+
+.ledger__cols .ledger__num {
+  text-align: end;
+}
+
+.ledger__row {
+  position: relative;
+  inline-size: 100%;
+  padding-block: 0.55rem;
+  border: 0;
+  border-block-end: var(--hair) solid var(--contour-soft);
+  background: none;
+  color: inherit;
+  text-align: start;
+}
+
+.ledger__item:last-child .ledger__row {
+  border-block-end: var(--hair) solid var(--ink);
+}
+
+.ledger__row--btn {
+  min-block-size: 44px;
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease-out);
+}
+
+.ledger__row--btn::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -11px;
+  inset-block-start: 50%;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-block-start: -3px;
+  background-color: var(--mark);
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.ledger__row--btn[aria-pressed='true']::before {
+  opacity: 1;
+}
+
+.ledger__row--btn[aria-pressed='true'] .ledger__name,
+.ledger__row--btn[aria-pressed='true'] .ledger__vlan,
+.ledger__row--btn[aria-pressed='true'] .ledger__count,
+.ledger__row--btn[aria-pressed='true'] .ledger__exposed {
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ledger__row--btn:hover .ledger__name {
+    color: var(--ink);
+  }
+
+  .ledger__row--btn:hover .ledger__vlan,
+  .ledger__row--btn:hover .ledger__count,
+  .ledger__row--btn:hover .ledger__exposed {
+    color: var(--ink-2);
+  }
+}
+
+.ledger__name {
+  min-inline-size: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: 500;
+  font-stretch: var(--width-body);
+  line-height: 1.2;
+  letter-spacing: -0.008em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ledger__vlan,
+.ledger__count,
+.ledger__exposed {
+  color: var(--ink-2);
+}
+
+.ledger__count,
+.ledger__exposed {
+  text-align: end;
+}
+
+.ledger__note,
+.ledger__foot {
+  margin-block-start: 0.55rem;
+  line-height: 1.45;
+}
+
+.ledger__foot {
+  color: var(--ink-2);
+}
+
+/* --------------------------------------------------------------------------
+   Operations
+   ------------------------------------------------------------------------ */
+
+.ops__intro {
+  max-inline-size: 46ch;
+  margin: 0 0 var(--s-4);
+  font-size: var(--step-1);
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.ops__list {
+  border-block-start: var(--hair) solid var(--ink);
+}
+
+.op {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding-block: 1rem 1.1rem;
+  border-block-end: var(--hair) solid var(--contour-soft);
+}
+
+.op__date {
+  margin: 0.15rem 0 0;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.op__title {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: var(--tracking-display);
+  color: var(--ink);
+}
+
+.op__result,
+.op__lesson {
+  max-inline-size: 46ch;
+  line-height: 1.45;
+}
+
+.op__result {
+  color: var(--ink);
+}
+
+.op__lesson {
+  margin-block-start: 0.3rem;
+  color: var(--ink-2);
+}
+
+.op__states {
+  margin-block-start: 0.5rem;
+  color: var(--ink-2);
+}
+
+.op__scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-block-start: 0.65rem;
+}
+
+.seg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 44px;
+  padding-inline: 0.55rem;
+  border: var(--hair) solid var(--contour);
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: var(--tracking-mono);
+  line-height: 1;
+  transition:
+    color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out);
+}
+
+.seg-chip__mark {
+  display: block;
+  inline-size: 6px;
+  block-size: 6px;
+  background-color: var(--mark);
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.seg-chip[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.seg-chip[aria-pressed='true'] .seg-chip__mark {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .seg-chip:hover {
+    color: var(--ink);
+    border-color: var(--ink-3);
+  }
+}
+
+.op__scope-name {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--ink-2);
+}
+
+.ops__backup {
+  margin-block-start: var(--s-4);
+  color: var(--ink-2);
+}
+
+@media (max-width: 600px) {
+  .op {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.3rem;
+  }
+}

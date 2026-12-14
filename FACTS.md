@@ -1,5 +1,7 @@
 # FACTS.md — fiche de faits vérifiés sur cleeryy
 
+> **Historical.** Live numbers now live in `src/content/inventory.ts` (each block dated `asOf`); where this file disagrees, `inventory.ts` wins.
+>
 > Source : audit des fichiers de la machine `hermesagent` (CT 125) + Nextcloud (agendas) + GitHub API + `pvesh` live, le **30/10/2026**.
 > Destinataire : agent qui écrit le contenu de `cleeryy.com` (repo `cleeryy/portfolio`).
 > Conventions : chaque fait porte sa source (`chemin` ou outil). `[PRIVE]` = ne doit pas apparaître sur le site public. `absent` = non trouvé dans les sources, à ne pas inventer.
