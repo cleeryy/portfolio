@@ -1,10 +1,11 @@
 # DESIGN.md — cleeryy
 
-> **v11 note (2026-12-14).** This document records the earlier survey-sheet direction.
-> v11 supersedes its **information architecture** (one page, five chapters), its
-> **chrome** and its **motion** sections. The current direction is
-> [`DIRECTION-V11.md`](./DIRECTION-V11.md); the locked copy and facts are
-> [`BRIEF-V11.md`](./BRIEF-V11.md). The thesis, tokens and refusals below still hold.
+> **v12 note (2026-12-14).** The current visual language is the monument.tv-inspired
+> language defined in [`MONUMENT-REF.md`](./MONUMENT-REF.md) and implemented in
+> `src/styles/{tokens,base,chapter}.css` plus `src/chrome/` (`RailNav`, `MenuOverlay`,
+> `Clock`, `FactMarquee`, `Footer`). It supersedes the survey-sheet palette, typography
+> and chrome described below. This document is kept as the v1–v10 history only; the
+> locked copy and facts remain in [`BRIEF-V11.md`](./BRIEF-V11.md).
 
 A portfolio built as **a map of a territory he operates**.
 

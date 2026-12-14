@@ -4,7 +4,7 @@ A one-page dossier of the infrastructure I operate and the security I practise:
 five chapters — cover, network, security, work, contact — built from a single
 inventory of dated numbers and bilingual copy.
 
-Live: <https://cleeryy.com> · Direction: [`DIRECTION-V11.md`](./DIRECTION-V11.md) · Locked copy and facts: [`BRIEF-V11.md`](./BRIEF-V11.md) · Source map: [`ARCHITECTURE.md`](./ARCHITECTURE.md)
+Live: <https://cleeryy.com> · Visual language: [`MONUMENT-REF.md`](./MONUMENT-REF.md) · Locked copy and facts: [`BRIEF-V11.md`](./BRIEF-V11.md) · Source map: [`ARCHITECTURE.md`](./ARCHITECTURE.md)
 
 ## Stack
 
@@ -12,7 +12,7 @@ Live: <https://cleeryy.com> · Direction: [`DIRECTION-V11.md`](./DIRECTION-V11.m
 | --- | --- |
 | Build | Vite 8 + React 19 + TypeScript 7 |
 | Motion | GSAP 3 (ScrollTrigger) + Lenis, the only smooth-scroll engine |
-| Rendering | DOM, CSS and inline SVG — no WebGL, no three.js, no sound |
+| Rendering | DOM, CSS and inline SVG — no WebGL, no three.js, no canvas, no sound |
 | Copy | Bilingual EN/FR (`{ en, fr }` pairs) |
 | Navigation | Five in-page anchors; no router |
 
@@ -27,7 +27,7 @@ Live: <https://cleeryy.com> · Direction: [`DIRECTION-V11.md`](./DIRECTION-V11.m
 | 05 | `#contact` | ask, status, addresses, email copy, derived receipt |
 
 There is one route, `/`. Unknown paths fall back to the app shell via nginx; there are
-no secondary pages and no overlay.
+no secondary pages. The menu is a dialog overlay, not a route.
 
 ## Develop
 
@@ -56,16 +56,28 @@ French punctuation spacing is applied once with `fr()` in `src/lib/typo.ts`.
 ## Tokens
 
 `src/styles/tokens.css` is the only place a colour, size or curve is written; components
-read tokens, never raw hex. Palette: pale sage ground (`--ground` `#e7e9e2`), drafting ink
-(`--ink` `#131c19`), crimson as a state only (`--mark` `#bf1f34`, `--mark-on-deep`
-`#d93a4e`), and one ink band (`--deep` `#07160f`). Type: Archivo (width axis) + Spline Sans
-Mono. Square corners, hairline rules.
+read tokens, never raw hex. Palette (v12, `MONUMENT-REF.md`): maroon ground (`--maroon`
+`#760000`), orange signal (`--orange` `#f85e34`), cream (`--cream` `#eee3d1`), black
+band and footer (`--black` `#020202`), thunderbird rail and active state
+(`--thunderbird` `#ce1f1a`), ming data accent and rules (`--ming` `#3b758b`), tan
+contact band (`--tan` `#f8a351`). Type via Google Fonts: Anton (display), Newsreader 500
+(serif leads), Archivo (body/labels), Spline Sans Mono (data only), on a fluid root
+scale. Flat blocks, square corners, no shadows.
+
+## Chrome and motion
+
+The chrome is a fixed torn thunderbird rail (`RailNav`) opening a dialog menu overlay
+(`MenuOverlay`), the vertical Toulouse clock (`Clock`), one factual marquee between
+Security and Work (`FactMarquee`), and a black `Footer` — no sticky NavBar. The cover
+stacks three clipped title layers (orange/maroon, cream/motif, black/orange), with no
+`Ghost`, `SheetGrid` or `Grain`. Motion is clip-path reveals and a short cover pin;
+there is no preloader, custom cursor or video.
 
 ## Non-negotiables
 
 - One smooth-scroll engine (Lenis); no second RAF loop, no ambient animation.
 - `prefers-reduced-motion` renders final states: no Lenis, no masks, no stagger.
-- No WebGL, no canvas, no sound, no custom cursor.
+- No WebGL, no canvas, no sound, no custom cursor, no preloader, no video.
 - Every displayed number comes from `src/content/inventory.ts` with its date and source.
 - No invented metrics, ranks, certifications or testimonials; partial facts say they are partial.
 - Tokens only — no raw hex in components.
