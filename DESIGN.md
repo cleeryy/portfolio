@@ -1,11 +1,12 @@
 # DESIGN.md — cleeryy
 
-> **v12 note (2026-12-14).** The current visual language is the monument.tv-inspired
-> language defined in [`MONUMENT-REF.md`](./MONUMENT-REF.md) and implemented in
-> `src/styles/{tokens,base,chapter}.css` plus `src/chrome/` (`RailNav`, `MenuOverlay`,
-> `Clock`, `FactMarquee`, `Footer`). It supersedes the survey-sheet palette, typography
-> and chrome described below. This document is kept as the v1–v10 history only; the
-> locked copy and facts remain in [`BRIEF-V11.md`](./BRIEF-V11.md).
+> **v14 note (2026-12-14).** The current visual language is the kenyzachelin.com-inspired
+> language defined in [`REF-V14.md`](./REF-V14.md) and implemented in
+> `src/styles/{tokens,base,chapter}.css`, `src/chrome/` (`Header`, `MenuPanel`,
+> `SiteLoader`, `PageFx`, `ChapterFoot`), `src/ui/` and `src/lib/`. It supersedes the
+> monument and survey-sheet palettes, typography and chrome described below. This
+> document is kept as the v1–v10 history only; the locked copy and facts remain in
+> [`BRIEF-V11.md`](./BRIEF-V11.md).
 
 A portfolio built as **a map of a territory he operates**.
 

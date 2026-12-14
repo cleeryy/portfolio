@@ -1,33 +1,46 @@
 # cleeryy.com
 
-A one-page dossier of the infrastructure I operate and the security I practise:
-five chapters — cover, network, security, work, contact — built from a single
-inventory of dated numbers and bilingual copy.
+A one-page portfolio of the infrastructure I operate and the security I practise:
+seven chapters — cover, lab, services, defense, practice, work, contact — built from
+one inventory of dated numbers and bilingual copy, in the kenyzachelin.com design
+language (v14): paper and ink, six flash colours, Instrument Sans and EB Garamond
+Italic.
 
-Live: <https://cleeryy.com> · Visual language: [`MONUMENT-REF.md`](./MONUMENT-REF.md) · Locked copy and facts: [`BRIEF-V11.md`](./BRIEF-V11.md) · Source map: [`ARCHITECTURE.md`](./ARCHITECTURE.md)
+Live: <https://cleeryy.com> · Design spec: [`REF-V14.md`](./REF-V14.md) · Voice and facts: [`BRIEF-V11.md`](./BRIEF-V11.md) · Service matrix: [`SERVICES-MATRIX.md`](./SERVICES-MATRIX.md) · Source map: [`ARCHITECTURE.md`](./ARCHITECTURE.md)
 
 ## Stack
 
 | Layer | Choice |
 | --- | --- |
 | Build | Vite 8 + React 19 + TypeScript 7 |
-| Motion | GSAP 3 (ScrollTrigger) + Lenis, the only smooth-scroll engine |
-| Rendering | DOM, CSS and inline SVG — no WebGL, no three.js, no canvas, no sound |
+| Motion | GSAP 3 + Lenis, the only smooth-scroll engine |
+| Rendering | DOM, CSS, inline SVG, one 2D canvas (`PageFx`) — no three.js, no WebGL, no sound, no new dependencies |
 | Copy | Bilingual EN/FR (`{ en, fr }` pairs) |
-| Navigation | Five in-page anchors; no router |
+| Navigation | Seven in-page anchors; no router |
+
+## Design
+
+Paper `#f4f3ee` and ink `#0e0e0e`, plus six flash colours: blue `#0a2fff`, red
+`#ff3b14`, yellow `#ffb703`, pink `#ff9bea`, cyan `#00a6e8`, olive `#00bf34`.
+Type via Google Fonts: Instrument Sans 500 (everything) and EB Garamond Italic
+(accents, names, numbers). Twelve-column grid with 30px margin / 20px gutter on
+desktop (20/12 on mobile, single breakpoint at 767px), zero radii, no shadows
+except the menu sheet, native cursor only.
 
 ## Chapters
 
 | # | Anchor | Content |
 | --- | --- | --- |
-| 01 | `#cover` | name, claim, availability stamp, four readings derived from the inventory |
-| 02 | `#network` | eight-segment ledger, three dated operations, segmentation map, before/after toggle |
-| 03 | `#security` | offense (TryHackMe, writeups, CPTS) and defense (alert-noise screen, CVE) on the one ink band |
-| 04 | `#work` | four project plates and the 20-repository annex |
-| 05 | `#contact` | ask, status, addresses, email copy, derived receipt |
+| 01 | `#cover` | name, claim, availability, four readings derived from the inventory, segment rope to `#lab` |
+| 02 | `#lab` | two hosts, 53 guests, 47 services, eight segments — map plus selectable segment index and readout |
+| 03 | `#services` | 47 services in 7 groups with group filter and rolling counter |
+| 04 | `#defense` | Wazuh SIEM on the ink band, 14,700 → 2,940 alerts, 100-cell crible, four defense blocks, CVE 9.8 |
+| 05 | `#practice` | TryHackMe top 2%, eight writeups, events, CPTS in progress |
+| 06 | `#work` | four project plates as tabs with ProjectSeal cover swap, plus the 20-repository annex |
+| 07 | `#contact` | giant email + copy, links, status lines, paper receipt, back-to-top tail |
 
-There is one route, `/`. Unknown paths fall back to the app shell via nginx; there are
-no secondary pages. The menu is a dialog overlay, not a route.
+There is one route, `/`. Unknown paths fall back to the app shell via nginx; there
+are no secondary pages. The menu is a dialog panel, not a route.
 
 ## Develop
 
@@ -45,42 +58,47 @@ pnpm preview    # serve dist/
 | File | Holds |
 | --- | --- |
 | `src/content/inventory.ts` | every number on the sheet, written once; each block carries `asOf` and `source` |
-| `src/content/site.ts` | every sentence of the five chapters; interpolates numbers from `inventory.ts` |
-| `src/ui/copy.ts` | interface micro-copy: navigation labels, buttons, control labels |
+| `src/content/services.ts` | the 47-service matrix: groups, rows, spotlight, totals |
+| `src/content/site.ts` | every sentence of the seven chapters; interpolates numbers from `inventory.ts` and `services.ts` |
+| `src/ui/copy.ts` | interface micro-copy: chrome labels, buttons, controls |
 
-`site.ts` imports `inventory.ts`: a count is computed or interpolated there, never typed
-in a component. Every string is a `{ en, fr }` pair consumed through `useLang().pick(...)`;
-French punctuation spacing is applied once with `fr()` in `src/lib/typo.ts`.
-`src/content/inventory.ts` is the live source of counts; `FACTS.md` is historical.
+`site.ts` imports `inventory.ts` and `services.ts`: a count is computed or
+interpolated there, never typed in a component. Every string is a `{ en, fr }` pair
+consumed through `useLang().pick(...)`; French punctuation spacing is applied once
+with `fr()` in `src/lib/typo.ts`. `src/content/inventory.ts` is the live source of
+counts; `FACTS.md` is historical.
 
 ## Tokens
 
-`src/styles/tokens.css` is the only place a colour, size or curve is written; components
-read tokens, never raw hex. Palette (v12, `MONUMENT-REF.md`): maroon ground (`--maroon`
-`#760000`), orange signal (`--orange` `#f85e34`), cream (`--cream` `#eee3d1`), black
-band and footer (`--black` `#020202`), thunderbird rail and active state
-(`--thunderbird` `#ce1f1a`), ming data accent and rules (`--ming` `#3b758b`), tan
-contact band (`--tan` `#f8a351`). Type via Google Fonts: Anton (display), Newsreader 500
-(serif leads), Archivo (body/labels), Spline Sans Mono (data only), on a fluid root
-scale. Flat blocks, square corners, no shadows.
+`src/styles/tokens.css` is the only place a colour, size or curve is written;
+components read tokens, never raw hex. Palette (v14): paper `--paper` `#f4f3ee`,
+ink `--ink` `#0e0e0e`, flash accents `--blue` `#0a2fff`, `--red` `#ff3b14`,
+`--yellow` `#ffb703`, `--pink` `#ff9bea`, `--cyan` `#00a6e8`, `--olive` `#00bf34`.
+`src/lib/palette.ts` mirrors the six flash colours for the canvas and SVG and holds
+the deterministic chapter/segment/project/group assignments. Easings, durations and
+staggers follow `REF-V14.md` §2.1.
 
 ## Chrome and motion
 
-The chrome is a fixed torn thunderbird rail (`RailNav`) opening a dialog menu overlay
-(`MenuOverlay`), the vertical Toulouse clock (`Clock`), one factual marquee between
-Security and Work (`FactMarquee`), and a black `Footer` — no sticky NavBar. The cover
-stacks three clipped title layers (orange/maroon, cream/motif, black/orange), with no
-`Ghost`, `SheetGrid` or `Grain`. Motion is clip-path reveals and a short cover pin;
-there is no preloader, custom cursor or video.
+The chrome is `SiteLoader` (8 pixels, ≤1 s), a fixed 12-column `Header` (hop
+wordmark, chapter cell, Toulouse clock, Menu), `MenuPanel` (ink sheet, 7 links,
+focus trap), the `PageFx` canvas (pixel trail + 8-knot segment rope) and
+`ChapterFoot` (copyright, source or `n / 07`). Motion: pixel shutter on every anchor
+jump, line/char reveals, text scramble and colour scramble (CSS Highlight, silent
+fallback), press scale, rule-links, ProjectSeal cover swap in Work, receipt physics
+in Contact. `prefers-reduced-motion` renders final states: no loader, no Lenis, no
+shutter, no trail/rope/scramble.
 
 ## Non-negotiables
 
 - One smooth-scroll engine (Lenis); no second RAF loop, no ambient animation.
-- `prefers-reduced-motion` renders final states: no Lenis, no masks, no stagger.
-- No WebGL, no canvas, no sound, no custom cursor, no preloader, no video.
-- Every displayed number comes from `src/content/inventory.ts` with its date and source.
+- `prefers-reduced-motion` renders final states: no loader, no Lenis, no shutter,
+  no trail, rope, scramble or rolling digits; filters and toggles are instant.
+- No WebGL, no three.js, no sound, no custom cursor, no video, no new dependencies.
+- Every displayed number comes from `src/content/inventory.ts` (or `services.ts`
+  totals) with its date and source.
 - No invented metrics, ranks, certifications or testimonials; partial facts say they are partial.
-- Tokens only — no raw hex in components.
+- Tokens only — no raw hex in components (canvas/SVG read `src/lib/palette.ts`).
 
 ## Deploy and CI
 
