@@ -1,7 +1,7 @@
 # cleeryy.com
 
 A one-page portfolio of the infrastructure I operate and the security I practise:
-seven chapters — cover, lab, services, defense, practice, work, contact — built from
+eight chapters — cover, statement (in short), lab, services, defense, practice, work, contact — built from
 one inventory of dated numbers and bilingual copy, in the kenyzachelin.com design
 language (v14): paper and ink, six flash colours, Instrument Sans and EB Garamond
 Italic.
@@ -16,7 +16,7 @@ Live: <https://cleeryy.com> · Design spec: [`REF-V14.md`](./REF-V14.md) · Voic
 | Motion | GSAP 3 + Lenis, the only smooth-scroll engine |
 | Rendering | DOM, CSS, inline SVG, one 2D canvas (`PageFx`) — no three.js, no WebGL, no sound, no new dependencies |
 | Copy | Bilingual EN/FR (`{ en, fr }` pairs) |
-| Navigation | Seven in-page anchors; no router |
+| Navigation | Eight in-page anchors; no router |
 
 ## Design
 
@@ -32,12 +32,13 @@ except the menu sheet, native cursor only.
 | # | Anchor | Content |
 | --- | --- | --- |
 | 01 | `#cover` | name, claim, availability, four readings derived from the inventory, segment rope to `#lab` |
-| 02 | `#lab` | two hosts, 53 guests, 47 services, eight segments — map plus selectable segment index and readout |
-| 03 | `#services` | 47 services in 7 groups with group filter and rolling counter |
-| 04 | `#defense` | Wazuh SIEM on the ink band, 14,700 → 2,940 alerts, 100-cell crible, four defense blocks, CVE 9.8 |
-| 05 | `#practice` | TryHackMe top 2%, eight writeups, events, CPTS in progress |
-| 06 | `#work` | four project plates as tabs with ProjectSeal cover swap, plus the 20-repository annex |
-| 07 | `#contact` | giant email + copy, links, status lines, paper receipt, back-to-top tail |
+| 02 | `#statement` | « en clair » / “in short”: the manifesto as one paragraph with word-level reveal |
+| 03 | `#lab` | application-path explorer: two hosts, 53 guests, 41 services, eight segments — 7-station pipeline, 10 demo routes, readout |
+| 04 | `#services` | 41 services in 7 groups (32 exposed; stopped/legacy rows triaged out) with group filter and rolling counter |
+| 05 | `#defense` | CrowdSec (OPNsense, Caddy, VPS), Wazuh SIEM, Warpgate bastion, Authentik SSO and PBS backups on the ink band — 6-layer chain plus four defense blocks |
+| 06 | `#practice` | TryHackMe top 2%, eight writeups, events, CPTS in progress |
+| 07 | `#work` | four project plates as tabs with ProjectSeal cover swap, plus the 20-repository annex |
+| 08 | `#contact` | giant email + copy, links, status lines, 10-row contact fiche (`site.contact.fiche`), back-to-top tail |
 
 There is one route, `/`. Unknown paths fall back to the app shell via nginx; there
 are no secondary pages. The menu is a dialog panel, not a route.
@@ -58,8 +59,9 @@ pnpm preview    # serve dist/
 | File | Holds |
 | --- | --- |
 | `src/content/inventory.ts` | every number on the sheet, written once; each block carries `asOf` and `source` |
-| `src/content/services.ts` | the 47-service matrix: groups, rows, spotlight, totals |
-| `src/content/site.ts` | every sentence of the seven chapters; interpolates numbers from `inventory.ts` and `services.ts` |
+| `src/content/services.ts` | the 41-service matrix: groups, rows, spotlight, totals |
+| `src/content/paths.ts` | Lab application paths: 7 stations, 10 demo routes |
+| `src/content/site.ts` | every sentence of the eight chapters; interpolates numbers from `inventory.ts` and `services.ts` |
 | `src/ui/copy.ts` | interface micro-copy: chrome labels, buttons, controls |
 
 `site.ts` imports `inventory.ts` and `services.ts`: a count is computed or
@@ -81,12 +83,14 @@ staggers follow `REF-V14.md` §2.1.
 ## Chrome and motion
 
 The chrome is `SiteLoader` (8 pixels, ≤1 s), a fixed 12-column `Header` (hop
-wordmark, chapter cell, Toulouse clock, Menu), `MenuPanel` (ink sheet, 7 links,
-focus trap), the `PageFx` canvas (pixel trail + 8-knot segment rope) and
-`ChapterFoot` (copyright, source or `n / 07`). Motion: pixel shutter on every anchor
-jump, line/char reveals, text scramble and colour scramble (CSS Highlight, silent
-fallback), press scale, rule-links, ProjectSeal cover swap in Work, receipt physics
-in Contact. `prefers-reduced-motion` renders final states: no loader, no Lenis, no
+wordmark with a single pink square, chapter cell, Toulouse clock, Menu), `MenuPanel`
+(ink sheet, 8 links whose glyphs cycle shape and colour while open, focus trap), the
+`PageFx` canvas (pixel trail snapped to a 22px grid + 44-point damped rope with
+8 knots) and `ChapterFoot` (copyright, source or `n / 08`). Motion: pixel shutter on
+every anchor jump, line/char reveals, text scramble and colour scramble (CSS
+Highlight, silent fallback), press scale, rule-links, ProjectSeal cover swap in Work,
+fiche physics in Contact. Assets: `public/cv.pdf`, `public/og.jpg` (1200×630).
+`prefers-reduced-motion` renders final states: no loader, no Lenis, no
 shutter, no trail/rope/scramble.
 
 ## Non-negotiables

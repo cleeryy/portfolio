@@ -6,7 +6,9 @@
 > `SiteLoader`, `PageFx`, `ChapterFoot`), `src/ui/` and `src/lib/`. It supersedes the
 > monument and survey-sheet palettes, typography and chrome described below. This
 > document is kept as the v1–v10 history only; the locked copy and facts remain in
-> [`BRIEF-V11.md`](./BRIEF-V11.md).
+> [`BRIEF-V11.md`](./BRIEF-V11.md). v15 (2026-12-15) keeps the same system and adds the
+> statement chapter, the pink-square mark, the grid-snapped trail, the Lab path
+> explorer, the Defense chain and the contact fiche.
 
 A portfolio built as **a map of a territory he operates**.
 
