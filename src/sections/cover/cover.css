@@ -81,69 +81,12 @@
   font-size: var(--text-label);
 }
 
-/* Bottom block: slim readings strip, then the giant claim. */
+/* Bottom block: the giant claim closes the hero. */
 .cover__bottom {
   display: flex;
   flex-direction: column;
   margin-top: auto;
   padding-top: 2rem;
-}
-
-.cover__strip {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  column-gap: 1.5rem;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--ink-rule);
-}
-
-.cover__figures {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: var(--grid-gutter);
-  margin: 0;
-}
-
-.cover__figure {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.15rem;
-  opacity: 0;
-}
-
-.is-arrived .cover__figure {
-  opacity: 1;
-  transition: opacity 0.55s var(--ease-out) var(--d, 0s);
-}
-
-.cover__figure dd {
-  order: 1;
-  margin: 0;
-}
-
-.cover__figure dt {
-  order: 2;
-}
-
-.cover__figure-label {
-  font-size: 0.8125rem;
-  line-height: 1.2;
-}
-
-.cover__value {
-  font-size: clamp(1.6rem, 2.35vw, 2.25rem);
-  line-height: 0.9;
-  letter-spacing: var(--tracking-index);
-  font-variant-numeric: tabular-nums;
-}
-
-.cover__date {
-  margin: 0 0 0.15rem;
-  font-size: 0.8125rem;
-  white-space: nowrap;
-  text-align: right;
 }
 
 /* Giant H1 claim — sans line, then EB Garamond italic line */
@@ -210,29 +153,6 @@
 
   .cover__bottom {
     padding-top: 1.5rem;
-  }
-
-  .cover__strip {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0.4rem;
-  }
-
-  .cover__figures {
-    column-gap: 0.75rem;
-  }
-
-  .cover__value {
-    font-size: 1.5rem;
-  }
-
-  .cover__figure-label {
-    font-size: 0.72rem;
-  }
-
-  .cover__date {
-    margin: 0;
-    font-size: 0.75rem;
-    text-align: left;
   }
 
   .cover__claim {

@@ -14,10 +14,9 @@ import './cover.css'
    Calmer hero: the name is the loudest thing in the top-left (large Instrument
    Sans 500, two lines), then one short availability line (plus the rhythm as
    a tiny second line) and the `en clair ↓` CTA. The right half is deliberately
-   left empty for the future interactive piece. The four readings sit in a
-   slim full-width strip just above the giant H1 claim at the bottom; the
-   footer, header clock and pink square are untouched, and the pixel trail
-   stays in PageFx.
+   left empty for the future interactive piece. The giant H1 claim closes the
+   chapter; the footer, header clock and pink square are untouched, and the
+   pixel trail stays in PageFx.
    ========================================================================== */
 
 function HeroWords({ text, startIndex }: { text: string; startIndex: number }) {
@@ -115,24 +114,6 @@ export default function Cover() {
       </div>
 
       <div className="cover__bottom">
-        <div className="cover__strip">
-          <dl className="cover__figures" data-color-scramble>
-            {site.readings.map((reading, index) => (
-              <div
-                className="cover__figure"
-                key={pick(reading.label)}
-                style={{ '--d': `${0.18 + index * 0.05}s` } as CSSProperties}
-              >
-                <dt className="label cover__figure-label">{pick(reading.label)}</dt>
-                <dd className="cover__figure-value">
-                  <span className="cover__value">{reading.value}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="cover__date label">{pick(site.readingsSource)}</p>
-        </div>
-
         <h1 className="cover__claim" id="cover-h1" aria-label={claim}>
           <span className="hero__line" data-scramble="" aria-hidden="true">
             <HeroWords text={first} startIndex={0} />
