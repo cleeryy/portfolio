@@ -18,19 +18,23 @@ import './contact.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
+type Timeline = ReturnType<typeof gsap.timeline>
+
 /* ============================================================================
-   Contact — chapter 08 on the ink band (v17)
+   Contact — chapter 08 on the ink band (v20 estimate print)
    ----------------------------------------------------------------------------
    Left: giant email + CopyEmail, links, status pairs, back-to-top tail.
-   Right: the contact card (`site.contact.fiche`).
+   Right: the contact card (`site.contact.fiche`), now printing like an
+   estimate receipt.
 
-   v17 receipt reveal: the paper card is clipped by a circle at its centre
-   that grows from 0 to fully covering as the chapter is scrubbed (sticky
-   desktop stage with a 640px runway; mobile scrubs the fiche itself as it
-   enters). Inside, the ten rows print in sequence (row fades/rises, dotted
-   leader extends), then the stamp/perforation, note and barcode. Reversible
-   on scroll up. The tilt + pointer physics stay (GSAP quickTo); reduced
-   motion skips the mask and timeline entirely.
+   v20 receipt reveal: the circular mask is gone. The paper slip is revealed
+   top→bottom with a scroll-scrubbed clip-path:
+     inset(0 0 calc((1 - q) * 100%) 0)
+   where q is the scrub progress (0→1). Each row and its dotted leader start
+   printing when the sweep reaches its measured offset in the slip; the
+   stamp/perforation, note and barcode follow last. Reversible on scroll up.
+   The tilt + pointer physics stay (GSAP quickTo); reduced motion skips the
+   clip + timeline entirely and keeps the static final slip in normal flow.
    ========================================================================== */
 
 function MailAddress({ email }: { email: string }) {
@@ -51,6 +55,12 @@ const SOCIALS = LINKS.filter((link) => link.id !== 'email' && link.id !== 'cv')
 const FICHE = site.contact.fiche
 const STATUS = site.contact.status
 const EMAIL = inventory.contact.email
+
+/** Share of the scrub spent sweeping the clip; the rest holds the print. */
+const SWEEP = 0.86
+const ROW_DUR = 0.05
+const LEADER_DUR = 0.07
+const TAIL_DUR = 0.05
 
 export default function Contact() {
   const { pick, lang } = useLang()
@@ -90,7 +100,7 @@ export default function Contact() {
     }
   }, [reduced])
 
-  // Receipt reveal: circular mask + sequential rows, scrubbed and reversible.
+  // Receipt print: top→bottom clip-path sweep + rows/leaders/tail, scrubbed.
   useLayoutEffect(() => {
     const section = sectionRef.current
     const fiche = ficheRef.current
@@ -104,137 +114,143 @@ export default function Contact() {
     const tail = [footEl, noteEl, barcodeEl].filter(Boolean) as HTMLElement[]
     const all = [...rows, ...leaders, ...tail]
 
-    fiche.classList.add('fiche--mask')
-    fiche.style.setProperty('--fiche-r', '0px')
-    let maxRadius = Math.ceil(Math.hypot(fiche.offsetWidth, fiche.offsetHeight) / 2) + 6
+    fiche.classList.add('fiche--print')
+    fiche.style.setProperty('--fiche-q', '0')
 
-    // Initial print state before the paused timeline is built (a fromTo at a
-    // later position does not render its from state until scrubbed).
-    gsap.set(rows, { opacity: 0, y: 7 })
-    gsap.set(leaders, { scaleX: 0, transformOrigin: '0% 50%' })
-    gsap.set(tail, { opacity: 0, y: 6 })
+    const proxy = { q: 0 }
+    let disposeTriggers: (() => void) | null = null
+    let cancelled = false
 
-    const proxy = { p: 0 }
-    const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
-
-    // 1. Circle mask at the card centre, 0 → fully covering.
-    tl.fromTo(
-      proxy,
-      { p: 0 },
-      {
-        p: 1,
-        duration: 0.52,
-        ease: 'power2.inOut',
-        onUpdate: () => {
-          fiche.style.setProperty('--fiche-r', `${(proxy.p * maxRadius).toFixed(1)}px`)
-        },
-      },
-      0,
-    )
-
-    // 2. The ten rows print in order (row rises/fades, dotted leader extends).
-    const rowStart = 0.17
-    const rowDur = 0.045
-    const rowStagger = 0.032
-    tl.fromTo(
-      rows,
-      { opacity: 0, y: 7 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: rowDur,
-        ease: 'power2.out',
-        stagger: rowStagger,
-      },
-      rowStart,
-    )
-    tl.fromTo(
-      leaders,
-      { scaleX: 0 },
-      {
-        scaleX: 1,
-        duration: rowDur * 1.35,
-        ease: 'power2.out',
-        stagger: rowStagger,
-        transformOrigin: '0% 50%',
-      },
-      rowStart + 0.012,
-    )
-
-    // 3. Stamp/perforation, note, barcode (barcode keeps its .55 final tone).
-    const footStart = rowStart + Math.max(0, rows.length - 1) * rowStagger + rowDur + 0.015
-    if (footEl) {
-      tl.fromTo(
-        footEl,
-        { opacity: 0, y: 6 },
-        { opacity: 1, y: 0, duration: 0.05, ease: 'power2.out' },
-        footStart,
-      )
-    }
-    if (noteEl) {
-      tl.fromTo(
-        noteEl,
-        { opacity: 0, y: 6 },
-        { opacity: 1, y: 0, duration: 0.05, ease: 'power2.out' },
-        footStart + 0.04,
-      )
-    }
-    if (barcodeEl) {
-      tl.fromTo(
-        barcodeEl,
-        { opacity: 0, y: 6 },
-        { opacity: 0.55, y: 0, duration: 0.05, ease: 'power2.out' },
-        footStart + 0.08,
-      )
+    const writeClip = () => {
+      fiche.style.setProperty('--fiche-q', proxy.q.toFixed(4))
     }
 
-    // Hold the finished state for the last fifth of the scrub.
-    tl.to(proxy, { p: 1, duration: 0.2 }, 0.8)
+    const createTimeline = (): Timeline => {
+      proxy.q = 0
+      writeClip()
 
-    const mm = gsap.matchMedia()
-    mm.add('(min-width: 768px)', () => {
-      const trigger = ScrollTrigger.create({
-        trigger: section,
-        start: 'top top+=12%',
-        end: 'bottom bottom',
-        scrub: 0.35,
-        animation: tl,
-        invalidateOnRefresh: true,
+      // Reset every atom before measuring, so the first paint cannot flash
+      // printed rows under a closed clip.
+      gsap.set(rows, { opacity: 0, y: 7 })
+      gsap.set(leaders, { scaleX: 0, transformOrigin: '0% 50%' })
+      gsap.set(tail, { opacity: 0, y: 6 })
+
+      const height = Math.max(1, fiche.offsetHeight)
+      /** When the sweeping clip line reaches this atom's top edge. */
+      const at = (el: HTMLElement) =>
+        Math.max(0.015, Math.min(0.82, (el.offsetTop / height) * SWEEP - 0.008))
+
+      const tl = gsap.timeline({
+        paused: true,
+        defaults: { ease: 'none' },
+        onUpdate: writeClip,
       })
-      return () => trigger.kill()
-    })
-    mm.add('(max-width: 767px)', () => {
-      const trigger = ScrollTrigger.create({
-        trigger: fiche,
-        start: 'top 88%',
-        end: 'top 32%',
-        scrub: 0.35,
-        animation: tl,
-        invalidateOnRefresh: true,
-      })
-      return () => trigger.kill()
-    })
 
-    const onResize = () => {
-      maxRadius = Math.ceil(Math.hypot(fiche.offsetWidth, fiche.offsetHeight) / 2) + 6
-      if (tl.progress() > 0.999) fiche.style.setProperty('--fiche-r', `${maxRadius}px`)
+      // 1. Print sweep: q 0 → 1 over SWEEP of the scrub (clip bottom 100% → 0).
+      tl.fromTo(proxy, { q: 0 }, { q: 1, duration: SWEEP, ease: 'none' }, 0)
+
+      // 2. Rows print when the sweep reaches them; dotted leaders extend.
+      rows.forEach((row, index) => {
+        const start = at(row)
+        const leader = leaders[index]
+        tl.fromTo(
+          row,
+          { opacity: 0, y: 7 },
+          { opacity: 1, y: 0, duration: ROW_DUR, ease: 'power2.out' },
+          start,
+        )
+        if (leader) {
+          tl.fromTo(
+            leader,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              duration: LEADER_DUR,
+              ease: 'power2.out',
+              transformOrigin: '0% 50%',
+            },
+            start + 0.004,
+          )
+        }
+      })
+
+      // 3. Stamp/perforation, note, barcode (barcode keeps its .55 final tone).
+      const tailAt = (el: HTMLElement) => at(el)
+      if (footEl) {
+        tl.fromTo(
+          footEl,
+          { opacity: 0, y: 6 },
+          { opacity: 1, y: 0, duration: TAIL_DUR, ease: 'power2.out' },
+          tailAt(footEl),
+        )
+      }
+      if (noteEl) {
+        tl.fromTo(
+          noteEl,
+          { opacity: 0, y: 6 },
+          { opacity: 1, y: 0, duration: TAIL_DUR, ease: 'power2.out' },
+          tailAt(noteEl),
+        )
+      }
+      if (barcodeEl) {
+        tl.fromTo(
+          barcodeEl,
+          { opacity: 0, y: 6 },
+          { opacity: 0.55, y: 0, duration: TAIL_DUR, ease: 'power2.out' },
+          tailAt(barcodeEl),
+        )
+      }
+
+      // Hold the finished print for the last slice of the scrub.
+      tl.to(proxy, { q: 1, duration: 1 - SWEEP }, SWEEP)
+
+      return tl
     }
-    window.addEventListener('resize', onResize)
+
+    const attachTriggers = (tl: Timeline) => {
+      disposeTriggers?.()
+      const mm = gsap.matchMedia()
+      mm.add('(min-width: 768px)', () => {
+        const trigger = ScrollTrigger.create({
+          trigger: section,
+          start: 'top top+=12%',
+          end: 'bottom bottom',
+          scrub: 0.35,
+          animation: tl,
+          invalidateOnRefresh: true,
+        })
+        return () => trigger.kill()
+      })
+      mm.add('(max-width: 767px)', () => {
+        const trigger = ScrollTrigger.create({
+          trigger: fiche,
+          start: 'top 88%',
+          end: 'top 32%',
+          scrub: 0.35,
+          animation: tl,
+          invalidateOnRefresh: true,
+        })
+        return () => trigger.kill()
+      })
+      disposeTriggers = () => mm.revert()
+    }
+
+    attachTriggers(createTimeline())
+    ScrollTrigger.refresh()
 
     if (document.fonts?.ready) {
       void document.fonts.ready.then(() => {
-        if (!section.isConnected) return
-        onResize()
+        if (cancelled || !section.isConnected) return
+        attachTriggers(createTimeline())
         ScrollTrigger.refresh()
       })
     }
 
     return () => {
-      window.removeEventListener('resize', onResize)
-      mm.revert()
-      tl.kill()
-      fiche.classList.remove('fiche--mask')
-      fiche.style.removeProperty('--fiche-r')
+      cancelled = true
+      disposeTriggers?.()
+      fiche.classList.remove('fiche--print')
+      fiche.style.removeProperty('--fiche-q')
       gsap.set(all, { clearProps: 'all' })
     }
   }, [reduced, lang])
@@ -338,6 +354,11 @@ export default function Contact() {
           </div>
 
           <aside className="fiche" aria-labelledby="fiche-title" ref={ficheRef}>
+            <span className="fiche__corner fiche__corner--tl" aria-hidden="true" />
+            <span className="fiche__corner fiche__corner--tr" aria-hidden="true" />
+            <span className="fiche__corner fiche__corner--bl" aria-hidden="true" />
+            <span className="fiche__corner fiche__corner--br" aria-hidden="true" />
+
             <header className="fiche__head">
               <span className="fiche__place label">{STATUS.place}</span>
               <span className="fiche__date label">{pick(site.readingsSource)}</span>

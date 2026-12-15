@@ -4,6 +4,11 @@
    The right-hand slip is the contact card (`site.contact.fiche`) on paper,
    tilted and moved by a light pointer spring. Barcode and perforation kept;
    no docket, no totals.
+
+   v20 estimate print: the slip wears a dashed estimate frame with + corner
+   marks; JS adds .fiche--print, which clips the paper top→bottom with
+   inset(0 0 calc((1 - q) * 100%) 0). Rows, dotted leaders and the tail print
+   as the clip reaches them; reduced motion keeps the static final slip.
    ========================================================================== */
 
 .contact {
@@ -193,6 +198,7 @@
 
 /* Contact card — tilted paper slip with light GSAP physics */
 .fiche {
+  position: relative;
   grid-column: 8 / 13;
   justify-self: end;
   width: min(100%, 27rem);
@@ -200,13 +206,56 @@
   background: var(--paper);
   color: var(--ink);
   --focus-ring: var(--blue);
+  --fiche-frame: 0.55rem;
   transform: rotate(-1.5deg);
   will-change: transform;
 }
 
-/* v17: circular reveal at the card centre (JS drives --fiche-r). */
-.fiche--mask {
-  clip-path: circle(var(--fiche-r, 0px) at 50% 50%);
+/* v20: dashed estimate frame + corner marks (receipt chrome). */
+.fiche::before {
+  content: '';
+  position: absolute;
+  inset: var(--fiche-frame);
+  border: 1px dashed rgb(14 14 14 / 0.38);
+  pointer-events: none;
+}
+
+.fiche__corner {
+  position: absolute;
+  z-index: 1;
+  width: 0.66rem;
+  height: 0.66rem;
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 100% 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) center / 1px 100% no-repeat;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.fiche__corner--tl {
+  top: calc(var(--fiche-frame) - 0.33rem);
+  left: calc(var(--fiche-frame) - 0.33rem);
+}
+
+.fiche__corner--tr {
+  top: calc(var(--fiche-frame) - 0.33rem);
+  right: calc(var(--fiche-frame) - 0.33rem);
+}
+
+.fiche__corner--bl {
+  bottom: calc(var(--fiche-frame) - 0.33rem);
+  left: calc(var(--fiche-frame) - 0.33rem);
+}
+
+.fiche__corner--br {
+  bottom: calc(var(--fiche-frame) - 0.33rem);
+  right: calc(var(--fiche-frame) - 0.33rem);
+}
+
+/* v20: print reveal top→bottom (JS scrubs --fiche-q from 0 to 1). */
+.fiche--print {
+  --fiche-q: 0;
+  clip-path: inset(0 0 calc((1 - var(--fiche-q)) * 100%) 0);
 }
 
 .fiche__head {
@@ -215,7 +264,7 @@
   align-items: baseline;
   gap: 0.75rem;
   padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--ink-rule);
+  border-bottom: 1px dashed rgb(14 14 14 / 0.45);
 }
 
 .fiche .fiche__place,
@@ -228,6 +277,8 @@
 
 .fiche__title {
   margin: 0.8rem 0 0;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px dashed rgb(14 14 14 / 0.28);
   font-size: 1.75rem;
   font-weight: var(--weight-sans);
   line-height: 0.95;
@@ -236,7 +287,7 @@
 }
 
 .fiche__rows {
-  margin: 0.85rem 0 0;
+  margin: 0.7rem 0 0;
 }
 
 .fiche__row {
@@ -388,7 +439,7 @@
     min-height: 100svh;
   }
 
-  .fiche--mask {
+  .fiche--print {
     clip-path: none !important;
   }
 
@@ -420,6 +471,6 @@ html[data-motion='reduced'] .contact__sticky {
   min-height: 100svh;
 }
 
-html[data-motion='reduced'] .fiche--mask {
+html[data-motion='reduced'] .fiche--print {
   clip-path: none !important;
 }
