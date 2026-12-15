@@ -1,57 +1,76 @@
 /* ============================================================================
-   cover.css — chapter 01 (Home template): intro, readings, hero claim
+   cover.css — chapter 01 (Home template), calmer v19 hero
+   ----------------------------------------------------------------------------
+   Top-left: kicker, large two-line sans name (H2), one short availability
+   line + tiny rhythm, CTA. Right half: empty air. Bottom: slim 4-reading strip
+   (value + label, no notes) above the giant H1 claim; footer absolute bottom.
    ========================================================================== */
 
 .cover {
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  padding: 190px var(--grid-margin) 76px;
+  padding: 140px var(--grid-margin) 88px;
   background: transparent;
   color: var(--ink);
   overflow: clip;
 }
 
-.cover__top {
-  display: grid;
-  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
-  column-gap: var(--grid-gutter);
-  align-items: start;
+.cover__hero {
+  display: block;
 }
 
 .cover__intro {
-  grid-column: 1 / 6;
-  max-width: 330px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  max-width: 64rem;
 }
 
 .cover__kicker {
-  margin: 0 0 0.65rem;
+  margin: 0 0 0.75rem;
   opacity: 0.65;
 }
 
+/* The name is the loudest thing in the hero: large Instrument Sans 500,
+   two stacked lines. */
 .cover__name {
   margin: 0;
-  font-size: var(--text-accent-lg);
-  line-height: 1;
-  letter-spacing: var(--tracking-accent);
-  font-weight: var(--weight-serif);
+  font-family: var(--font-sans);
+  font-weight: var(--weight-sans);
+  font-size: clamp(3rem, 6.8vw, 6.75rem);
+  line-height: 0.86;
+  letter-spacing: var(--tracking-title);
   color: var(--ink);
   max-width: 100%;
 }
 
-.cover__name-in {
+.cover__name-lines {
   display: block;
 }
 
+.cover__name-word {
+  display: block;
+  white-space: nowrap;
+}
+
+.cover__availability {
+  margin-top: 1.25rem;
+}
+
 .cover__avail {
-  margin: 0.65rem 0 0;
-  font-size: var(--text-label);
-  line-height: var(--leading-base);
-  color: var(--ink-65);
-  max-width: 32ch;
+  margin: 0;
+  max-width: 42ch;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.cover__rhythm {
+  margin: 0.3rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  letter-spacing: 0;
 }
 
 .cover__next {
@@ -62,21 +81,35 @@
   font-size: var(--text-label);
 }
 
-.cover__readings {
-  grid-column: 8 / 13;
+/* Bottom block: slim readings strip, then the giant claim. */
+.cover__bottom {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+  padding-top: 2rem;
+}
+
+.cover__strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 1.5rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--ink-rule);
 }
 
 .cover__figures {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 1.25rem;
-  row-gap: 1.5rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
   margin: 0;
 }
 
 .cover__figure {
-  padding-top: 0.55rem;
-  border-top: 1px solid var(--ink-rule);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
   opacity: 0;
 }
 
@@ -85,38 +118,37 @@
   transition: opacity 0.55s var(--ease-out) var(--d, 0s);
 }
 
-.cover__figure dt {
+.cover__figure dd {
+  order: 1;
   margin: 0;
 }
 
-.cover__figure dd {
-  margin: 0.35rem 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
+.cover__figure dt {
+  order: 2;
+}
+
+.cover__figure-label {
+  font-size: 0.8125rem;
+  line-height: 1.2;
 }
 
 .cover__value {
-  font-size: clamp(2.5rem, 4vw, 4rem);
+  font-size: clamp(1.6rem, 2.35vw, 2.25rem);
   line-height: 0.9;
   letter-spacing: var(--tracking-index);
   font-variant-numeric: tabular-nums;
 }
 
-.cover__read-note {
-  font-size: var(--text-label);
-  line-height: 1.3;
-  color: var(--ink-65);
-}
-
 .cover__date {
-  margin: 1.25rem 0 0;
+  margin: 0 0 0.15rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-align: right;
 }
 
-/* Hero claim — giant sans line, then EB Garamond italic line */
+/* Giant H1 claim — sans line, then EB Garamond italic line */
 .cover__claim {
-  margin: auto 0 0;
-  padding-top: 3rem;
+  margin: 1.35rem 0 0;
   font-family: var(--font-sans);
   font-weight: var(--weight-sans);
   font-size: clamp(3.1rem, 8.4vw, 8rem);
@@ -150,49 +182,62 @@
 }
 
 @media (max-width: 1024px) {
-  .cover__intro {
-    grid-column: 1 / 7;
-  }
-
-  .cover__readings {
-    grid-column: 7 / 13;
+  .cover__name {
+    font-size: clamp(3rem, 6.8vw, 4.75rem);
   }
 }
 
 @media (max-width: 767px) {
   .cover {
-    padding: 182px var(--grid-margin) 72px;
+    padding: 136px var(--grid-margin) 72px;
   }
 
-  .cover__top {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 2rem;
-  }
-
-  .cover__intro,
-  .cover__readings {
-    grid-column: 1;
-  }
-
-  .cover__intro {
-    max-width: none;
+  .cover__kicker {
+    margin-bottom: 0.55rem;
   }
 
   .cover__name {
-    font-size: 2rem;
+    font-size: clamp(2.5rem, 11.8vw, 3.1rem);
+  }
+
+  .cover__availability {
+    margin-top: 1rem;
+  }
+
+  .cover__avail {
+    font-size: 1rem;
+  }
+
+  .cover__bottom {
+    padding-top: 1.5rem;
+  }
+
+  .cover__strip {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.4rem;
   }
 
   .cover__figures {
-    row-gap: 1.1rem;
+    column-gap: 0.75rem;
   }
 
   .cover__value {
-    font-size: 2.5rem;
+    font-size: 1.5rem;
+  }
+
+  .cover__figure-label {
+    font-size: 0.72rem;
+  }
+
+  .cover__date {
+    margin: 0;
+    font-size: 0.75rem;
+    text-align: left;
   }
 
   .cover__claim {
-    padding-top: 2.25rem;
-    font-size: clamp(2.85rem, 12.2vw, 3.6rem);
+    margin-top: 1rem;
+    font-size: clamp(2.6rem, 11.6vw, 3.2rem);
     line-height: 0.9;
   }
 

@@ -9,6 +9,7 @@ import { FLASH, GROUP_COLORS } from '../../lib/palette'
 import Reveal from '../../ui/Reveal'
 import ChapterTitle from '../../ui/ChapterTitle'
 import Roll from '../../ui/Roll'
+import ServiceIcon from '../../ui/ServiceIcon'
 import ChapterFoot from '../../chrome/ChapterFoot'
 import './services.css'
 
@@ -38,21 +39,8 @@ for (const group of groups) {
 const SERVICE_BY_ID = new Map(services.map((service) => [service.id, service]))
 const GROUP_BY_ID = new Map(groups.map((group) => [group.id, group]))
 
-function monogram(name: string): string {
-  const letters = name.replace(/[^a-z0-9]/gi, '')
-  return (letters.slice(0, 2) || name.slice(0, 1)).toUpperCase()
-}
-
 function groupColor(groupId: ServiceGroupId): string {
   return FLASH[GROUP_COLORS[groupId] ?? 'blue']
-}
-
-/** Monogram tile style: ink text on the warm colours, paper on blue. */
-function tileStyle(color: string): CSSProperties {
-  return {
-    '--glyph': color,
-    color: color === FLASH.blue ? 'var(--paper)' : 'var(--ink)',
-  } as CSSProperties
 }
 
 export default function Services() {
@@ -198,13 +186,11 @@ export default function Services() {
       <p className="svc-preview" aria-live="polite" aria-atomic="true">
         {previewService ? (
           <>
-            <span
+            <ServiceIcon
+              service={previewService}
+              accent={previewAccent}
               className="svc-preview__tile"
-              aria-hidden="true"
-              style={tileStyle(previewAccent)}
-            >
-              {monogram(previewService.name)}
-            </span>
+            />
             <span className="svc-preview__name">{previewService.name}</span>
             <span className="svc-preview__group label">
               {previewGroup ? pick(previewGroup.label) : ''}
@@ -306,9 +292,11 @@ export default function Services() {
       >
         {previewService ? (
           <>
-            <span className="svc-card__tile" style={tileStyle(previewAccent)}>
-              {monogram(previewService.name)}
-            </span>
+            <ServiceIcon
+              service={previewService}
+              accent={previewAccent}
+              className="svc-card__tile"
+            />
             <span className="svc-card__body">
               <span className="svc-card__name">{previewService.name}</span>
               <span className="svc-card__line">{pick(previewService.line)}</span>

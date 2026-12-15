@@ -1,17 +1,19 @@
 /* ============================================================================
-   stickers.css — inline cutout marks in the statement paragraph
+   stickers.css — scrapbook cutouts inline in the statement paragraph (v19)
    ----------------------------------------------------------------------------
-   Each sticker is an inline-block with its box reserved from first paint
-   (width/height in em), so the pop never changes layout. GSAP only animates
-   the host <span> (opacity + transform); the slight tilt lives inside the SVG.
+   Each cutout is an inline-block whose exact box is reserved from first paint
+   (per-kind em sizes below), so the GSAP pop never shifts layout. Sizes live
+   in CSS, not inline style: GSAP owns the host's style attribute while it
+   scrubs transform/opacity, and an inline custom property would be dropped.
+   Torn edges, halftone, rotation and tape all live inside the SVG.
    ========================================================================== */
 
 .sticker {
   display: inline-block;
-  width: var(--sticker-size, 0.94em);
-  height: var(--sticker-size, 0.94em);
-  margin-inline: 0.02em;
-  vertical-align: -0.09em;
+  width: var(--sticker-w, 1.4em);
+  height: var(--sticker-h, 1.02em);
+  margin-inline: 0.04em;
+  vertical-align: -0.19em;
   line-height: 0;
   opacity: 0;
   transform-origin: 50% 62%;
@@ -19,6 +21,26 @@
   -webkit-user-select: none;
   user-select: none;
   will-change: transform, opacity;
+}
+
+.sticker--server,
+.sticker--shield,
+.sticker--eye,
+.sticker--bug {
+  --sticker-w: 1.16em;
+  --sticker-h: 1.13em;
+}
+
+.sticker--terminal,
+.sticker--lock,
+.sticker--disk {
+  --sticker-w: 1.46em;
+  --sticker-h: 1.015em;
+}
+
+.sticker--bolt {
+  --sticker-w: 1.44em;
+  --sticker-h: 1em;
 }
 
 .sticker svg {

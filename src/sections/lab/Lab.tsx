@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import { useLang } from '../../lib/i18n'
 import { site } from '../../content/site'
@@ -10,18 +10,22 @@ import { FLASH, GROUP_COLORS } from '../../lib/palette'
 import type { FlashName } from '../../lib/palette'
 import Reveal from '../../ui/Reveal'
 import ChapterTitle from '../../ui/ChapterTitle'
+import ServiceIcon from '../../ui/ServiceIcon'
 import ChapterFoot from '../../chrome/ChapterFoot'
 import './lab.css'
 
 /* ============================================================================
-   Lab — chapter 03: the application path explorer (v15)
+   Lab — chapter 03: the application path explorer (v19)
    ----------------------------------------------------------------------------
    Left: the seven stations a request crosses, drawn as one pipeline; the
    active route lights its stops and dims the others. Right: the ten demos
    (real services from `services.ts`) as an index; hover, focus or tap one to
-   light its route and read its name, line, host, kind and group. A small card
-   follows the cursor on a fine pointer; the readout is the touch and keyboard
-   answer, live and always visible. Default: immich.
+   light its route and read its name, line, host, kind, group and route below.
+
+   v19: the cursor-following card is gone. The readout is one persistent
+   aria-live region; its atoms (name, line, host, kind, group, route) re-mount
+   per demo and enter with a short masked slide, staggered 38 ms. Rows carry
+   the real service icon (mask tile) or the monogram fallback.
    ========================================================================== */
 
 const STATION_COLORS: Record<PathStationId, FlashName> = {
@@ -52,39 +56,18 @@ function groupColor(serviceId: string | undefined): string {
 export default function Lab() {
   const { pick } = useLang()
   const [active, setActive] = useState(DEFAULT_INDEX)
-  const [cardOn, setCardOn] = useState(false)
-  const cardRef = useRef<HTMLDivElement | null>(null)
 
   const demo = demos[active] ?? demos[0]
   const service = SERVICE_BY_ID.get(demo.serviceId)
+  const iconService = { name: service?.name ?? demo.serviceId, icon: service?.icon ?? null }
   const group = service ? GROUP_BY_ID.get(service.group) : undefined
+  const accent = groupColor(demo.serviceId)
   const routeLabel = demo.route
     .map((id) => {
       const station = STATION_BY_ID.get(id)
       return station ? pick(station.label) : id
     })
     .join(' → ')
-
-  useEffect(() => {
-    const hide = () => setCardOn(false)
-    window.addEventListener('scroll', hide, { passive: true })
-    return () => window.removeEventListener('scroll', hide)
-  }, [])
-
-  const placeCard = (px: number, py: number) => {
-    const el = cardRef.current
-    if (!el) return
-    const box = el.getBoundingClientRect()
-    const w = box.width || 264
-    const h = Math.max(box.height, 150)
-    let left = px + 18
-    let top = py + 18
-    if (left + w > window.innerWidth - 12) left = px - w - 18
-    if (top + h > window.innerHeight - 12) top = py - h - 18
-    left = Math.max(12, Math.min(left, window.innerWidth - w - 12))
-    top = Math.max(12, Math.min(top, window.innerHeight - h - 12))
-    el.style.transform = `translate3d(${left}px, ${top}px, 0)`
-  }
 
   const select = (index: number) => setActive(index)
 
@@ -136,8 +119,9 @@ export default function Lab() {
           <ul className="path-index" aria-label={pick(ui.requestPath)}>
             {demos.map((row, index) => {
               const rowService = SERVICE_BY_ID.get(row.serviceId)
+              const rowIcon = { name: rowService?.name ?? row.serviceId, icon: rowService?.icon ?? null }
               const on = index === active
-              const accent = groupColor(row.serviceId)
+              const rowAccent = groupColor(row.serviceId)
               return (
                 <li key={row.serviceId}>
                   <button
@@ -145,28 +129,19 @@ export default function Lab() {
                     className={on ? 'path-row is-active' : 'path-row'}
                     aria-pressed={on}
                     data-press=""
-                    style={{ '--glyph': accent } as CSSProperties}
                     onPointerEnter={(event) => {
-                      if (event.pointerType === 'touch') return
-                      select(index)
-                      setCardOn(true)
-                      placeCard(event.clientX, event.clientY)
+                      if (event.pointerType !== 'touch') select(index)
                     }}
-                    onPointerMove={(event) => {
-                      if (event.pointerType === 'touch') return
-                      placeCard(event.clientX, event.clientY)
-                    }}
-                    onPointerLeave={() => setCardOn(false)}
                     onFocus={() => select(index)}
-                    onBlur={() => setCardOn(false)}
-                    onClick={() => {
-                      select(index)
-                      setCardOn(false)
-                    }}
+                    onClick={() => select(index)}
                   >
                     <span className="path-row__num serif">{pad2(index + 1)}</span>
-                    <span className="path-row__glyph" aria-hidden="true" />
-                    <span className="path-row__name">{rowService?.name ?? row.serviceId}</span>
+                    <ServiceIcon
+                      service={rowIcon}
+                      accent={rowAccent}
+                      className="path-row__icon"
+                    />
+                    <span className="path-row__name">{rowIcon.name}</span>
                     <span className="path-row__kind serif">{pick(row.kind)}</span>
                   </button>
                 </li>
@@ -175,26 +150,44 @@ export default function Lab() {
           </ul>
 
           <div className="lab__readout" aria-live="polite" aria-atomic="true">
-            <p className="lab__demo-name">{service?.name ?? demo.serviceId}</p>
-            <p className="lab__demo-line">{service ? pick(service.line) : ''}</p>
-            <dl className="lab__demo-meta">
-              <div>
-                <dt className="label">{pick(ui.host)}</dt>
-                <dd>{pick(demo.host)}</dd>
+            <div className="lab__readout-inner" key={demo.serviceId}>
+              <div className="lab__demo-head lab-swap" style={{ '--i': 0 } as CSSProperties}>
+                <span className="lab-swap__in lab__demo-head-in">
+                  <ServiceIcon
+                    service={iconService}
+                    accent={accent}
+                    className="lab__demo-icon"
+                  />
+                  <span className="lab__demo-name">{iconService.name}</span>
+                </span>
               </div>
-              <div>
-                <dt className="label">{pick(ui.kind)}</dt>
-                <dd>{pick(demo.kind)}</dd>
-              </div>
-              <div>
-                <dt className="label">{pick(ui.group)}</dt>
-                <dd>{group ? pick(group.label) : ''}</dd>
-              </div>
-            </dl>
-            <p className="lab__route">
-              <span className="label">{pick(ui.route)}</span>
-              <span>{routeLabel}</span>
-            </p>
+
+              <p className="lab__demo-line lab-swap" style={{ '--i': 1 } as CSSProperties}>
+                <span className="lab-swap__in">{service ? pick(service.line) : ''}</span>
+              </p>
+
+              <dl className="lab__demo-meta">
+                <div className="lab__meta-item" style={{ '--i': 2 } as CSSProperties}>
+                  <dt className="label">{pick(ui.host)}</dt>
+                  <dd>{pick(demo.host)}</dd>
+                </div>
+                <div className="lab__meta-item" style={{ '--i': 3 } as CSSProperties}>
+                  <dt className="label">{pick(ui.kind)}</dt>
+                  <dd>{pick(demo.kind)}</dd>
+                </div>
+                <div className="lab__meta-item" style={{ '--i': 4 } as CSSProperties}>
+                  <dt className="label">{pick(ui.group)}</dt>
+                  <dd>{group ? pick(group.label) : ''}</dd>
+                </div>
+              </dl>
+
+              <p className="lab__route lab-swap" style={{ '--i': 5 } as CSSProperties}>
+                <span className="lab-swap__in">
+                  <span className="label">{pick(ui.route)}</span>
+                  <span>{routeLabel}</span>
+                </span>
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -218,22 +211,6 @@ export default function Lab() {
             </div>
           ))}
         </dl>
-      </div>
-
-      <div className="lab-card" ref={cardRef} data-on={cardOn ? 'true' : 'false'} aria-hidden="true">
-        <span className="lab-card__head">
-          <span
-            className="lab-card__glyph"
-            style={{ '--glyph': groupColor(demo.serviceId) } as CSSProperties}
-          />
-          <span className="lab-card__name">{service?.name ?? demo.serviceId}</span>
-          <span className="lab-card__kind serif">{pick(demo.kind)}</span>
-        </span>
-        <span className="lab-card__line">{service ? pick(service.line) : ''}</span>
-        <span className="lab-card__meta">
-          <span>{pick(demo.host)}</span>
-          <span>{group ? pick(group.label) : ''}</span>
-        </span>
       </div>
 
       <ChapterFoot chapter="lab" />

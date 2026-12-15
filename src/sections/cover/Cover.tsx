@@ -9,11 +9,15 @@ import ChapterFoot from '../../chrome/ChapterFoot'
 import './cover.css'
 
 /* ============================================================================
-   Cover — chapter 01, Home template
+   Cover — chapter 01, Home template (v19)
    ----------------------------------------------------------------------------
-   Intro block (label, name H2 serif italic, availability, CTA), four readings
-   on the right, giant H1 claim in two sentences (sans, then EB Garamond
-   italic) revealed per character, footer. The rope canvas shows behind.
+   Calmer hero: the name is the loudest thing in the top-left (large Instrument
+   Sans 500, two lines), then one short availability line (plus the rhythm as
+   a tiny second line) and the `en clair ↓` CTA. The right half is deliberately
+   left empty for the future interactive piece. The four readings sit in a
+   slim full-width strip just above the giant H1 claim at the bottom; the
+   footer, header clock and pink square are untouched, and the pixel trail
+   stays in PageFx.
    ========================================================================== */
 
 function HeroWords({ text, startIndex }: { text: string; startIndex: number }) {
@@ -56,10 +60,20 @@ export default function Cover() {
   const [first, second] = splitClaim(claim)
   const firstChars = Array.from(first).length
   const coverLabel = pick(site.chapters[0].label)
+  const nameWords = site.profile.name.trim().split(/\s+/)
+
+  // The availability line is two sentences: the ask, then the rhythm. Display
+  // the first as the short line, the second as the tiny label under it.
+  const availability = pick(site.profile.availability.line).trim()
+  const sentenceBreak = availability.indexOf('. ')
+  const availabilityMain =
+    sentenceBreak > 0 ? availability.slice(0, sentenceBreak + 1) : availability
+  const availabilityRhythm =
+    sentenceBreak > 0 ? availability.slice(sentenceBreak + 2).trim() : ''
 
   return (
     <section className="chapter cover" id="cover" aria-labelledby="cover-title">
-      <div className="cover__top">
+      <div className="cover__hero">
         <div className="cover__intro">
           <Reveal as="div" block delay={0.05}>
             <p className="label cover__kicker">
@@ -69,17 +83,24 @@ export default function Cover() {
             </p>
           </Reveal>
 
-          <h2 id="cover-title" className="cover__name serif" aria-label={site.profile.name}>
-            <Reveal delay={0.12}>
-              <span className="cover__name-in">{site.profile.name}</span>
-            </Reveal>
+          <h2 id="cover-title" className="cover__name" aria-label={site.profile.name}>
+            <span className="cover__name-lines" aria-hidden="true">
+              {nameWords.map((word, index) => (
+                <Reveal key={`${word}-${index}`} as="span" block delay={0.12 + index * 0.07}>
+                  <span className="cover__name-word">{word}</span>
+                </Reveal>
+              ))}
+            </span>
           </h2>
 
-          <Reveal as="div" block delay={0.2}>
-            <p className="cover__avail">{pick(site.profile.availability.line)}</p>
+          <Reveal as="div" block delay={0.22} className="cover__availability">
+            <p className="cover__avail">{availabilityMain}</p>
+            {availabilityRhythm ? (
+              <p className="cover__rhythm label">{availabilityRhythm}</p>
+            ) : null}
           </Reveal>
 
-          <Reveal delay={0.28}>
+          <Reveal delay={0.3}>
             <a className="rule-link cover__next" href="#statement" onClick={anchorClick('statement')}>
               <span className="swap-rule" aria-hidden="true" />
               <span className="rule-link__label">
@@ -91,8 +112,10 @@ export default function Cover() {
             </a>
           </Reveal>
         </div>
+      </div>
 
-        <div className="cover__readings">
+      <div className="cover__bottom">
+        <div className="cover__strip">
           <dl className="cover__figures" data-color-scramble>
             {site.readings.map((reading, index) => (
               <div
@@ -100,28 +123,31 @@ export default function Cover() {
                 key={pick(reading.label)}
                 style={{ '--d': `${0.18 + index * 0.05}s` } as CSSProperties}
               >
-                <dt className="label">{pick(reading.label)}</dt>
-                <dd>
+                <dt className="label cover__figure-label">{pick(reading.label)}</dt>
+                <dd className="cover__figure-value">
                   <span className="cover__value">{reading.value}</span>
-                  <span className="cover__read-note">{pick(reading.note)}</span>
                 </dd>
               </div>
             ))}
           </dl>
           <p className="cover__date label">{pick(site.readingsSource)}</p>
         </div>
-      </div>
 
-      <h1 className="cover__claim" id="cover-h1" aria-label={claim}>
-        <span className="hero__line" data-scramble="" aria-hidden="true">
-          <HeroWords text={first} startIndex={0} />
-        </span>
-        {second ? (
-          <span className="hero__line cover__claim-serif serif" data-scramble="" aria-hidden="true">
-            <HeroWords text={second} startIndex={firstChars} />
+        <h1 className="cover__claim" id="cover-h1" aria-label={claim}>
+          <span className="hero__line" data-scramble="" aria-hidden="true">
+            <HeroWords text={first} startIndex={0} />
           </span>
-        ) : null}
-      </h1>
+          {second ? (
+            <span
+              className="hero__line cover__claim-serif serif"
+              data-scramble=""
+              aria-hidden="true"
+            >
+              <HeroWords text={second} startIndex={firstChars} />
+            </span>
+          ) : null}
+        </h1>
+      </div>
 
       <ChapterFoot chapter="cover" />
     </section>

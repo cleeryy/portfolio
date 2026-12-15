@@ -14,25 +14,25 @@ import './cursor.css'
    ~9px as a dot and ~8px as a halo.
 
    At rest: an 18px ink dot at 35% opacity. Over an interactive element
-   (links, buttons, tabs, rows), it grows to that element's bounding box
-   (4px pad, size capped) at 12% — a soft halo around the link that springs
-   back to the dot when leaving. On ink chapters (and the ink menu panel) the
-   blob switches to paper; over the paper fiche card inside contact it stays
-   ink. The native cursor is hidden only while the pointer is inside the
-   window: `html.cursor-on` is added on the first move and removed on leave,
-   on blur, on unmount and when motion is reduced.
+   (links, buttons, tabs, rows), it grows to that element's exact bounding
+   box at 12% — no padding, no size cap — so a text link hugs its line box
+   and a button its box. It springs back to the dot when leaving. On ink
+   chapters (and the ink menu panel) the blob switches to paper; over the
+   paper fiche slip inside contact it stays ink. The print clip-path on the
+   slip clips hit-testing too, so only revealed paper reads as light. The native cursor is hidden
+   only while the pointer is inside the window: `html.cursor-on` is added on
+   the first move and removed on leave, on blur, on unmount and when motion
+   is reduced.
 
-   Hit-testing is done with closest() on the event target; scrolling
-   re-evaluates the element under the pointer (including under the menu
-   scrim) and updates the hovered rect, so the halo follows its target.
+   Hit-testing runs elementFromPoint() + closest() on every pointer move and
+   again on scroll/resize while hovering (including under the menu scrim), so
+   the halo always follows the element currently under the pointer instead of
+   a stale hover target.
    ========================================================================== */
 
 const INTERACTIVE =
-  'a, button, [role="button"], [role="tab"], summary, [data-cursor], .menu-button'
+  'a, button, [role="button"], [role="tab"], summary, [data-cursor], .menu-button, label'
 const FINE_QUERY = '(hover: hover) and (pointer: fine)'
-const PAD = 4
-const MAX_W = 520
-const MAX_H = 200
 const SIZE = 18
 const REST_ALPHA = 0.35
 const HALO_ALPHA = 0.12
@@ -41,20 +41,12 @@ const DAMP = 24
 
 type Tone = 'light' | 'dark'
 
-function toneFor(el: Element | null, px: number, py: number): Tone {
+function toneFor(el: Element | null): Tone {
   if (!el) return 'light'
-  // The contact fiche is a paper island inside an ink chapter; while its
-  // circular mask is opening, only the revealed disc is paper.
-  const fiche = el.closest<HTMLElement>('.fiche')
-  if (fiche) {
-    if (!fiche.classList.contains('fiche--mask')) return 'light'
-    const radius = Number.parseFloat(fiche.style.getPropertyValue('--fiche-r'))
-    if (!Number.isFinite(radius)) return 'light'
-    const box = fiche.getBoundingClientRect()
-    const cx = box.left + box.width / 2
-    const cy = box.top + box.height / 2
-    return Math.hypot(px - cx, py - cy) <= radius ? 'light' : 'dark'
-  }
+  // The contact fiche is a paper island inside an ink chapter. Its clip-path
+  // print reveal clips hit-testing as well, so a hit inside .fiche is always
+  // a hit on already printed paper.
+  if (el.closest('.fiche')) return 'light'
   return el.closest('.chapter--ink, .panel, .skip-link, .header[data-tone="dark"]')
     ? 'dark'
     : 'light'
@@ -65,7 +57,7 @@ function interactiveFor(el: Element | null): Element | null {
   const target = el.closest(INTERACTIVE)
   if (!target) return null
   if (target.matches('[disabled], [aria-disabled="true"]')) return null
-  if (target.closest('[inert]')) return null
+  if (target.closest('[inert], [hidden], [aria-hidden="true"]')) return null
   return target
 }
 
@@ -108,14 +100,11 @@ export default function Cursor() {
       if (hovered && hovered.isConnected) {
         const r = hovered.getBoundingClientRect()
         if (r.width > 0 && r.height > 0) {
-          const fullW = r.width + PAD * 2
-          const fullH = r.height + PAD * 2
-          const w = Math.min(MAX_W, fullW)
-          const h = Math.min(MAX_H, fullH)
-          tgt[0] = r.left + (r.width - (w - PAD * 2)) / 2 - PAD
-          tgt[1] = r.top + (r.height - (h - PAD * 2)) / 2 - PAD
-          tgt[2] = w
-          tgt[3] = h
+          // Exact box of the interactive element: no padding, no cap.
+          tgt[0] = r.left
+          tgt[1] = r.top
+          tgt[2] = r.width
+          tgt[3] = r.height
           tgt[4] = HALO_ALPHA
           tgt[5] = 8
           return
@@ -140,7 +129,7 @@ export default function Cursor() {
         hovered = next
         settled = false
       }
-      setTone(forcedTone ?? toneFor(under, pointerX, pointerY))
+      setTone(forcedTone ?? toneFor(under))
     }
 
     /**
@@ -162,15 +151,18 @@ export default function Cursor() {
       el.style.opacity = cur[4].toFixed(3)
     }
 
-    const stackUnderPointer = (): { under: Element | null; overScrim: boolean } => {
-      const stack = document
-        .elementsFromPoint(pointerX, pointerY)
-        .filter((node) => !node.closest('.cursor'))
-      const top = stack[0] ?? null
-      if (top && top.closest('.menu-scrim')) {
-        return { under: null as Element | null, overScrim: true }
+    /**
+     * Hit-test the current pointer position with elementFromPoint. Called on
+     * every pointer move and on scroll/resize while a pointer is inside, so
+     * the hovered target can never be a stale element from an earlier event.
+     */
+    const refreshHit = () => {
+      const hit = document.elementFromPoint(pointerX, pointerY)
+      if (hit && hit.closest('.menu-scrim')) {
+        inspect(null, false, sheetTone())
+        return
       }
-      return { under: top, overScrim: false }
+      inspect(hit, true)
     }
 
     const tick = (_time: number, deltaTime: number) => {
@@ -179,8 +171,7 @@ export default function Cursor() {
 
       if (dirtyHit) {
         dirtyHit = false
-        const { under, overScrim } = stackUnderPointer()
-        inspect(under, !overScrim, overScrim ? sheetTone() : undefined)
+        refreshHit()
         measure()
       }
 
@@ -231,10 +222,9 @@ export default function Cursor() {
         paint()
       }
 
-      const target = event.target instanceof Element ? event.target : null
-      const overScrim = Boolean(target && target.closest('.menu-scrim'))
-      const under = overScrim ? null : target
-      inspect(under, !overScrim, overScrim ? sheetTone() : undefined)
+      // Always resolve the target from the point under the pointer, never
+      // from a previous hover or an event target that may be a child wrapper.
+      refreshHit()
       measure()
       settled = false
     }

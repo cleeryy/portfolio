@@ -124,18 +124,8 @@
 }
 
 .svc-preview__tile {
-  display: inline-flex;
-  flex: none;
+  --icon-size: 1.5rem;
   align-self: center;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  background: var(--glyph, var(--blue));
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1;
 }
 
 .svc-preview__name {
@@ -364,17 +354,7 @@
 }
 
 .svc-card__tile {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  background: var(--glyph, var(--blue));
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  line-height: 1;
+  --icon-size: 1.75rem;
 }
 
 .svc-card__body {

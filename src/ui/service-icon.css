@@ -1,0 +1,33 @@
+/* ============================================================================
+   service-icon.css — mask icon / monogram tile (v19)
+   ========================================================================== */
+
+.service-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-size, 22px);
+  height: var(--icon-size, 22px);
+  line-height: 0;
+  background: var(--icon-bg, transparent);
+  color: var(--icon-fg, currentColor);
+  overflow: hidden;
+}
+
+.service-icon__mask {
+  display: block;
+  width: 72%;
+  height: 72%;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.service-icon__mono {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: calc(var(--icon-size, 22px) * 0.4);
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
