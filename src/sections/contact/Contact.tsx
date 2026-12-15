@@ -390,7 +390,7 @@ export default function Contact() {
           </aside>
         </div>
 
-        <ChapterFoot chapter="contact" credit />
+        <ChapterFoot chapter="contact" credit legal />
       </div>
     </section>
   )
