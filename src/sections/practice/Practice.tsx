@@ -165,7 +165,7 @@ export default function Practice() {
         </section>
       </div>
 
-      <ChapterFoot chapter="practice" source={pick(site.practice.source)} />
+      <ChapterFoot chapter="practice" />
     </section>
   )
 }

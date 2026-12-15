@@ -1,15 +1,39 @@
 /* ============================================================================
-   statement.css — chapter 02, the manifesto on paper
+   statement.css — chapter 02, the manifesto on paper (v16 scrub test)
+   ----------------------------------------------------------------------------
+   Desktop/tablet: a tall section (260vh / 220vh) with a sticky 100svh block
+   centred; the footer stays at the bottom of the sticky block. Mobile: 200vh
+   with a compact padded block, and `statement--flow` drops the sticky when the
+   content cannot fit the viewport (the section then scrolls naturally).
+
+   Words start hidden; GSAP's scrubbed timeline sets their from/to states in a
+   layout effect. Reduced motion (media or stored override) returns the
+   section to normal flow and paints every word + sticker at its final state.
    ========================================================================== */
 
 .statement {
+  position: relative;
+  height: 260vh;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  --focus-ring: var(--blue);
+}
+
+.statement__sticky {
+  position: sticky;
+  top: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 100svh;
-  padding-top: 168px;
-  padding-bottom: 108px;
-  background: transparent;
+  height: 100vh;
+  height: 100svh;
+  padding: 168px var(--grid-margin) 108px;
+}
+
+.statement__inner {
+  width: 100%;
 }
 
 .statement__head {
@@ -76,18 +100,12 @@
   margin-block-end: -0.12em;
 }
 
+/* The scrubbed words start hidden; GSAP writes their transforms inline. */
 .statement__word-in {
   display: inline-block;
   opacity: 0;
-  transform: translateY(115%);
-  transition:
-    transform var(--duration-reveal) var(--ease-out) calc(var(--i, 0) * 18ms),
-    opacity var(--duration-reveal) var(--ease-out) calc(var(--i, 0) * 18ms);
-}
-
-.is-arrived .statement__word-in {
-  opacity: 1;
-  transform: none;
+  transform-origin: 50% 60%;
+  will-change: transform, opacity;
 }
 
 .statement__word--strong .statement__word-in {
@@ -135,9 +153,28 @@
   color: var(--ink);
 }
 
+/* Flow fallback (mobile) — no sticky, natural height, same scrub map. */
+.statement--flow {
+  height: auto;
+}
+
+.statement--flow .statement__sticky {
+  position: relative;
+  top: auto;
+  height: auto;
+  min-height: 0;
+  padding-top: 150px;
+  padding-bottom: 96px;
+  justify-content: flex-start;
+}
+
 @media (max-width: 1024px) {
   .statement {
-    padding-top: 150px;
+    height: 220vh;
+  }
+
+  .statement__sticky {
+    padding: 150px var(--grid-margin) 96px;
   }
 
   .statement__text {
@@ -147,38 +184,66 @@
 
 @media (max-width: 767px) {
   .statement {
-    justify-content: flex-start;
-    min-height: 100svh;
-    padding-top: 182px;
-    padding-bottom: 96px;
+    height: 200vh;
+  }
+
+  .statement__sticky {
+    padding: 138px var(--grid-margin) 62px;
   }
 
   .statement__head {
-    margin-bottom: 2rem;
+    margin-bottom: 14px;
     gap: 0.35rem 1rem;
   }
 
   .statement__intro-label {
-    margin-left: 0;
+    margin-left: auto;
   }
 
   .statement__text {
-    font-size: clamp(2.05rem, 9.2vw, 2.45rem);
-    line-height: 1.07;
+    font-size: clamp(1.75rem, 8.2vw, 2rem);
+    line-height: 1.05;
     letter-spacing: -0.038em;
   }
 }
 
+/* Reduced motion: normal document flow, final paragraph, no transforms. */
 @media (prefers-reduced-motion: reduce) {
+  .statement {
+    height: auto;
+    min-height: 0;
+  }
+
+  .statement__sticky {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 100svh;
+    padding: 168px var(--grid-margin) 108px;
+    justify-content: center;
+  }
+
   .statement__word-in {
-    opacity: 1;
-    transform: none;
-    transition: none;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
+html[data-motion='reduced'] .statement {
+  height: auto;
+  min-height: 0;
+}
+
+html[data-motion='reduced'] .statement__sticky {
+  position: relative;
+  top: auto;
+  height: auto;
+  min-height: 100svh;
+  padding: 168px var(--grid-margin) 108px;
+  justify-content: center;
+}
+
 html[data-motion='reduced'] .statement__word-in {
-  opacity: 1;
-  transform: none;
-  transition: none;
+  opacity: 1 !important;
+  transform: none !important;
 }

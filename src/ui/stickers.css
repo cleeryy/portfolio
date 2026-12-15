@@ -1,0 +1,41 @@
+/* ============================================================================
+   stickers.css — inline cutout marks in the statement paragraph
+   ----------------------------------------------------------------------------
+   Each sticker is an inline-block with its box reserved from first paint
+   (width/height in em), so the pop never changes layout. GSAP only animates
+   the host <span> (opacity + transform); the slight tilt lives inside the SVG.
+   ========================================================================== */
+
+.sticker {
+  display: inline-block;
+  width: var(--sticker-size, 0.94em);
+  height: var(--sticker-size, 0.94em);
+  margin-inline: 0.02em;
+  vertical-align: -0.09em;
+  line-height: 0;
+  opacity: 0;
+  transform-origin: 50% 62%;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+.sticker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+html[data-motion='reduced'] .sticker {
+  opacity: 1 !important;
+  transform: none !important;
+}

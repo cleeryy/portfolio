@@ -321,7 +321,7 @@ export default function Services() {
         ) : null}
       </div>
 
-      <ChapterFoot chapter="services" source={pick(site.services.source)} />
+      <ChapterFoot chapter="services" />
     </section>
   )
 }

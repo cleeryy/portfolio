@@ -4,6 +4,7 @@ import Header from './chrome/Header'
 import MenuPanel from './chrome/MenuPanel'
 import SiteLoader from './chrome/SiteLoader'
 import PageFx from './chrome/PageFx'
+import Cursor from './chrome/Cursor'
 import { useLang } from './lib/i18n'
 import { initMotionSystem } from './lib/reveal'
 import { anchorClick, initAnchorHash, scrollToAnchor } from './lib/anchors'
@@ -191,6 +192,7 @@ export default function App() {
           </div>
         </div>
       </div>
+      <Cursor />
     </>
   )
 }

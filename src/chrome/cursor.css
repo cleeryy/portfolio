@@ -1,0 +1,50 @@
+/* ============================================================================
+   cursor.css — custom blob cursor (fine pointers, motion allowed)
+   ----------------------------------------------------------------------------
+   The native cursor is hidden only while <html> carries `cursor-on` (added on
+   the first pointer move, removed when the pointer leaves the window, on blur,
+   on unmount and under reduced motion). The blob is 18×18 local pixels; JS
+   drives transform (translate3d + scale), border-radius and opacity from the
+   GSAP ticker. Tone: ink on paper, paper on ink chapters / the ink panel.
+   ========================================================================== */
+
+html.cursor-on,
+html.cursor-on * {
+  cursor: none !important;
+}
+
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 140;
+  transform-origin: 0 0;
+  will-change: transform, opacity, border-radius;
+  transition: background-color 0.16s var(--ease-out);
+}
+
+.cursor[data-tone='dark'] {
+  background: var(--paper);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    display: none;
+  }
+}
+
+html[data-motion='reduced'] .cursor {
+  display: none;
+}

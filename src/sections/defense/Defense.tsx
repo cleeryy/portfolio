@@ -128,7 +128,7 @@ export default function Defense() {
         </div>
       </div>
 
-      <ChapterFoot chapter="defense" source={pick(site.defense.source)} />
+      <ChapterFoot chapter="defense" />
     </section>
   )
 }

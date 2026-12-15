@@ -236,7 +236,7 @@ export default function Lab() {
         </span>
       </div>
 
-      <ChapterFoot chapter="lab" source={pick(site.lab.source)} />
+      <ChapterFoot chapter="lab" />
     </section>
   )
 }

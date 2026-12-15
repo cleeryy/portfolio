@@ -7,8 +7,23 @@
    ========================================================================== */
 
 .contact {
-  padding-bottom: 130px;
+  position: relative;
+  height: calc(100vh + 640px);
+  height: calc(100svh + 640px);
+  min-height: 0;
+  padding: 0;
   overflow: clip;
+}
+
+.contact__sticky {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100vh;
+  height: 100svh;
+  padding: 132px var(--grid-margin) 56px;
 }
 
 .contact__grid {
@@ -189,6 +204,11 @@
   will-change: transform;
 }
 
+/* v17: circular reveal at the card centre (JS drives --fiche-r). */
+.fiche--mask {
+  clip-path: circle(var(--fiche-r, 0px) at 50% 50%);
+}
+
 .fiche__head {
   display: flex;
   justify-content: space-between;
@@ -316,6 +336,19 @@
 }
 
 @media (max-width: 767px) {
+  .contact {
+    height: auto;
+  }
+
+  .contact__sticky {
+    position: relative;
+    top: auto;
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding: 138px var(--grid-margin) 88px;
+  }
+
   .contact__grid {
     grid-template-columns: minmax(0, 1fr);
     margin-top: 1.5rem;
@@ -344,6 +377,21 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .contact {
+    height: auto;
+  }
+
+  .contact__sticky {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .fiche--mask {
+    clip-path: none !important;
+  }
+
   .contact__email,
   .copy__btn,
   .contact__link,
@@ -359,4 +407,19 @@ html[data-motion='reduced'] .contact__link,
 html[data-motion='reduced'] .contact__link .arrow,
 html[data-motion='reduced'] .contact__knot {
   transition: none;
+}
+
+html[data-motion='reduced'] .contact {
+  height: auto;
+}
+
+html[data-motion='reduced'] .contact__sticky {
+  position: relative;
+  top: auto;
+  height: auto;
+  min-height: 100svh;
+}
+
+html[data-motion='reduced'] .fiche--mask {
+  clip-path: none !important;
 }

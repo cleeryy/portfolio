@@ -225,7 +225,7 @@ export default function Work() {
 
       <RepoAnnex rows={ANNEX_ROWS} matchSlug={matchSlug} />
 
-      <ChapterFoot chapter="work" source={pick(site.work.source)} />
+      <ChapterFoot chapter="work" />
     </section>
   )
 }
