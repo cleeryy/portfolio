@@ -263,9 +263,9 @@ const availability: { start: Bi; place: Bi; rhythm: Bi } = {
 }
 
 const availabilityLine: Bi = {
-  en: `Cybersecurity alternance — ${availability.start.en} — ${availability.place.en} — ${availability.rhythm.en}.`,
+  en: `Cybersecurity alternance in ${availability.place.en}, from ${availability.start.en}. ${availability.rhythm.en}.`,
   fr: fr(
-    `Alternance cyber — ${availability.start.fr} — ${availability.place.fr} — ${availability.rhythm.fr}.`,
+    `Alternance cyber à ${availability.place.fr}, dès ${availability.start.fr}. ${availability.rhythm.fr}.`,
   ),
 }
 
@@ -293,8 +293,8 @@ const links: SiteLink[] = [
     label: 'tryhackme',
     href: contactFacts.thm,
     note: {
-      en: `top ${thm.percent}% — read ${rankOn}`,
-      fr: fr(`top ${thm.percent}\u00a0% — relevé le ${rankOn}`),
+      en: `top ${thm.percent}%, read ${rankOn}`,
+      fr: fr(`top ${thm.percent}\u00a0%, relevé le ${rankOn}`),
     },
   },
   {
@@ -336,9 +336,9 @@ const readings: SiteReading[] = [
 
 /* The manifesto: one token per reveal unit, FR and EN kept on the same token
    grid so a `strong`/`tone` mark lands on the same word in both languages. */
-const statementEn = `${counts.nodes} second-hand servers in a flat. ${counts.guests} guests, ${counts.services} services: my photos, my films, my files, my code, my mail. ${counts.segments} segments, one firewall, one SSH door, everything else closed. I watch it with a SIEM, I back it up every night, I restore to check. Otherwise, I still learn how to break — TryHackMe, CTF, writeups.`
+const statementEn = `${counts.nodes} second-hand servers in a flat. ${counts.guests} guests, ${counts.services} services: my photos, my films, my files, my code, my mail. ${counts.segments} segments, one firewall, one SSH door, everything else closed. I watch it with a SIEM, I back it up every night, I restore to check. Otherwise, I still learn how to break · TryHackMe, CTF, writeups.`
 const statementFr = fr(
-  `${counts.nodes} serveurs d’occasion dans un appartement. ${counts.guests} invités, ${counts.services} services, mes photos, mes films, mes fichiers, mon code, mon mail. ${counts.segments} segments, un pare-feu, une porte SSH, tout est fermé. Je le surveille avec un SIEM, je le sauvegarde chaque nuit, je le restaure pour vérifier. Le reste du temps, j’apprends à casser — TryHackMe, CTF, writeups.`,
+  `${counts.nodes} serveurs d’occasion dans un appartement. ${counts.guests} invités, ${counts.services} services, mes photos, mes films, mes fichiers, mon code, mon mail. ${counts.segments} segments, un pare-feu, une porte SSH, tout est fermé. Je le surveille avec un SIEM, je le sauvegarde chaque nuit, je le restaure pour vérifier. Le reste du temps, j’apprends à casser · TryHackMe, CTF, writeups.`,
 )
 
 const statementMarks: Record<number, { strong?: boolean; tone?: StatementTone }> = {

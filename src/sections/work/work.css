@@ -1,22 +1,161 @@
 /* ============================================================================
-   work.css — chapter 06: Work-index stage as ARIA tabs + annex
+   work.css — chapter 06: the library list (v18) + the 20-repo annex
+   ----------------------------------------------------------------------------
+   Desktop/tablet: 370svh track + 100svh sticky stage. Left: ruler, four giant
+   project buttons, steps of opacity, arrow gutter, 40px active indent.
+   Right: 330×420 ProjectSeal cover + stacked panels (only the active one is
+   visible / in the a11y tree). Mobile: v15 horizontal snap deck.
    ========================================================================== */
 
 .work {
-  padding-bottom: 116px;
+  position: relative;
+  padding: 0 0 116px;
 }
 
-.work__stage {
+.work .chapter__head {
+  padding: 150px var(--grid-margin) 30px;
+}
+
+/* Scroll track + sticky stage */
+.work__track {
+  position: relative;
+  height: 370vh;
+  height: 370svh;
+}
+
+.work__sticky {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100vh;
+  height: 100svh;
+  padding: 108px var(--grid-margin) 26px;
+}
+
+.work__library {
   display: grid;
   grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
   column-gap: var(--grid-gutter);
   align-items: start;
-  row-gap: 2rem;
-  margin-top: 36px;
+}
+
+/* Left column: ruler + list */
+.work__list-wrap {
+  grid-column: 1 / 6;
+  display: flex;
+  align-items: stretch;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.work__ruler {
+  flex: none;
+  width: 11px;
+  align-self: stretch;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      var(--ink-65) 0 1px,
+      transparent 1px 44px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      var(--ink-45) 0 1px,
+      transparent 1px 8px
+    );
+  background-size:
+    11px 44px,
+    5px 8px;
+  background-position:
+    left top,
+    left top;
+  background-repeat: repeat-y, repeat-y;
+  opacity: 0.85;
+}
+
+.work__list {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: clamp(2.5rem, 5.4vw, 6rem);
+  --row-h: clamp(90px, 9.8vh, 108px);
+}
+
+.work__arrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  height: var(--row-h);
+  font-size: 0.5em;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(calc(var(--work-active, 0) * var(--row-h)));
+  transition:
+    transform 0.55s var(--ease-bounce),
+    opacity 0.4s var(--ease-out);
+}
+
+.is-arrived .work__arrow {
+  opacity: 1;
+}
+
+.work-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--row-h);
+  padding: 0;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: var(--weight-sans);
+  font-size: inherit;
+  line-height: 0.94;
+  letter-spacing: var(--tracking-index);
+  text-align: left;
+  color: var(--ink);
+  transition: opacity 0.5s var(--ease-out);
+}
+
+.work-row__inner {
+  display: inline-block;
+  transform: translateX(0);
+  transition: transform 0.5s var(--ease-out);
+  will-change: transform;
+}
+
+.work-row[aria-current='true'] .work-row__inner {
+  transform: translateX(40px);
+}
+
+.work-row__label {
+  display: block;
+  white-space: nowrap;
+}
+
+.work-row:focus-visible {
+  opacity: 1 !important;
+  outline-offset: 4px;
+}
+
+/* Right column: cover + stacked panels */
+.work__view {
+  grid-column: 6 / 13;
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  column-gap: 1.75rem;
+  align-items: start;
+  min-width: 0;
 }
 
 .work__cover-col {
-  grid-column: 1 / 4;
+  min-width: 0;
 }
 
 .work__counter {
@@ -76,13 +215,109 @@
   opacity: 1;
 }
 
-.work__main-col {
-  grid-column: 4 / 13;
-  padding-left: 1.875rem;
+.work__panels {
+  display: grid;
   min-width: 0;
 }
 
-/* Tabs */
+.work-panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+  max-width: 44rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--ink-rule);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition:
+    opacity 0.454s var(--ease-out),
+    transform 0.454s var(--ease-out),
+    visibility 0s 0.454s;
+}
+
+.work-panel.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.454s var(--ease-out),
+    transform 0.454s var(--ease-out),
+    visibility 0s;
+}
+
+/* Panel content (shared with the mobile deck) */
+.work__claim {
+  margin: 0 0 0.75rem;
+  font-size: var(--text-intro);
+  line-height: var(--leading-base);
+  letter-spacing: var(--tracking-intro);
+  color: var(--ink);
+  max-width: 42ch;
+}
+
+.work__proof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--ink-line);
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+}
+
+.work__proof .label {
+  opacity: 0.65;
+}
+
+.work__proof-text {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.work__did {
+  margin-bottom: 1.1rem;
+}
+
+.work__did-label {
+  margin: 0 0 0.35rem;
+  opacity: 0.65;
+}
+
+.work__did-list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1rem;
+  list-style: disc;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink-65);
+  max-width: 56ch;
+}
+
+.work__did-list li::marker {
+  color: var(--ink-45);
+}
+
+.work__meta {
+  --pairs-label: 5.5rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--ink-line);
+  max-width: 34rem;
+}
+
+.work__repo {
+  margin-top: 1rem;
+  width: min(20rem, 100%);
+}
+
+/* Mobile deck (hidden on desktop) */
+.work__deck {
+  display: none;
+}
+
 .work__tabs {
   display: flex;
   flex-direction: column;
@@ -173,73 +408,6 @@
     opacity: 0;
     transform: translateY(8px);
   }
-}
-
-.work__claim {
-  margin: 0 0 0.75rem;
-  font-size: var(--text-intro);
-  line-height: var(--leading-base);
-  letter-spacing: var(--tracking-intro);
-  color: var(--ink);
-  max-width: 42ch;
-}
-
-.work__proof {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 0.6rem;
-  margin: 0 0 1rem;
-  padding-bottom: 0.55rem;
-  border-bottom: 1px solid var(--ink-line);
-  font-size: var(--text-label);
-  line-height: var(--leading-base);
-}
-
-.work__proof .label {
-  opacity: 0.65;
-}
-
-.work__proof-text {
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.work__did {
-  margin-bottom: 1.1rem;
-}
-
-.work__did-label {
-  margin: 0 0 0.35rem;
-  opacity: 0.65;
-}
-
-.work__did-list {
-  display: grid;
-  gap: 0.25rem;
-  margin: 0;
-  padding-left: 1rem;
-  list-style: disc;
-  font-size: var(--text-label);
-  line-height: var(--leading-base);
-  color: var(--ink-65);
-  max-width: 56ch;
-}
-
-.work__did-list li::marker {
-  color: var(--ink-45);
-}
-
-.work__meta {
-  --pairs-label: 5.5rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--ink-line);
-  max-width: 34rem;
-}
-
-.work__repo {
-  margin-top: 1rem;
-  width: min(20rem, 100%);
 }
 
 /* Annex */
@@ -347,31 +515,61 @@
   max-width: 56ch;
 }
 
-@media (max-width: 1024px) {
-  .work__cover-col {
-    grid-column: 1 / 5;
+/* Tablet / medium: cover goes above the panel so the stage fits 100svh. */
+@media (max-width: 1279px) {
+  .work__view {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1rem;
   }
 
-  .work__main-col {
-    grid-column: 5 / 13;
-    padding-left: 0.75rem;
+  .work__cover {
+    max-width: 280px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .work__sticky {
+    padding: 140px var(--grid-margin) 16px;
+  }
+
+  .work__list-wrap {
+    gap: 0.6rem;
+  }
+
+  .work__ruler {
+    width: 9px;
+  }
+
+  .work__list {
+    font-size: clamp(3.05rem, 5.4vw, 3.6rem);
+    --row-h: clamp(84px, 9.4vh, 98px);
+  }
+
+  .work__cover {
+    max-width: 250px;
   }
 }
 
 @media (max-width: 767px) {
-  .work__stage {
-    grid-template-columns: minmax(0, 1fr);
-    margin-top: 1.25rem;
-    row-gap: 0;
+  .work {
+    padding-bottom: 88px;
   }
 
-  .work__cover-col {
+  .work .chapter__head {
+    padding: 138px var(--grid-margin) 0;
+  }
+
+  .work__track {
     display: none;
   }
 
-  .work__main-col {
-    grid-column: 1;
-    padding-left: 0;
+  .work__deck {
+    display: block;
+    margin-top: 1.25rem;
+  }
+
+  .work__view {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* Mobile: the tablist is the horizontal snap deck */
@@ -404,12 +602,11 @@
   }
 
   .work-tab__thumb {
-    display: block;
+    display: flex;
     grid-column: 1 / -1;
     grid-row: 1;
     aspect-ratio: 330 / 300;
     width: 100%;
-    display: flex;
     align-items: center;
     justify-content: center;
     background: var(--natural-bg);
@@ -472,32 +669,63 @@
   }
 }
 
+/* Reduced motion: no sticky, no scrub, no spring — static list + panel. */
 @media (prefers-reduced-motion: reduce) {
-  .work__cover,
-  .work__panel {
-    animation: none;
+  .work__track {
+    height: auto;
   }
 
+  .work__sticky {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 0;
+    padding: 0 var(--grid-margin);
+    justify-content: flex-start;
+  }
+
+  .work__arrow,
+  .work-row,
+  .work-row__inner,
+  .work-panel,
+  .work__cover,
+  .work__panel,
   .work-tab__glyph,
   .annex__sq {
-    transition: none;
+    transition: none !important;
+    animation: none !important;
   }
 
   .work-tab.is-active .work-tab__sub {
-    animation: none;
+    animation: none !important;
   }
 }
 
-html[data-motion='reduced'] .work__cover,
-html[data-motion='reduced'] .work__panel {
-  animation: none;
+html[data-motion='reduced'] .work__track {
+  height: auto;
 }
 
+html[data-motion='reduced'] .work__sticky {
+  position: relative;
+  top: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0 var(--grid-margin);
+  justify-content: flex-start;
+}
+
+html[data-motion='reduced'] .work__arrow,
+html[data-motion='reduced'] .work-row,
+html[data-motion='reduced'] .work-row__inner,
+html[data-motion='reduced'] .work-panel,
+html[data-motion='reduced'] .work__cover,
+html[data-motion='reduced'] .work__panel,
 html[data-motion='reduced'] .work-tab__glyph,
 html[data-motion='reduced'] .annex__sq {
-  transition: none;
+  transition: none !important;
+  animation: none !important;
 }
 
 html[data-motion='reduced'] .work-tab.is-active .work-tab__sub {
-  animation: none;
+  animation: none !important;
 }

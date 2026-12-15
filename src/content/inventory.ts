@@ -285,8 +285,8 @@ const segmentRows: Segment[] = [
     services: 2,
     exposed: false,
     role: {
-      en: 'Hypervisor management, the NAS and the firewall WAN — flat by choice.',
-      fr: fr('Gestion des hyperviseurs, NAS et WAN du pare-feu — à plat par choix.'),
+      en: 'Hypervisor management, the NAS and the firewall WAN, flat by choice.',
+      fr: fr('Gestion des hyperviseurs, NAS et WAN du pare-feu, à plat par choix.'),
     },
   },
   {
@@ -414,8 +414,8 @@ const writeupRows: Writeup[] = [
   {
     title: 'lemon industries',
     subject: {
-      en: 'SSTI in a WordPress plugin — CVE-2024-6386 — with the quote filter bypassed.',
-      fr: fr('SSTI dans un plugin WordPress — CVE-2024-6386 — avec le filtre de quotes contourné.'),
+      en: 'SSTI in a WordPress plugin (CVE-2024-6386), with the quote filter bypassed.',
+      fr: fr('SSTI dans un plugin WordPress (CVE-2024-6386), avec le filtre de quotes contourné.'),
     },
     href: 'https://blog.cleeryy.cloud/writeups/cbc2025/lemon-industries/',
     event: 'cbc-2025',
@@ -492,8 +492,8 @@ const projectRows: Project[] = [
     year: '2026',
     status: { en: 'in progress', fr: 'en cours' },
     claim: {
-      en: 'A self-hosted game library that opens the port itself — and closes it if the check fails.',
-      fr: fr('Une bibliothèque de jeux auto-hébergée qui ouvre le port elle-même — et le referme si la vérification échoue.'),
+      en: 'A self-hosted game library that opens the port itself, and closes it if the check fails.',
+      fr: fr('Une bibliothèque de jeux auto-hébergée qui ouvre le port elle-même, et le referme si la vérification échoue.'),
     },
     proofLine: {
       en: 'port mapping verified, rollback on failure',
@@ -544,8 +544,8 @@ const projectRows: Project[] = [
     stack: ['Rust', 'axum', 'Docker'],
     href: 'https://github.com/cleeryy/fleett',
     license: {
-      en: 'no LICENSE file — not open source',
-      fr: fr('pas de fichier LICENSE — pas open source'),
+      en: 'no LICENSE file, not open source',
+      fr: fr('pas de fichier LICENSE, pas open source'),
     },
     release: { version: 'v0.8.3', date: '27/11/2026', commits: 151 },
   },
@@ -860,8 +860,8 @@ export const inventory: Inventory = {
       writeups: writeupRows,
       cpts: {
         status: {
-          en: 'in progress — exam not taken',
-          fr: fr('en cours — examen pas passé'),
+          en: 'in progress, exam not taken',
+          fr: fr('en cours, examen pas passé'),
         },
         href: 'https://academy.hackthebox.com/',
       },

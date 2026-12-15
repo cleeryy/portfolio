@@ -18,7 +18,10 @@ import { fr } from '../lib/typo'
      the old proxy waiting to be removed (`nginx-proxy`), the inventory page
      (`test-systems`) and the spare Docker host (`alpine-docker`);
    - there is no address, no port and no hostname here. `inventory.ts` derives
-     its service count from this list, so the cover and the grid cannot drift.
+     its service count from this list, so the cover and the grid cannot drift;
+   - `icon` is a single-colour SVG mask under `public/icons`, sourced from
+     selfh.st/icons and reduced to pure alpha (no fixed colour). `null` means
+     the interface falls back to the monogram tile; the name always stays.
 
    The eight services worth naming first (photos, personal cloud, single sign-on,
    admin door, SIEM, code forge, backups, AI) are exported as `spotlight`, in
@@ -45,6 +48,8 @@ export type Service = {
   line: Bi
   /** True when a public name exists (usually behind single sign-on). */
   exposed: boolean
+  /** Path to a monochrome SVG mask, or null for the monogram fallback. */
+  icon: string | null
 }
 
 const groupRows: Omit<ServiceGroup, 'count'>[] = [
@@ -117,6 +122,7 @@ export const services: Service[] = [
       fr: fr('Sauvegarde et affiche les photos de famille sur ses propres disques.'),
     },
     exposed: true,
+    icon: '/icons/immich.svg',
   },
   {
     id: 'jellyfin',
@@ -127,6 +133,7 @@ export const services: Service[] = [
       fr: fr('Le cinéma maison\u00a0: films et séries sur tous les écrans.'),
     },
     exposed: true,
+    icon: '/icons/jellyfin.svg',
   },
   {
     id: 'servarr',
@@ -137,6 +144,7 @@ export const services: Service[] = [
       fr: fr('Cherche, télécharge et range automatiquement films et séries.'),
     },
     exposed: true,
+    icon: '/icons/servarr.svg',
   },
   {
     id: 'qbittorrent',
@@ -147,6 +155,7 @@ export const services: Service[] = [
       fr: fr('Télécharge via un tunnel chiffré qui masque la connexion.'),
     },
     exposed: true,
+    icon: '/icons/qbittorrent.svg',
   },
   {
     id: 'gamevault',
@@ -157,6 +166,7 @@ export const services: Service[] = [
       fr: fr('Bibliothèque de jeux vidéo, exclue des sauvegardes.'),
     },
     exposed: true,
+    icon: null,
   },
   {
     id: 'discopanel',
@@ -167,6 +177,7 @@ export const services: Service[] = [
       fr: fr('Panneau web pour créer et gérer des serveurs de jeu.'),
     },
     exposed: true,
+    icon: '/icons/discopanel.svg',
   },
 
   /* files */
@@ -179,6 +190,7 @@ export const services: Service[] = [
       fr: fr('Le nuage personnel\u00a0: fichiers, calendrier, contacts, documents.'),
     },
     exposed: true,
+    icon: '/icons/nextcloud.svg',
   },
   {
     id: 'affine',
@@ -189,6 +201,7 @@ export const services: Service[] = [
       fr: fr('Espace de travail partagé\u00a0: notes, documents, tableaux blancs.'),
     },
     exposed: true,
+    icon: '/icons/affine.svg',
   },
   {
     id: 'sure',
@@ -199,6 +212,7 @@ export const services: Service[] = [
       fr: fr('Suit les comptes bancaires, le budget et l’épargne.'),
     },
     exposed: true,
+    icon: '/icons/sure.svg',
   },
   {
     id: 'rustypaste',
@@ -209,6 +223,7 @@ export const services: Service[] = [
       fr: fr('Colle un texte ou un fichier et renvoie un lien à partager.'),
     },
     exposed: true,
+    icon: null,
   },
   {
     id: 'bentopdf',
@@ -219,6 +234,7 @@ export const services: Service[] = [
       fr: fr('Boîte à outils PDF dans le navigateur\u00a0: fusionner, découper, compresser.'),
     },
     exposed: true,
+    icon: '/icons/bentopdf.svg',
   },
   {
     id: 'searxng',
@@ -229,6 +245,7 @@ export const services: Service[] = [
       fr: fr('Moteur de recherche privé qui mélange plusieurs sources.'),
     },
     exposed: true,
+    icon: '/icons/searxng.svg',
   },
   {
     id: 'webapps',
@@ -239,6 +256,7 @@ export const services: Service[] = [
       fr: fr('Petites applications et notifications push.'),
     },
     exposed: true,
+    icon: '/icons/webapps.svg',
   },
   {
     id: 'dynacat',
@@ -249,6 +267,7 @@ export const services: Service[] = [
       fr: fr('Page d’accueil avec un raccourci vers chaque service.'),
     },
     exposed: true,
+    icon: '/icons/dynacat.svg',
   },
   {
     id: 'umami',
@@ -259,6 +278,7 @@ export const services: Service[] = [
       fr: fr('Compte les visites des sites sans cookies, données gardées ici.'),
     },
     exposed: true,
+    icon: '/icons/umami.svg',
   },
 
   /* dev */
@@ -271,6 +291,7 @@ export const services: Service[] = [
       fr: fr('Forge privée\u00a0: code source et tests automatiques.'),
     },
     exposed: true,
+    icon: '/icons/forgejo.svg',
   },
   {
     id: 'postgresql',
@@ -281,6 +302,7 @@ export const services: Service[] = [
       fr: fr('Base de données de la forge.'),
     },
     exposed: false,
+    icon: '/icons/postgresql.svg',
   },
   {
     id: 'code',
@@ -291,6 +313,7 @@ export const services: Service[] = [
       fr: fr('Poste de développement dans le navigateur, protégé par mot de passe.'),
     },
     exposed: true,
+    icon: '/icons/code.svg',
   },
   {
     id: 'fumadocs',
@@ -301,6 +324,7 @@ export const services: Service[] = [
       fr: fr('Documentation technique du homelab, seulement de l’intérieur.'),
     },
     exposed: false,
+    icon: null,
   },
   {
     id: 'supabase',
@@ -311,6 +335,7 @@ export const services: Service[] = [
       fr: fr('Brique de création d’applis\u00a0: base, comptes, fichiers.'),
     },
     exposed: true,
+    icon: '/icons/supabase.svg',
   },
   {
     id: 'n8n',
@@ -321,6 +346,7 @@ export const services: Service[] = [
       fr: fr('Automatisations qui relient les services entre eux.'),
     },
     exposed: true,
+    icon: '/icons/n8n.svg',
   },
   {
     id: 'openwebui',
@@ -331,6 +357,7 @@ export const services: Service[] = [
       fr: fr('Interface unique pour interroger plusieurs modèles d’IA.'),
     },
     exposed: true,
+    icon: '/icons/openwebui.svg',
   },
 
   /* access */
@@ -343,6 +370,7 @@ export const services: Service[] = [
       fr: fr('Connexion unique\u00a0: un seul mot de passe pour tous les services protégés.'),
     },
     exposed: true,
+    icon: '/icons/authentik.svg',
   },
   {
     id: 'warpgate',
@@ -353,6 +381,7 @@ export const services: Service[] = [
       fr: fr('Seule porte d’entrée pour administrer les machines à distance.'),
     },
     exposed: true,
+    icon: '/icons/warpgate.svg',
   },
   {
     id: 'guacamole',
@@ -363,6 +392,7 @@ export const services: Service[] = [
       fr: fr('Ouvre un bureau ou un terminal depuis le navigateur.'),
     },
     exposed: true,
+    icon: '/icons/guacamole.svg',
   },
   {
     id: 'vaultwarden',
@@ -373,6 +403,7 @@ export const services: Service[] = [
       fr: fr('Coffre-fort des mots de passe.'),
     },
     exposed: true,
+    icon: '/icons/vaultwarden.svg',
   },
   {
     id: 'infisical',
@@ -383,6 +414,7 @@ export const services: Service[] = [
       fr: fr('Coffre des clés et secrets techniques des applications.'),
     },
     exposed: true,
+    icon: '/icons/infisical.svg',
   },
 
   /* ops */
@@ -395,6 +427,7 @@ export const services: Service[] = [
       fr: fr('Détecte les comportements suspects sur les machines et garde l’historique.'),
     },
     exposed: true,
+    icon: '/icons/wazuh.svg',
   },
   {
     id: 'pbs',
@@ -405,6 +438,7 @@ export const services: Service[] = [
       fr: fr('Sauvegarde toutes les machines la nuit, avec copie chiffrée hors site.'),
     },
     exposed: false,
+    icon: '/icons/pbs.svg',
   },
   {
     id: 'monitoring',
@@ -415,6 +449,7 @@ export const services: Service[] = [
       fr: fr('Graphiques de santé des machines et pages de statut.'),
     },
     exposed: true,
+    icon: '/icons/monitoring.svg',
   },
 
   /* net */
@@ -427,6 +462,7 @@ export const services: Service[] = [
       fr: fr('Serveur de messagerie\u00a0: envoie, reçoit et consulte les e-mails.'),
     },
     exposed: true,
+    icon: '/icons/stalwart.svg',
   },
   {
     id: 'synapse',
@@ -437,6 +473,7 @@ export const services: Service[] = [
       fr: fr('Messagerie chiffrée du foyer, hébergée localement.'),
     },
     exposed: true,
+    icon: '/icons/synapse.svg',
   },
   {
     id: 'reverse-proxy',
@@ -447,6 +484,7 @@ export const services: Service[] = [
       fr: fr('Portail unique qui dirige chaque visite web vers le bon service.'),
     },
     exposed: true,
+    icon: '/icons/reverse-proxy.svg',
   },
   {
     id: 'dns',
@@ -457,6 +495,7 @@ export const services: Service[] = [
       fr: fr('Annuaire des noms de machines.'),
     },
     exposed: false,
+    icon: '/icons/dns.svg',
   },
   {
     id: 'firewall',
@@ -467,6 +506,7 @@ export const services: Service[] = [
       fr: fr('Routeur et pare-feu\u00a0: sépare les réseaux et filtre le trafic.'),
     },
     exposed: false,
+    icon: '/icons/firewall.svg',
   },
   {
     id: 'connectivity',
@@ -477,6 +517,7 @@ export const services: Service[] = [
       fr: fr('Tunnels privés pour administrer à distance.'),
     },
     exposed: true,
+    icon: '/icons/connectivity.svg',
   },
   {
     id: 'cloudflared',
@@ -487,6 +528,7 @@ export const services: Service[] = [
       fr: fr('Tunnels sortants qui publient sans ouvrir de port sur la box.'),
     },
     exposed: false,
+    icon: '/icons/cloudflared.svg',
   },
   {
     id: 'wake-on-lan',
@@ -497,6 +539,7 @@ export const services: Service[] = [
       fr: fr('Réveille l’ordinateur à distance.'),
     },
     exposed: true,
+    icon: null,
   },
 
   /* lab */
@@ -509,6 +552,7 @@ export const services: Service[] = [
       fr: fr('Console de gestion d’une flotte d’agents d’IA.'),
     },
     exposed: false,
+    icon: null,
   },
   {
     id: 'hermes-agent',
@@ -519,6 +563,7 @@ export const services: Service[] = [
       fr: fr('Bac à sable pour tester des automatisations par agent.'),
     },
     exposed: false,
+    icon: '/icons/hermes-agent.svg',
   },
   {
     id: 'mint',
@@ -529,6 +574,7 @@ export const services: Service[] = [
       fr: fr('Bureau Linux complet pour les tâches qui demandent une souris.'),
     },
     exposed: false,
+    icon: '/icons/mint.svg',
   },
 ]
 
