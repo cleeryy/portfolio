@@ -10,7 +10,7 @@ export type ChapterDef = {
   titleId: string
 }
 
-/** The seven chapters, in reading order — sourced from site.ts. */
+/** The eight chapters, in reading order — sourced from site.ts. */
 export const chapters: ChapterDef[] = site.chapters.map((chapter) => ({
   id: chapter.id,
   label: chapter.label,
@@ -19,7 +19,7 @@ export const chapters: ChapterDef[] = site.chapters.map((chapter) => ({
 
 export const chapterIds: ChapterId[] = chapters.map((chapter) => chapter.id)
 
-/** A margin reference: `01` … `07`. */
+/** A margin reference: `01` … `08`. */
 export function chapterRef(id: ChapterId): string {
   const index = chapters.findIndex((chapter) => chapter.id === id)
   return String(Math.max(0, index) + 1).padStart(2, '0')

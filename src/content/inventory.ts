@@ -5,10 +5,10 @@ import { services as serviceEntries } from './services'
 /* ============================================================================
    inventory.ts — every number on the sheet, written once
    ----------------------------------------------------------------------------
-   The page has seven chapters and one source of counts. This module is that
+   The page has eight chapters and one source of counts. This module is that
    source: the cluster, the eight segments, the four doors, the backups, the
    security readings, the four projects, the twenty repositories and the ask.
-   The 47 services live in `services.ts`; their total is derived from there. A
+   The services live in `services.ts`; their total is derived from there. A
    component may format a number from here; it may not restate one.
 
    Rules that hold for every block:
@@ -16,16 +16,15 @@ import { services as serviceEntries } from './services'
    - `asOf` is the day the block was read and `source` is the surface it came
      from, because a number without a date is decoration;
    - counts that can be summed are summed from the rows beside them, so the
-     cover, the lab figure and the receipt cannot print different totals;
+     cover, the statement and the lab figure cannot print different totals;
    - no address, no port and no hostname that draws a path to a service leaves
      this file: a segment is an id, a role, and how many things sit in it;
    - the TryHackMe reading is dated separately (`rankAsOf`): the rest of the
      sheet was read on 08/11/2026, the public profile on 14/12/2026.
 
    Where a fact is partial, the partiality is written here rather than smoothed
-   over: preproduction is empty but not closed, `atlas-live` is stopped, the CVE
-   is mitigated and not patched, the CPTS exam is not taken, one restore was
-   booted and no second one since.
+   over: preproduction is empty but not closed, the CPTS exam is not taken, one
+   restore was booted and no second one since.
    ========================================================================== */
 
 /** One reading: the day it was taken, and the surface that gave it. */
@@ -141,18 +140,6 @@ export type ThmRank = {
   events?: number
 }
 
-export type NoiseFilter = {
-  before: number
-  after: number
-  tests: string
-}
-
-export type Cve = {
-  score: string
-  status: Bi
-  scope: Bi
-}
-
 export type Offense = {
   thm: ThmRank
   writeups: Writeup[]
@@ -161,11 +148,8 @@ export type Offense = {
 }
 
 export type Defense = {
-  noise: NoiseFilter
+  /** Wazuh agents enrolled and active. */
   agents: number
-  /** Days the manager was down before anyone noticed. */
-  wazuhBlindDays: number
-  cve: Cve
 }
 
 export type SecurityBlock = Reading & {
@@ -281,9 +265,6 @@ const AS_OF = '2026-11-08'
 
 /** The Proxmox reading of the same day: 42 containers, 11 virtual machines. */
 const GUESTS = { lxc: 42, vm: 11, running: 47 }
-
-/** Quatorze jours de manager muet, écrits une fois. */
-const WAZUH_BLIND_DAYS = 14
 
 /** Le pourcentage que le profil public affiche. Le rang en est dérivé. */
 const THM_PERCENT = 2
@@ -866,7 +847,7 @@ export const inventory: Inventory = {
 
   security: {
     asOf: AS_OF,
-    source: `wazuh · noyaux · ${AS_OF}`,
+    source: `wazuh · authentik · pbs · pare-feu · ${AS_OF}`,
     rankAsOf: '2026-12-14',
     offense: {
       thm: {
@@ -894,17 +875,7 @@ export const inventory: Inventory = {
       },
     },
     defense: {
-      noise: { before: 14700, after: 2940, tests: '5/5' },
       agents: 28,
-      wazuhBlindDays: WAZUH_BLIND_DAYS,
-      cve: {
-        score: '9.8',
-        status: { en: 'mitigated, not fixed', fr: fr('mitigé, pas corrigé') },
-        scope: {
-          en: '2 nodes, 8 VMs and the VPS; no fixed kernel',
-          fr: fr('2 nœuds, 8 VM et le VPS\u00a0; aucun noyau corrigé'),
-        },
-      },
     },
   },
 

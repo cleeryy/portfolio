@@ -16,11 +16,13 @@ import CopyEmail from './CopyEmail'
 import './contact.css'
 
 /* ============================================================================
-   Contact — chapter 07 on the ink band
+   Contact — chapter 08 on the ink band (v15)
    ----------------------------------------------------------------------------
-   Giant email + CopyEmail, CV/GitHub/THM/Blog links, status 4 lines, tilted
-   paper receipt with light pointer physics (GSAP quickTo; static under
-   reduced motion), back-to-top tail, credit + source.
+   Giant email + CopyEmail, CV/GitHub/THM/Blog links, the four status pairs.
+   Right: the contact card (`site.contact.fiche`: title, ten rows, stamp,
+   foot) on a tilted paper slip with light pointer physics (GSAP quickTo;
+   static under reduced motion), barcode and perforation kept. Back-to-top
+   tail, credit + source.
    ========================================================================== */
 
 function MailAddress({ email }: { email: string }) {
@@ -38,19 +40,19 @@ const LINKS = site.contact.links
 const EMAIL_LINK = LINKS.find((link) => link.id === 'email')
 const CV_LINK = LINKS.find((link) => link.id === 'cv')
 const SOCIALS = LINKS.filter((link) => link.id !== 'email' && link.id !== 'cv')
-const DOCKET = site.contact.docket
+const FICHE = site.contact.fiche
 const STATUS = site.contact.status
 const EMAIL = inventory.contact.email
 
 export default function Contact() {
   const { pick } = useLang()
-  const receiptRef = useRef<HTMLElement | null>(null)
+  const ficheRef = useRef<HTMLElement | null>(null)
   const titleLabel = pick(site.contact.title)
 
   useEffect(() => {
     if (effectiveReduced()) return
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
-    const el = receiptRef.current
+    const el = ficheRef.current
     if (!el) return
     gsap.set(el, { rotation: -1.5, y: 0 })
     const rot = gsap.quickTo(el, 'rotation', { duration: 0.6, ease: 'power3.out' })
@@ -79,11 +81,15 @@ export default function Contact() {
   return (
     <section className="chapter chapter--ink contact" id="contact" aria-labelledby="contact-title">
       <div className="chapter__head">
-        <Reveal as="div" block delay={0.02} className="chapter__label label"><span aria-hidden="true">(</span>
-            {titleLabel}
-            <span aria-hidden="true">)</span></Reveal>
+        <Reveal as="div" block delay={0.02} className="chapter__label label">
+          <span aria-hidden="true">(</span>
+          {titleLabel}
+          <span aria-hidden="true">)</span>
+        </Reveal>
         <ChapterTitle id="contact-title" text={titleLabel} />
-        <Reveal as="div" block delay={0.14} className="chapter__lead"><p data-color-scramble>{pick(site.contact.lead)}</p></Reveal>
+        <Reveal as="div" block delay={0.14} className="chapter__lead">
+          <p data-color-scramble>{pick(site.contact.lead)}</p>
+        </Reveal>
       </div>
 
       <div className="contact__grid">
@@ -164,43 +170,35 @@ export default function Contact() {
           </div>
         </div>
 
-        <aside
-          className="receipt"
-          aria-labelledby="receipt-title"
-          ref={receiptRef}
-          data-reveal-print=""
-        >
-          <header className="receipt__head">
-            <span className="receipt__place label">{STATUS.place}</span>
-            <span className="receipt__date label">{pick(site.readingsSource)}</span>
+        <aside className="fiche" aria-labelledby="fiche-title" ref={ficheRef}>
+          <header className="fiche__head">
+            <span className="fiche__place label">{STATUS.place}</span>
+            <span className="fiche__date label">{pick(site.readingsSource)}</span>
           </header>
 
-          <p className="receipt__title" id="receipt-title">
-            {pick(DOCKET.title)}
+          <p className="fiche__title" id="fiche-title">
+            {pick(FICHE.title)}
           </p>
 
-          <dl className="receipt__rows">
-            {DOCKET.rows.map((row) => (
-              <div className="receipt__row" key={pick(row.label)}>
-                <dt className="receipt__key">{pick(row.label)}</dt>
-                <span className="receipt__leader" aria-hidden="true" />
-                <dd className="receipt__value">{row.value}</dd>
+          <dl className="fiche__rows">
+            {FICHE.rows.map((row) => (
+              <div className="fiche__row" key={pick(row.label)}>
+                <dt className="fiche__key">{pick(row.label)}</dt>
+                <span className="fiche__leader" aria-hidden="true" />
+                <dd className="fiche__value">
+                  {typeof row.value === 'string' ? row.value : pick(row.value)}
+                </dd>
               </div>
             ))}
           </dl>
 
-          <p className="receipt__total">
-            <span>{pick(DOCKET.total.label)}</span>
-            <span>{DOCKET.total.value}</span>
-          </p>
-
-          <div className="receipt__foot">
-            <StatusStamp text={pick(DOCKET.stamp)} />
-            <span className="receipt__perf" aria-hidden="true" />
+          <div className="fiche__foot">
+            <StatusStamp text={pick(FICHE.stamp)} />
+            <span className="fiche__perf" aria-hidden="true" />
           </div>
 
-          <p className="receipt__note">{pick(DOCKET.foot)}</p>
-          <span className="receipt__barcode" aria-hidden="true" />
+          <p className="fiche__note">{pick(FICHE.foot)}</p>
+          <span className="fiche__barcode" aria-hidden="true" />
         </aside>
       </div>
 

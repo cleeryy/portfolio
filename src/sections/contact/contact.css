@@ -1,5 +1,9 @@
 /* ============================================================================
-   contact.css — chapter 07 on the ink band: email, links, status, receipt
+   contact.css — chapter 08 on the ink band: email, links, status, fiche
+   ----------------------------------------------------------------------------
+   The right-hand slip is the contact card (`site.contact.fiche`) on paper,
+   tilted and moved by a light pointer spring. Barcode and perforation kept;
+   no docket, no totals.
    ========================================================================== */
 
 .contact {
@@ -172,8 +176,8 @@
   }
 }
 
-/* Receipt — tilted paper slip with light GSAP physics */
-.receipt {
+/* Contact card — tilted paper slip with light GSAP physics */
+.fiche {
   grid-column: 8 / 13;
   justify-self: end;
   width: min(100%, 27rem);
@@ -185,7 +189,7 @@
   will-change: transform;
 }
 
-.receipt__head {
+.fiche__head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -194,17 +198,16 @@
   border-bottom: 1px solid var(--ink-rule);
 }
 
-.receipt__place,
-.receipt__date {
+.fiche .fiche__place,
+.fiche .fiche__date {
   margin: 0;
   font-size: 0.875rem;
   color: var(--ink-65);
   opacity: 1;
 }
 
-.receipt__title {
+.fiche__title {
   margin: 0.8rem 0 0;
-  font-size: var(--text-sub, 1.75rem);
   font-size: 1.75rem;
   font-weight: var(--weight-sans);
   line-height: 0.95;
@@ -212,26 +215,26 @@
   color: var(--ink);
 }
 
-.receipt__rows {
+.fiche__rows {
   margin: 0.85rem 0 0;
 }
 
-.receipt__row {
+.fiche__row {
   display: flex;
   align-items: baseline;
   gap: 0.45rem;
   padding: 0.22rem 0;
 }
 
-.receipt__key {
-  margin: 0;
+.fiche__key {
   flex: none;
+  margin: 0;
   font-size: 0.875rem;
   line-height: var(--leading-base);
   color: var(--ink-65);
 }
 
-.receipt__leader {
+.fiche__leader {
   flex: 1 1 1.25rem;
   min-width: 1rem;
   height: 1px;
@@ -243,30 +246,19 @@
   transform: translateY(-0.05em);
 }
 
-.receipt__value {
+.fiche__value {
+  flex: 0 1 auto;
+  min-width: 0;
   margin: 0;
-  flex: none;
   font-size: var(--text-label);
   line-height: var(--leading-base);
   font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
   color: var(--ink);
 }
 
-.receipt__total {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  margin: 0.9rem -1.5rem 0;
-  padding: 0.5rem 1.5rem;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: var(--text-label);
-  line-height: var(--leading-base);
-  font-variant-numeric: tabular-nums;
-}
-
-.receipt__foot {
+.fiche__foot {
   display: flex;
   align-items: center;
   gap: 0.9rem;
@@ -275,31 +267,31 @@
   border-top: 1px dashed rgb(14 14 14 / 0.45);
 }
 
-.receipt__foot .status-stamp {
+.fiche__foot .status-stamp {
   font-size: 0.8125rem;
   padding: 0.28rem 0.5rem 0.24rem;
   color: var(--ink);
 }
 
-.receipt__foot .status-stamp__accent {
+.fiche__foot .status-stamp__accent {
   color: var(--ink);
 }
 
-.receipt__perf {
+.fiche__perf {
   flex: 1;
   height: 1px;
   background-image: linear-gradient(90deg, rgb(14 14 14 / 0.45) 50%, transparent 50%);
   background-size: 4px 1px;
 }
 
-.receipt__note {
+.fiche__note {
   margin: 0.65rem 0 0;
   font-size: 0.875rem;
   line-height: var(--leading-base);
   color: var(--ink-65);
 }
 
-.receipt__barcode {
+.fiche__barcode {
   display: block;
   margin-top: 0.7rem;
   height: 13px;
@@ -318,7 +310,7 @@
     grid-column: 1 / 7;
   }
 
-  .receipt {
+  .fiche {
     grid-column: 7 / 13;
   }
 }
@@ -331,7 +323,7 @@
   }
 
   .contact__left,
-  .receipt {
+  .fiche {
     grid-column: 1;
   }
 
@@ -339,16 +331,11 @@
     font-size: 1.7rem;
   }
 
-  .receipt {
+  .fiche {
     justify-self: stretch;
     width: calc(100% - 0.75rem);
     margin-left: 0.35rem;
     padding: 1.25rem 1.15rem 1rem;
-  }
-
-  .receipt__total {
-    margin-inline: -1.15rem;
-    padding-inline: 1.15rem;
   }
 
   .contact__status {

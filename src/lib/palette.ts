@@ -55,6 +55,7 @@ export const GROUP_COLORS: Record<string, FlashName> = {
 
 export const CHAPTER_COLORS: Record<string, FlashName> = {
   cover: 'blue',
+  statement: 'olive',
   lab: 'cyan',
   services: 'yellow',
   defense: 'red',

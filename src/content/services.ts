@@ -2,7 +2,7 @@ import type { Bi } from '../lib/i18n'
 import { fr } from '../lib/typo'
 
 /* ============================================================================
-   services.ts — the 47 services, once, grouped by what they are for
+   services.ts — the services of the lab, once, grouped by what they are for
    ----------------------------------------------------------------------------
    Source: `/root/homelab/content/services/**`, read on 08/11/2026, laid out in
    SERVICES-MATRIX.md. One page per service, seven groups in visitor order.
@@ -13,9 +13,10 @@ import { fr } from '../lib/typo'
      acronym left unexplained. French is written, English is written;
    - `exposed` means a public name exists, not that the service is unprotected.
      Almost everything exposed sits behind single sign-on;
-   - `status` is the observed state on the reading day. Three rows are stopped:
-     two services (`checkmk`, `atlas-live`) and one lab VM (`taoxd`) whose role
-     is not documented — the grid must not silently hide them;
+   - dead, legacy and non-service rows were triaged out in v15: stopped
+     services (`checkmk`, `atlas-live`), the stopped undocumented VM (`taoxd`),
+     the old proxy waiting to be removed (`nginx-proxy`), the inventory page
+     (`test-systems`) and the spare Docker host (`alpine-docker`);
    - there is no address, no port and no hostname here. `inventory.ts` derives
      its service count from this list, so the cover and the grid cannot drift.
 
@@ -31,9 +32,9 @@ export type ServiceGroup = {
   label: Bi
   /** One line: what this group of services is for. */
   description: Bi
+  /** Rows in this group, derived from `services` below. */
+  count: number
 }
-
-export type ServiceStatus = 'active' | 'stopped'
 
 export type Service = {
   id: string
@@ -44,10 +45,9 @@ export type Service = {
   line: Bi
   /** True when a public name exists (usually behind single sign-on). */
   exposed: boolean
-  status: ServiceStatus
 }
 
-export const groups: ServiceGroup[] = [
+const groupRows: Omit<ServiceGroup, 'count'>[] = [
   {
     id: 'media',
     label: { en: 'Media, games & leisure', fr: fr('Médias, jeux & loisirs') },
@@ -117,7 +117,6 @@ export const services: Service[] = [
       fr: fr('Sauvegarde et affiche les photos de famille sur ses propres disques.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'jellyfin',
@@ -128,7 +127,6 @@ export const services: Service[] = [
       fr: fr('Le cinéma maison\u00a0: films et séries sur tous les écrans.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'servarr',
@@ -139,7 +137,6 @@ export const services: Service[] = [
       fr: fr('Cherche, télécharge et range automatiquement films et séries.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'qbittorrent',
@@ -150,7 +147,6 @@ export const services: Service[] = [
       fr: fr('Télécharge via un tunnel chiffré qui masque la connexion.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'gamevault',
@@ -161,7 +157,6 @@ export const services: Service[] = [
       fr: fr('Bibliothèque de jeux vidéo, exclue des sauvegardes.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'discopanel',
@@ -172,7 +167,6 @@ export const services: Service[] = [
       fr: fr('Panneau web pour créer et gérer des serveurs de jeu.'),
     },
     exposed: true,
-    status: 'active',
   },
 
   /* files */
@@ -185,7 +179,6 @@ export const services: Service[] = [
       fr: fr('Le nuage personnel\u00a0: fichiers, calendrier, contacts, documents.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'affine',
@@ -196,7 +189,6 @@ export const services: Service[] = [
       fr: fr('Espace de travail partagé\u00a0: notes, documents, tableaux blancs.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'sure',
@@ -207,7 +199,6 @@ export const services: Service[] = [
       fr: fr('Suit les comptes bancaires, le budget et l’épargne.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'rustypaste',
@@ -218,7 +209,6 @@ export const services: Service[] = [
       fr: fr('Colle un texte ou un fichier et renvoie un lien à partager.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'bentopdf',
@@ -229,7 +219,6 @@ export const services: Service[] = [
       fr: fr('Boîte à outils PDF dans le navigateur\u00a0: fusionner, découper, compresser.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'searxng',
@@ -240,7 +229,6 @@ export const services: Service[] = [
       fr: fr('Moteur de recherche privé qui mélange plusieurs sources.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'webapps',
@@ -251,7 +239,6 @@ export const services: Service[] = [
       fr: fr('Petites applications et notifications push.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'dynacat',
@@ -262,7 +249,6 @@ export const services: Service[] = [
       fr: fr('Page d’accueil avec un raccourci vers chaque service.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'umami',
@@ -273,7 +259,6 @@ export const services: Service[] = [
       fr: fr('Compte les visites des sites sans cookies, données gardées ici.'),
     },
     exposed: true,
-    status: 'active',
   },
 
   /* dev */
@@ -286,7 +271,6 @@ export const services: Service[] = [
       fr: fr('Forge privée\u00a0: code source et tests automatiques.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'postgresql',
@@ -297,7 +281,6 @@ export const services: Service[] = [
       fr: fr('Base de données de la forge.'),
     },
     exposed: false,
-    status: 'active',
   },
   {
     id: 'code',
@@ -308,7 +291,6 @@ export const services: Service[] = [
       fr: fr('Poste de développement dans le navigateur, protégé par mot de passe.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'fumadocs',
@@ -319,7 +301,6 @@ export const services: Service[] = [
       fr: fr('Documentation technique du homelab, seulement de l’intérieur.'),
     },
     exposed: false,
-    status: 'active',
   },
   {
     id: 'supabase',
@@ -330,7 +311,6 @@ export const services: Service[] = [
       fr: fr('Brique de création d’applis\u00a0: base, comptes, fichiers.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'n8n',
@@ -341,7 +321,6 @@ export const services: Service[] = [
       fr: fr('Automatisations qui relient les services entre eux.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'openwebui',
@@ -352,7 +331,6 @@ export const services: Service[] = [
       fr: fr('Interface unique pour interroger plusieurs modèles d’IA.'),
     },
     exposed: true,
-    status: 'active',
   },
 
   /* access */
@@ -365,7 +343,6 @@ export const services: Service[] = [
       fr: fr('Connexion unique\u00a0: un seul mot de passe pour tous les services protégés.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'warpgate',
@@ -376,7 +353,6 @@ export const services: Service[] = [
       fr: fr('Seule porte d’entrée pour administrer les machines à distance.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'guacamole',
@@ -387,7 +363,6 @@ export const services: Service[] = [
       fr: fr('Ouvre un bureau ou un terminal depuis le navigateur.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'vaultwarden',
@@ -398,7 +373,6 @@ export const services: Service[] = [
       fr: fr('Coffre-fort des mots de passe.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'infisical',
@@ -409,7 +383,6 @@ export const services: Service[] = [
       fr: fr('Coffre des clés et secrets techniques des applications.'),
     },
     exposed: true,
-    status: 'active',
   },
 
   /* ops */
@@ -422,7 +395,6 @@ export const services: Service[] = [
       fr: fr('Détecte les comportements suspects sur les machines et garde l’historique.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'pbs',
@@ -433,7 +405,6 @@ export const services: Service[] = [
       fr: fr('Sauvegarde toutes les machines la nuit, avec copie chiffrée hors site.'),
     },
     exposed: false,
-    status: 'active',
   },
   {
     id: 'monitoring',
@@ -444,29 +415,6 @@ export const services: Service[] = [
       fr: fr('Graphiques de santé des machines et pages de statut.'),
     },
     exposed: true,
-    status: 'active',
-  },
-  {
-    id: 'checkmk',
-    name: 'Checkmk',
-    group: 'ops',
-    line: {
-      en: 'Alerts when a server stops answering.',
-      fr: fr('Alertes quand un serveur ne répond plus.'),
-    },
-    exposed: true,
-    status: 'stopped',
-  },
-  {
-    id: 'atlas-live',
-    name: 'Atlas live',
-    group: 'ops',
-    line: {
-      en: 'Interactive map of the cluster.',
-      fr: fr('Carte interactive du cluster.'),
-    },
-    exposed: true,
-    status: 'stopped',
   },
 
   /* net */
@@ -479,7 +427,6 @@ export const services: Service[] = [
       fr: fr('Serveur de messagerie\u00a0: envoie, reçoit et consulte les e-mails.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'synapse',
@@ -490,7 +437,6 @@ export const services: Service[] = [
       fr: fr('Messagerie chiffrée du foyer, hébergée localement.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'reverse-proxy',
@@ -501,7 +447,6 @@ export const services: Service[] = [
       fr: fr('Portail unique qui dirige chaque visite web vers le bon service.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'dns',
@@ -512,7 +457,6 @@ export const services: Service[] = [
       fr: fr('Annuaire des noms de machines.'),
     },
     exposed: false,
-    status: 'active',
   },
   {
     id: 'firewall',
@@ -523,7 +467,6 @@ export const services: Service[] = [
       fr: fr('Routeur et pare-feu\u00a0: sépare les réseaux et filtre le trafic.'),
     },
     exposed: false,
-    status: 'active',
   },
   {
     id: 'connectivity',
@@ -534,7 +477,6 @@ export const services: Service[] = [
       fr: fr('Tunnels privés pour administrer à distance.'),
     },
     exposed: true,
-    status: 'active',
   },
   {
     id: 'cloudflared',
@@ -545,18 +487,6 @@ export const services: Service[] = [
       fr: fr('Tunnels sortants qui publient sans ouvrir de port sur la box.'),
     },
     exposed: false,
-    status: 'active',
-  },
-  {
-    id: 'nginx-proxy',
-    name: 'Nginx Proxy',
-    group: 'net',
-    line: {
-      en: 'Old web portal still running, waiting to be removed.',
-      fr: fr('Ancien portail web encore allumé, en attente de retrait.'),
-    },
-    exposed: true,
-    status: 'active',
   },
   {
     id: 'wake-on-lan',
@@ -567,7 +497,6 @@ export const services: Service[] = [
       fr: fr('Réveille l’ordinateur à distance.'),
     },
     exposed: true,
-    status: 'active',
   },
 
   /* lab */
@@ -580,7 +509,6 @@ export const services: Service[] = [
       fr: fr('Console de gestion d’une flotte d’agents d’IA.'),
     },
     exposed: false,
-    status: 'active',
   },
   {
     id: 'hermes-agent',
@@ -591,7 +519,6 @@ export const services: Service[] = [
       fr: fr('Bac à sable pour tester des automatisations par agent.'),
     },
     exposed: false,
-    status: 'active',
   },
   {
     id: 'mint',
@@ -602,42 +529,14 @@ export const services: Service[] = [
       fr: fr('Bureau Linux complet pour les tâches qui demandent une souris.'),
     },
     exposed: false,
-    status: 'active',
-  },
-  {
-    id: 'taoxd',
-    name: 'TaoXD',
-    group: 'lab',
-    line: {
-      en: 'Stopped virtual machine, role not documented.',
-      fr: fr('Machine virtuelle arrêtée, rôle non documenté.'),
-    },
-    exposed: false,
-    status: 'stopped',
-  },
-  {
-    id: 'test-systems',
-    name: 'Test systems',
-    group: 'lab',
-    line: {
-      en: 'Inventory of the experiment machines.',
-      fr: fr('Inventaire des machines d’expérimentation.'),
-    },
-    exposed: false,
-    status: 'active',
-  },
-  {
-    id: 'alpine-docker',
-    name: 'Alpine Docker',
-    group: 'lab',
-    line: {
-      en: 'Spare Docker host for trying small containers.',
-      fr: fr('Machine Docker de réserve pour tester de petits conteneurs.'),
-    },
-    exposed: false,
-    status: 'active',
   },
 ]
+
+/** The seven groups, each with its row count derived from `services`. */
+export const groups: ServiceGroup[] = groupRows.map((group) => ({
+  ...group,
+  count: services.filter((service) => service.group === group.id).length,
+}))
 
 /** The eight services worth naming first, in reading order. Ids, not copy. */
 export const spotlight: string[] = [
@@ -656,5 +555,4 @@ export const serviceTotals = {
   groups: groups.length,
   total: services.length,
   exposed: services.filter((service) => service.exposed).length,
-  stopped: services.filter((service) => service.status === 'stopped').length,
 }

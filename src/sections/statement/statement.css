@@ -1,0 +1,184 @@
+/* ============================================================================
+   statement.css — chapter 02, the manifesto on paper
+   ========================================================================== */
+
+.statement {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding-top: 168px;
+  padding-bottom: 108px;
+  background: transparent;
+}
+
+.statement__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 2rem;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.statement__kicker {
+  display: inline-flex !important;
+  align-items: baseline;
+  gap: 0.7rem;
+}
+
+.statement__kicker .reveal__in {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.7rem;
+}
+
+.statement__ref {
+  font-size: 1rem;
+  color: var(--ink-65);
+}
+
+.statement__title {
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: var(--weight-sans);
+  line-height: var(--leading-base);
+  letter-spacing: 0;
+  color: var(--ink-65);
+}
+
+.statement__intro-label {
+  margin: 0 0 0 auto;
+}
+
+.statement__intro-label p {
+  margin: 0;
+  opacity: 0.65;
+}
+
+.statement__text {
+  max-width: 96rem;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: var(--weight-sans);
+  font-size: clamp(2.2rem, 4.55vw, 4.5rem);
+  line-height: 1.03;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.statement__word {
+  display: inline-block;
+  vertical-align: top;
+  overflow: clip;
+  overflow-clip-margin: 0.12em;
+  padding-block-end: 0.12em;
+  margin-block-end: -0.12em;
+}
+
+.statement__word-in {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(115%);
+  transition:
+    transform var(--duration-reveal) var(--ease-out) calc(var(--i, 0) * 18ms),
+    opacity var(--duration-reveal) var(--ease-out) calc(var(--i, 0) * 18ms);
+}
+
+.is-arrived .statement__word-in {
+  opacity: 1;
+  transform: none;
+}
+
+.statement__word--strong .statement__word-in {
+  font-weight: 600;
+}
+
+/* Toned words: flash-colour chip, serif italic, AA-safe ink or paper text. */
+.statement__word[class*='statement__word--tone-'] .statement__word-in {
+  padding: 0 0.09em 0.03em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: var(--weight-serif);
+  letter-spacing: -0.03em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.statement__word--tone-blue .statement__word-in {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.statement__word--tone-red .statement__word-in {
+  background: var(--red);
+  color: var(--ink);
+}
+
+.statement__word--tone-yellow .statement__word-in {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.statement__word--tone-pink .statement__word-in {
+  background: var(--pink);
+  color: var(--ink);
+}
+
+.statement__word--tone-cyan .statement__word-in {
+  background: var(--cyan);
+  color: var(--ink);
+}
+
+.statement__word--tone-olive .statement__word-in {
+  background: var(--olive);
+  color: var(--ink);
+}
+
+@media (max-width: 1024px) {
+  .statement {
+    padding-top: 150px;
+  }
+
+  .statement__text {
+    font-size: clamp(2.1rem, 5.2vw, 3.4rem);
+  }
+}
+
+@media (max-width: 767px) {
+  .statement {
+    justify-content: flex-start;
+    min-height: 100svh;
+    padding-top: 182px;
+    padding-bottom: 96px;
+  }
+
+  .statement__head {
+    margin-bottom: 2rem;
+    gap: 0.35rem 1rem;
+  }
+
+  .statement__intro-label {
+    margin-left: 0;
+  }
+
+  .statement__text {
+    font-size: clamp(2.05rem, 9.2vw, 2.45rem);
+    line-height: 1.07;
+    letter-spacing: -0.038em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statement__word-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+html[data-motion='reduced'] .statement__word-in {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}

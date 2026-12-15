@@ -6,7 +6,6 @@ import type { ChapterId } from '../lib/chapters'
 import { observeCurrentSection } from '../lib/currentSection'
 import { site } from '../content/site'
 import { ui } from '../ui/copy'
-import { FLASH } from '../lib/palette'
 import './header.css'
 
 type HeaderProps = {
@@ -15,8 +14,6 @@ type HeaderProps = {
   onHome: (origin: { x: number; y: number }) => void
   toggleRef: RefObject<HTMLButtonElement | null>
 }
-
-const MARK_COLORS = [FLASH.blue, FLASH.red, FLASH.yellow, FLASH.pink]
 
 function parisClock(date: Date): { label: string; iso: string } {
   const label = new Intl.DateTimeFormat('fr-FR', {
@@ -86,15 +83,7 @@ export default function Header({ menuOpen, onOpenMenu, onHome, toggleRef }: Head
         aria-label={`${ui.brand} — ${pick(ui.backToTop)}`}
         data-press=""
       >
-        <span className="logo__mark" aria-hidden="true">
-          {MARK_COLORS.map((color, index) => (
-            <span
-              key={color}
-              className="logo__pixel"
-              style={{ background: color, ['--i' as string]: index }}
-            />
-          ))}
-        </span>
+        <span className="logo__mark" aria-hidden="true" />
         <span className="logo__word" aria-hidden="true">
           {ui.brand}
         </span>

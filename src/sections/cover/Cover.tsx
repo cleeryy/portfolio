@@ -80,10 +80,10 @@ export default function Cover() {
           </Reveal>
 
           <Reveal delay={0.28}>
-            <a className="rule-link cover__next" href="#lab" onClick={anchorClick('lab')}>
+            <a className="rule-link cover__next" href="#statement" onClick={anchorClick('statement')}>
               <span className="swap-rule" aria-hidden="true" />
               <span className="rule-link__label">
-                <span className="cover__next-label">{pick(site.lab.title)}</span>
+                <span className="cover__next-label">{pick(site.statement.title)}</span>
               </span>
               <span className="rule-link__end">
                 <Arrow dir="down" />

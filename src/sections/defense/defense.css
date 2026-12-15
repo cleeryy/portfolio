@@ -1,5 +1,9 @@
 /* ============================================================================
-   defense.css — chapter 04 on the ink band: figures, crible, four blocks
+   defense.css — chapter 05 on the ink band: the six-layer chain + four blocks
+   ----------------------------------------------------------------------------
+   Chain and Lab path share one language: serif number, nine-pixel node, one
+   rail, a ruled readout. Ink chapter, so paper tones; AA small text stays at
+   65% paper.
    ========================================================================== */
 
 .defense {
@@ -16,146 +20,141 @@
   margin-top: 40px;
 }
 
-.defense__figures {
+.defense__chain-wrap {
   grid-column: 1 / 7;
+  min-width: 0;
 }
 
-.defense__pair {
+.defense__chain-head {
   display: flex;
-  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: baseline;
-  gap: 0.15rem 0.6rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--paper-rule);
+}
+
+.defense__chain-title,
+.defense__chain-hint {
   margin: 0;
-  font-size: clamp(2.75rem, 5.4vw, 5rem);
-  line-height: 0.88;
-  letter-spacing: var(--tracking-index);
-  font-variant-numeric: tabular-nums;
-  color: var(--paper);
-}
-
-.defense__arrow {
-  color: var(--yellow);
-  font-size: 0.7em;
-}
-
-.defense__after {
-  color: var(--yellow);
-}
-
-.defense__drop {
-  margin: 0.55rem 0 0;
-  font-size: clamp(2rem, 3.8vw, 3.5rem);
-  line-height: 0.9;
-  letter-spacing: var(--tracking-index);
-  color: var(--red);
-  font-variant-numeric: tabular-nums;
-}
-
-.defense__meta {
-  --pairs-label: 5.5rem;
-  margin-top: 1.75rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--paper-rule);
-  color: var(--paper);
-  max-width: 28rem;
-}
-
-.defense__instrument {
-  grid-column: 7 / 13;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-}
-
-/* Crible */
-.noise {
-  display: grid;
-  gap: 0.65rem;
-}
-
-.crible-btn {
-  display: grid;
-  gap: 0.7rem;
-  max-width: 100%;
-  padding: 0;
-  color: var(--paper);
-  text-align: left;
-  cursor: pointer;
-}
-
-.crible {
-  display: grid;
-  gap: 3px;
-  width: min(340px, 100%);
-  aspect-ratio: 1;
-}
-
-.crible__cell {
-  display: block;
-  aspect-ratio: 1;
-  background: var(--paper);
-}
-
-.crible__cell--off {
-  transition: opacity 0.22s var(--ease-out) var(--delay, 0ms);
-}
-
-.crible[data-filtered='true'] .crible__cell--off {
-  opacity: 0.12;
-}
-
-.crible__hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: var(--text-label);
-  line-height: var(--leading-base);
-  color: var(--paper-65);
-}
-
-.crible__hint::before {
-  content: '';
-  display: block;
-  width: 7px;
-  height: 7px;
-  background: var(--yellow);
-  transform: rotate(0deg);
-  transition: transform 0.5s var(--ease-bounce);
-}
-
-.crible-btn[aria-pressed='true'] .crible__hint {
-  color: var(--paper);
-}
-
-.crible-btn[aria-pressed='true'] .crible__hint::before {
-  transform: rotate(90deg) scale(1.15);
-}
-
-.crible__legend {
-  margin: 0;
-  font-size: 0.875rem;
   color: var(--paper-65);
   opacity: 1;
 }
 
-.defense__readout {
+.defense__chain-hint {
+  font-size: 0.875rem;
+}
+
+.chain {
+  position: relative;
   margin: 0;
+  padding: 0.35rem 0 0.2rem;
+}
+
+.chain__stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.1rem 9px minmax(0, 1fr);
+  column-gap: 0.8rem;
+  align-items: center;
+  padding: 0.25rem 0;
+  color: var(--paper-65);
+  transition: color var(--duration-micro) var(--ease-out);
+}
+
+.chain__stop[data-on='true'] {
+  color: var(--paper);
+}
+
+.chain__stop::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(2.9rem + 4px);
+  width: 1px;
+  background: var(--paper-rule);
+}
+
+.chain__stop:first-child::before {
+  top: 50%;
+}
+
+.chain__stop:last-child::before {
+  bottom: 50%;
+}
+
+.chain__num {
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  color: var(--paper-65);
+  font-variant-numeric: tabular-nums;
+}
+
+.chain__node {
+  display: block;
+  width: 9px;
+  height: 9px;
+  background: var(--glyph, var(--yellow));
+  opacity: 0.3;
+  transform: scale(0.8);
+  transition:
+    opacity var(--duration-micro) var(--ease-out),
+    transform var(--duration-spring) var(--ease-bounce);
+}
+
+.chain__stop[data-on='true'] .chain__node {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.chain__row {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+}
+
+.chain__label {
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.chain__readout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 5.2rem;
+  margin: 0.85rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--paper-rule);
+}
+
+.chain__readout-label {
   font-size: var(--text-intro);
   line-height: var(--leading-base);
   letter-spacing: var(--tracking-intro);
   color: var(--paper);
-  font-variant-numeric: tabular-nums;
-  min-height: 2.7em;
+}
+
+.chain__readout-note {
+  max-width: 46ch;
+  font-size: var(--text-label);
+  line-height: 1.4;
+  color: var(--paper-65);
 }
 
 /* Four blocks */
 .defense__blocks {
+  grid-column: 7 / 13;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--grid-gutter);
-  row-gap: 2.25rem;
-  margin-top: 56px;
+  row-gap: 2.1rem;
 }
 
 .def-block {
@@ -188,31 +187,20 @@
 
 .def-block__body {
   margin: 0;
+  max-width: 34ch;
   font-size: var(--text-label);
   line-height: var(--leading-base);
   color: var(--paper-80);
-  max-width: 34ch;
-}
-
-.def-block__stamp {
-  margin-top: 0.9rem;
-}
-
-.def-block__stamp .status-stamp__accent {
-  color: var(--yellow);
 }
 
 @media (max-width: 1024px) {
-  .defense__figures {
-    grid-column: 1 / 6;
-  }
-
-  .defense__instrument {
-    grid-column: 6 / 13;
+  .defense__chain-wrap,
+  .defense__blocks {
+    grid-column: 1 / 13;
   }
 
   .defense__blocks {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0.5rem;
   }
 }
 
@@ -222,49 +210,29 @@
     margin-top: 1.5rem;
   }
 
-  .defense__figures,
-  .defense__instrument {
+  .defense__chain-wrap,
+  .defense__blocks {
     grid-column: 1;
-  }
-
-  .defense__pair {
-    font-size: 2.6rem;
-  }
-
-  .defense__drop {
-    font-size: 2rem;
-  }
-
-  .crible {
-    width: min(300px, 100%);
-  }
-
-  .defense__readout {
-    min-height: 0;
-    font-size: 1.0625rem;
   }
 
   .defense__blocks {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 1.75rem;
-    margin-top: 2.75rem;
+  }
+
+  .chain__readout {
+    min-height: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .crible__cell--off {
-    transition: none;
-  }
-
-  .crible__hint::before {
+  .chain__stop,
+  .chain__node {
     transition: none;
   }
 }
 
-html[data-motion='reduced'] .crible__cell--off {
-  transition: none;
-}
-
-html[data-motion='reduced'] .crible__hint::before {
+html[data-motion='reduced'] .chain__stop,
+html[data-motion='reduced'] .chain__node {
   transition: none;
 }

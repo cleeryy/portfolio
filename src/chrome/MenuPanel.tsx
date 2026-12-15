@@ -5,7 +5,8 @@ import { chapters, chapterIds, chapterDef } from '../lib/chapters'
 import type { ChapterId } from '../lib/chapters'
 import { observeCurrentSection } from '../lib/currentSection'
 import { site } from '../content/site'
-import { FLASH, FLASH_ORDER, CHAPTER_COLORS } from '../lib/palette'
+import { FLASH, FLASH_ORDER } from '../lib/palette'
+import { effectiveReduced } from '../lib/motion'
 import { ui } from '../ui/copy'
 import LangSwitch from '../ui/LangSwitch'
 import './menu.css'
@@ -19,9 +20,11 @@ type MenuPanelProps = {
 const PAD2 = (value: number) => String(value).padStart(2, '0')
 
 /**
- * Right-hand ink sheet: 7 chapter links (glyph, per-letter hop, serif index),
- * FR/EN switch, availability, email and socials. Dialog semantics, focus trap,
- * Esc, inert while closed; the scrim and the close button restore focus.
+ * Right-hand ink sheet: 8 chapter links (glyph, per-letter hop, serif index),
+ * FR/EN switch, availability, email and socials. The little glyphs cycle
+ * shape and colour every 2.2s while the sheet is open (decorative, frozen
+ * under reduced motion). Dialog semantics, focus trap, Esc, inert while
+ * closed; the scrim and the close button restore focus.
  */
 export default function MenuPanel({ open, onClose, onNavigate }: MenuPanelProps) {
   const { pick, lang } = useLang()
@@ -29,12 +32,21 @@ export default function MenuPanel({ open, onClose, onNavigate }: MenuPanelProps)
   const closeRef = useRef<HTMLButtonElement | null>(null)
   const [hover, setHover] = useState<number | null>(null)
   const [current, setCurrent] = useState<ChapterId>('cover')
+  const [glyphPhase, setGlyphPhase] = useState(() => Math.floor(Math.random() * 42))
 
   useEffect(() => {
     return observeCurrentSection(chapterIds, (id) => {
       if (id) setCurrent(id as ChapterId)
     })
   }, [])
+
+  useEffect(() => {
+    if (!open || effectiveReduced()) return
+    const timer = window.setInterval(() => {
+      setGlyphPhase((value) => (value + 1) % 42)
+    }, 2200)
+    return () => window.clearInterval(timer)
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -120,7 +132,8 @@ export default function MenuPanel({ open, onClose, onNavigate }: MenuPanelProps)
       <nav className="panel__nav" aria-label={pick(ui.chapters)}>
         {chapters.map((chapter, index) => {
           const label = pick(chapter.label)
-          const color = FLASH[CHAPTER_COLORS[chapter.id] ?? 'blue']
+          const shape = (index + glyphPhase) % 7
+          const color = FLASH[FLASH_ORDER[(index + glyphPhase) % FLASH_ORDER.length]]
           const isHopping = hover === index
           const classes = ['panel-link', current === chapter.id ? 'is-current' : '', isHopping ? 'is-hopping' : '']
             .filter(Boolean)
@@ -141,9 +154,10 @@ export default function MenuPanel({ open, onClose, onNavigate }: MenuPanelProps)
               onBlur={() => setHover((value) => (value === index ? null : value))}
             >
               <span
+                key={shape}
                 className="link__glyph"
                 aria-hidden="true"
-                data-shape={index}
+                data-shape={shape}
                 style={{ '--glyph': color } as CSSProperties}
               />
               <span className="panel-link__text" aria-hidden="true">

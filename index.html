@@ -7,7 +7,7 @@
     <title>cleeryy — network, security, work</title>
     <meta
       name="description"
-      content="Clery Arque-Ferradou, Toulouse. A segmented home network: 2 Proxmox nodes, 8 segments, 53 guests, 47 services. Security on both sides: TryHackMe top 2%, 8 writeups, a SIEM cut from 14,700 alerts to 2,940. Four projects and 20 repositories."
+      content="Clery Arque-Ferradou, Toulouse. A segmented home network: 2 Proxmox nodes, 8 segments, 53 guests, 41 services. Defense in layers: CrowdSec, a Wazuh SIEM, Authentik SSO, a Warpgate SSH bastion, nightly PBS backups. TryHackMe top 2%, 8 writeups. Four projects and 20 repositories."
     />
 
     <meta name="theme-color" content="#f4f3ee" />
@@ -33,7 +33,7 @@
     <meta property="og:title" content="cleeryy — network, security, work" />
     <meta
       property="og:description"
-      content="A segmented network he actually operates: 2 nodes, 8 segments, 53 guests, 47 services. TryHackMe top 2%, 8 writeups, 14,700 alerts cut to 2,940. Four projects, 20 repositories."
+      content="A segmented network he actually operates: 2 nodes, 8 segments, 53 guests, 41 services. CrowdSec, a Wazuh SIEM, Authentik SSO, a Warpgate SSH bastion, PBS backups. TryHackMe top 2%, 8 writeups. Four projects, 20 repositories."
     />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:locale:alternate" content="fr_FR" />
@@ -45,7 +45,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="The cleeryy cover: warm paper, a black two-sentence claim with its second sentence in italic serif, a four-square pixel mark, and a one-pixel rope with eight coloured knots."
+      content="The cleeryy cover: warm paper, a black two-sentence claim with its second sentence in italic serif, a small pink square, and a slack one-pixel rope with eight coloured knots."
     />
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -53,7 +53,7 @@
     <meta name="twitter:title" content="cleeryy — network, security, work" />
     <meta
       name="twitter:description"
-      content="One page, seven chapters: cover, lab, services, defense, practice, work, contact — 53 guests, 47 services, 8 writeups, 20 repositories."
+      content="One page, eight chapters: cover, in short, lab, services, defense, practice, work, contact — 53 guests, 41 services, 8 writeups, 20 repositories."
     />
 
     <script type="application/ld+json">
@@ -83,7 +83,7 @@
     <div id="root"></div>
 
     <!-- The page is drawn with JavaScript. This is the printed fallback: the
-         seven chapters, the readings and the addresses, on paper with ink,
+         eight chapters, the readings and the addresses, on paper with ink,
          no font request and no script. -->
     <noscript>
       <div
@@ -121,13 +121,14 @@
         </p>
 
         <div style="display: grid; gap: 10px; max-width: 62ch; margin-bottom: clamp(22px, 4vw, 36px); font-size: 16px; line-height: 1.5">
-          <p style="margin: 0"><strong>01 couverture.</strong> 2 nœuds · 53 invités · 47 services · 8 segments — relevé le 08/11/2026.</p>
-          <p style="margin: 0"><strong>02 le labo.</strong> Deux serveurs d’occasion dans un appartement, huit segments, cinquante-trois invités. Ce site tourne dessus.</p>
-          <p style="margin: 0"><strong>03 les services.</strong> 47 services en 7 groupes : médias, fichiers, développement &amp; IA, accès, supervision, réseau, labo.</p>
-          <p style="margin: 0"><strong>04 défense.</strong> Wazuh (28 agents), 14 700 alertes ramenées à 2 940 (−80 %), sauvegardes PBS + hors-site chiffré, accès derrière Authentik, CVE 9.8 mitigé.</p>
-          <p style="margin: 0"><strong>05 pratique.</strong> Top 2 % sur TryHackMe (relevé le 14/12/2026), 8 writeups publiés, THCon 2025, CPTS en cours.</p>
-          <p style="margin: 0"><strong>06 projets.</strong> ludex, fleett, calque, cipherbot — et 20 dépôts en annexe.</p>
-          <p style="margin: 0"><strong>07 contact.</strong> Alternance cyber, septembre 2027, Toulouse.</p>
+          <p style="margin: 0"><strong>01 couverture.</strong> 2 nœuds · 53 invités · 41 services · 8 segments — relevé le 08/11/2026.</p>
+          <p style="margin: 0"><strong>02 en clair.</strong> Deux serveurs d’occasion dans un appartement. 53 invités, 41 services : mes photos, mes films, mes fichiers, mon code, mon mail. 8 segments, un pare-feu, une porte SSH, tout le reste est fermé. Je le surveille avec un SIEM, je le sauvegarde chaque nuit, je restaure pour vérifier. Le reste du temps, j’apprends à casser — TryHackMe, CTF, writeups.</p>
+          <p style="margin: 0"><strong>03 le labo.</strong> Deux serveurs d’occasion dans un appartement, huit segments, cinquante-trois invités. Ce site tourne dessus.</p>
+          <p style="margin: 0"><strong>04 les services.</strong> 41 services en 7 groupes : médias, fichiers, développement &amp; IA, accès, supervision, réseau, labo.</p>
+          <p style="margin: 0"><strong>05 défense.</strong> CrowdSec sur le pare-feu, Caddy et le VPS ; Wazuh (28 agents) ; connexion unique Authentik (20 applications) ; SSH uniquement via Warpgate ; sauvegardes PBS chaque nuit et copie chiffrée hors site.</p>
+          <p style="margin: 0"><strong>06 pratique.</strong> Top 2 % sur TryHackMe (relevé le 14/12/2026), 8 writeups publiés, THCon 2025, CPTS en cours.</p>
+          <p style="margin: 0"><strong>07 projets.</strong> ludex, fleett, calque, cipherbot — et 20 dépôts en annexe.</p>
+          <p style="margin: 0"><strong>08 contact.</strong> Alternance cyber, septembre 2027, Toulouse.</p>
         </div>
 
         <p style="margin: 0 0 16px; font-size: 15px; line-height: 1.7">

@@ -164,7 +164,7 @@ export default function App() {
 
   return (
     <>
-      <a className="skip-link" href="#lab" onClick={anchorClick('lab')}>
+      <a className="skip-link" href="#statement" onClick={anchorClick('statement')}>
         {pick(ui.skip)}
       </a>
       <SiteLoader />

@@ -71,6 +71,9 @@
   padding: 2rem 2.5rem 2rem 4.5rem;
   color: var(--paper);
   --focus-ring: var(--paper);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
   visibility: hidden;
   transition: visibility 0s 0.9s;
 }
@@ -160,14 +163,27 @@
   display: block;
   flex: none;
   align-self: center;
-  width: 0;
+  width: 0.44em;
   height: 0.44em;
-  margin-right: 0;
+  margin-right: 0.72rem;
   background: var(--glyph, var(--blue));
   border-radius: 0;
+  animation: glyph-tick 0.5s var(--ease-bounce-soft);
   transition:
-    width 0.4s var(--ease-bounce),
-    margin 0.4s var(--ease-out);
+    background-color 0.8s var(--ease-out),
+    transform 0.4s var(--ease-bounce);
+}
+
+@keyframes glyph-tick {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.4;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .link__glyph[data-shape='1'] {
@@ -197,8 +213,7 @@
 .panel-link:hover .link__glyph,
 .panel-link:focus-visible .link__glyph,
 .panel-link.is-current .link__glyph {
-  width: 0.44em;
-  margin-right: 0.72rem;
+  transform: scale(1.18);
 }
 
 .panel-link__text {
@@ -321,12 +336,12 @@
   }
 
   .panel__nav {
-    gap: 0.25rem;
-    margin-top: 28px;
+    gap: 0.15rem;
+    margin-top: 24px;
   }
 
   .panel-link {
-    font-size: 2.25rem;
+    font-size: 2rem;
   }
 
   .link__num {

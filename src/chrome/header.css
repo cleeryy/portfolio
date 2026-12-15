@@ -66,21 +66,18 @@
   color: inherit;
 }
 
+/* Wordmark: one calm pink square + the word (v15). */
 .logo__mark {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.logo__pixel {
   display: block;
-  width: 7px;
-  height: 7px;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--pink);
   transform-origin: 50% 100%;
 }
 
-.logo.is-hopping .logo__pixel {
-  animation: logo-hop 0.6s var(--ease-bounce-soft) calc(var(--i, 0) * 80ms) both;
+.logo.is-hopping .logo__mark {
+  animation: logo-hop 0.6s var(--ease-bounce-soft) both;
 }
 
 @keyframes logo-hop {
@@ -184,11 +181,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo.is-hopping .logo__pixel {
+  .logo.is-hopping .logo__mark {
     animation: none;
   }
 }
 
-html[data-motion='reduced'] .logo.is-hopping .logo__pixel {
+html[data-motion='reduced'] .logo.is-hopping .logo__mark {
   animation: none;
 }
