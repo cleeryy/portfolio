@@ -465,7 +465,7 @@ export const site: Site = {
   chapters,
 
   profile: {
-    name: 'Clery Arque-Ferradou',
+    name: 'Cléry Arque-Ferradou',
     role,
     claim: {
       en: "I run a network. I'm learning to break it.",
@@ -624,7 +624,7 @@ export const site: Site = {
     fiche: {
       title: { en: 'contact card', fr: fr('fiche contact') },
       rows: [
-        { label: { en: 'name', fr: 'nom' }, value: 'Clery Arque-Ferradou' },
+        { label: { en: 'name', fr: 'nom' }, value: 'Cléry Arque-Ferradou' },
         { label: { en: 'role', fr: fr('rôle') }, value: role },
         { label: { en: 'school', fr: fr('école') }, value: contactFacts.status.school },
         { label: { en: 'available', fr: fr('dispo') }, value: availability.start },
