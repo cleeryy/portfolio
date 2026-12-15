@@ -51,7 +51,6 @@ export default function PageFx() {
     let rows = 0
     let raf = 0
     let running = false
-    let lastTime = 0
     let lastX = Number.NaN
     let lastY = Number.NaN
 
@@ -123,21 +122,18 @@ export default function PageFx() {
     }
 
     const frame = (now: number) => {
-      lastTime = now
       ctx.clearRect(0, 0, width, height)
       drawCells(now)
       if (cells.size > 0) {
         raf = requestAnimationFrame(frame)
       } else {
         running = false
-        lastTime = 0
       }
     }
 
     const wake = () => {
       if (running || document.hidden) return
       running = true
-      lastTime = 0
       raf = requestAnimationFrame(frame)
     }
 
