@@ -14,7 +14,7 @@ import Reveal from '../../ui/Reveal'
 import ChapterTitle from '../../ui/ChapterTitle'
 import MetaPairs from '../../ui/MetaPairs'
 import RuleLink from '../../ui/RuleLink'
-import ProjectSeal from '../../ui/ProjectSeal'
+import ProjectPoster from '../../ui/ProjectPoster'
 import ChapterFoot from '../../chrome/ChapterFoot'
 import RepoAnnex from './RepoAnnex'
 import './work.css'
@@ -27,9 +27,9 @@ gsap.registerPlugin(ScrollTrigger)
    Desktop/tablet: a 100svh sticky stage inside a 370svh scroll track. One
    ScrollTrigger scrubs the active project 0→3 (reversible): the left list
    shows the four project names in large type, stepped opacities by distance
-   (1 / .6 / .5 / .45), a 40px active indent and a ruler + arrow in the
-   gutter. The right panel keeps the active project's 330×420 ProjectSeal
-   cover and all its copy; inactive panels stay in the DOM (size reserved) but
+   (1 / .6 / .5 / .45), a 64px active indent and a dynamic graduated ruler +
+   bold arrow in the gutter. The right panel keeps the active project's
+   330×420 poster cover and all its copy; inactive panels stay in the DOM (size reserved) but
    are inert + aria-hidden, so the list buttons are the single control.
 
    A row click scrolls to the middle of that project's band on the track;
@@ -101,7 +101,6 @@ export default function Work() {
   const scrollRaf = useRef(0)
 
   const activeProject = PROJECTS[active] ?? PROJECTS[0]
-  const activeAccent = FLASH[PROJECT_COLORS[activeProject.slug] ?? flashAt(active)]
   const titleLabel = pick(site.work.title)
 
   /* One ScrollTrigger for the whole library track (desktop/tablet only).
@@ -113,6 +112,8 @@ export default function Work() {
     const mm = gsap.matchMedia()
     mm.add('(min-width: 768px)', () => {
       const update = (progress: number) => {
+        // The ruler ticks drift and stretch continuously with the scrub.
+        track.style.setProperty('--work-progress', progress.toFixed(4))
         // A hair of tolerance so an exact 25 / 50 / 75 % scroll position
         // (rounded to a whole pixel by the browser) still lands on the
         // intended project instead of the one before.
@@ -131,7 +132,10 @@ export default function Work() {
         onRefresh: (self) => update(self.progress),
       })
       update(trigger.progress)
-      return () => trigger.kill()
+      return () => {
+        trigger.kill()
+        track.style.removeProperty('--work-progress')
+      }
     })
 
     if (document.fonts?.ready) {
@@ -258,16 +262,26 @@ export default function Work() {
       <div className="work__track" ref={trackRef}>
         <div className="work__sticky">
           <div className="work__library">
-            <div className="work__list-wrap">
-              <span className="work__ruler" aria-hidden="true" />
-              <div
-                className="work__list"
-                role="group"
-                aria-label={titleLabel}
-                style={{ '--work-active': active } as CSSProperties}
-              >
+            <div
+              className="work__list-wrap"
+              style={{ '--work-active': active } as CSSProperties}
+            >
+              <span className="work__ruler" aria-hidden="true">
+                <span className="work__ruler-ticks" />
+                <span className="work__ruler-mark" />
+              </span>
+              <div className="work__list" role="group" aria-label={titleLabel}>
                 <span className="work__arrow" aria-hidden="true">
-                  →
+                  <svg viewBox="0 0 48 28" aria-hidden="true" focusable="false">
+                    <path
+                      d="M2 14H43M31 4L45 14L31 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3.2"
+                      strokeLinecap="square"
+                      strokeLinejoin="miter"
+                    />
+                  </svg>
                 </span>
                 {PROJECTS.map((project, index) => {
                   const selected = index === active
@@ -301,19 +315,8 @@ export default function Work() {
                 <p className="work__counter label">
                   ({pad(active + 1)} / {pad(PROJECTS.length)})
                 </p>
-                <div
-                  className="work__cover"
-                  key={activeProject.slug}
-                  aria-hidden="true"
-                  style={{ '--accent': activeAccent } as CSSProperties}
-                >
-                  <span className="work__seal">
-                    <ProjectSeal slug={activeProject.slug} size={240} />
-                  </span>
-                  <span className="work__cover-meta label">
-                    {activeProject.year}
-                    {activeProject.release ? ` · ${activeProject.release.version}` : ''}
-                  </span>
+                <div className="work__cover" key={activeProject.slug} aria-hidden="true">
+                  <ProjectPoster project={activeProject} />
                 </div>
               </div>
 
@@ -367,9 +370,7 @@ export default function Work() {
                 onKeyDown={(event) => onTabKeyDown(event, index)}
               >
                 <span className="work-tab__thumb" aria-hidden="true">
-                  <span className="work-tab__seal">
-                    <ProjectSeal slug={project.slug} size={140} />
-                  </span>
+                  <ProjectPoster project={project} />
                 </span>
                 <span className="work-tab__index serif">{pad(index + 1)}</span>
                 <span className="work-tab__glyph" aria-hidden="true" />

@@ -1,0 +1,85 @@
+/* ============================================================================
+   poster.css — project cover posters (v21)
+   ----------------------------------------------------------------------------
+   Paper / ink / one flash accent per project, Instrument Sans 500 for the
+   big names and EB Garamond italic for the editorial accents. Everything is
+   inline SVG; the parent cover keeps its aspect ratio and swap bounce.
+   ========================================================================== */
+
+.poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+}
+
+.poster--accent-blue {
+  --poster-accent: var(--blue);
+}
+
+.poster--accent-pink {
+  --poster-accent: var(--pink);
+}
+
+.poster--accent-yellow {
+  --poster-accent: var(--yellow);
+}
+
+.poster--accent-olive {
+  --poster-accent: var(--olive);
+}
+
+.poster .p-paper {
+  fill: var(--paper);
+}
+
+.poster .p-ink {
+  fill: var(--ink);
+}
+
+.poster .p-accent {
+  fill: var(--poster-accent);
+}
+
+.poster .p-stroke-ink {
+  stroke: var(--ink);
+  fill: none;
+}
+
+.poster .p-stroke-paper {
+  stroke: var(--paper);
+  fill: none;
+}
+
+.poster .p-stroke-accent {
+  stroke: var(--poster-accent);
+  fill: none;
+}
+
+.poster .poster__dot-ink {
+  fill: var(--ink);
+}
+
+.poster .poster__dot-paper {
+  fill: var(--paper);
+}
+
+.poster__name {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-sans);
+  letter-spacing: -0.055em;
+}
+
+.poster__serif {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: var(--weight-serif);
+  letter-spacing: -0.03em;
+}
+
+.poster__meta {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-sans);
+  font-size: 9px;
+  letter-spacing: 0.085em;
+}

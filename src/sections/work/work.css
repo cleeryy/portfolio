@@ -1,10 +1,12 @@
 /* ============================================================================
-   work.css — chapter 06: the library list (v18) + the 20-repo annex
+   work.css — chapter 06: the library list (v21) + the 20-repo annex
    ----------------------------------------------------------------------------
-   Desktop/tablet: 370svh track + 100svh sticky stage. Left: ruler, four giant
-   project buttons, steps of opacity, arrow gutter, 40px active indent.
-   Right: 330×420 ProjectSeal cover + stacked panels (only the active one is
-   visible / in the a11y tree). Mobile: v15 horizontal snap deck.
+   Desktop/tablet: 370svh track + 100svh sticky stage. Left: dynamic ruler
+   (ticks drift/scale with scroll progress, active mark slides with the active
+   row), four giant project buttons, steps of opacity, a bold arrow and a 64px
+   active indent. Right: 330×420 poster cover + stacked panels (only the
+   active one is visible / in the a11y tree). Mobile: v15 horizontal snap deck
+   with the same posters at 330×420. Annex sits inside the site grid margins.
    ========================================================================== */
 
 .work {
@@ -48,12 +50,24 @@
   align-items: stretch;
   gap: 0.9rem;
   min-width: 0;
+  --row-h: clamp(90px, 9.8vh, 108px);
+  --work-indent: 64px;
 }
 
 .work__ruler {
+  position: relative;
   flex: none;
-  width: 11px;
+  width: 26px;
   align-self: stretch;
+  overflow: clip;
+}
+
+.work__ruler-ticks {
+  position: absolute;
+  top: -88px;
+  right: 0;
+  bottom: -88px;
+  left: 0;
   background-image:
     repeating-linear-gradient(
       to bottom,
@@ -66,13 +80,33 @@
       transparent 1px 8px
     );
   background-size:
-    11px 44px,
-    5px 8px;
+    22px 44px,
+    10px 8px;
   background-position:
     left top,
     left top;
   background-repeat: repeat-y, repeat-y;
-  opacity: 0.85;
+  opacity: 0.72;
+  transform-origin: 50% 50%;
+  transform:
+    translateY(calc(var(--work-progress, 0) * -88px))
+    scaleY(calc(1 + var(--work-progress, 0) * 0.05));
+  will-change: transform;
+}
+
+.work__ruler-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 2px;
+  background: var(--ink);
+  transform-origin: left center;
+  transform: translateY(
+    calc(var(--work-active, 0) * var(--row-h) + var(--row-h) / 2 - 1px)
+  );
+  transition: transform 0.55s var(--ease-bounce);
+  will-change: transform;
 }
 
 .work__list {
@@ -80,7 +114,6 @@
   flex: 1 1 auto;
   min-width: 0;
   font-size: clamp(2.5rem, 5.4vw, 6rem);
-  --row-h: clamp(90px, 9.8vh, 108px);
 }
 
 .work__arrow {
@@ -90,9 +123,6 @@
   display: flex;
   align-items: center;
   height: var(--row-h);
-  font-size: 0.5em;
-  line-height: 1;
-  letter-spacing: 0;
   color: var(--ink);
   opacity: 0;
   pointer-events: none;
@@ -100,6 +130,13 @@
   transition:
     transform 0.55s var(--ease-bounce),
     opacity 0.4s var(--ease-out);
+}
+
+.work__arrow svg {
+  display: block;
+  width: 2.75rem;
+  height: 1.6rem;
+  overflow: visible;
 }
 
 .is-arrived .work__arrow {
@@ -131,7 +168,7 @@
 }
 
 .work-row[aria-current='true'] .work-row__inner {
-  transform: translateX(40px);
+  transform: translateX(var(--work-indent, 64px));
 }
 
 .work-row__label {
@@ -168,22 +205,10 @@
   aspect-ratio: 330 / 420;
   width: 100%;
   max-width: 330px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--natural-bg);
+  background: var(--paper);
   color: var(--ink);
+  overflow: clip;
   animation: cover-in 0.5s var(--ease-bounce) both;
-}
-
-.work__cover::before {
-  content: '';
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  width: 10px;
-  height: 10px;
-  background: var(--accent, var(--blue));
 }
 
 @keyframes cover-in {
@@ -196,23 +221,6 @@
     opacity: 1;
     transform: none;
   }
-}
-
-.work__seal {
-  display: block;
-  width: 68%;
-  aspect-ratio: 1;
-  color: var(--ink);
-  --seal-accent: var(--accent, var(--blue));
-}
-
-.work__cover-meta {
-  position: absolute;
-  left: 12px;
-  bottom: 10px;
-  font-size: 0.875rem;
-  color: var(--ink-65);
-  opacity: 1;
 }
 
 .work__panels {
@@ -412,7 +420,7 @@
 
 /* Annex */
 .annex {
-  margin-top: 4rem;
+  margin: 4rem var(--grid-margin) 2rem;
   padding-top: 0.9rem;
   border-top: 1px solid var(--ink-rule);
 }
@@ -534,15 +542,31 @@
 
   .work__list-wrap {
     gap: 0.6rem;
+    --row-h: clamp(84px, 9.4vh, 98px);
+    --work-indent: 56px;
   }
 
   .work__ruler {
-    width: 9px;
+    width: 20px;
+  }
+
+  .work__ruler-ticks {
+    background-size:
+      16px 44px,
+      8px 8px;
+  }
+
+  .work__ruler-mark {
+    width: 20px;
+  }
+
+  .work__arrow svg {
+    width: 2.35rem;
+    height: 1.37rem;
   }
 
   .work__list {
-    font-size: clamp(3.05rem, 5.4vw, 3.6rem);
-    --row-h: clamp(84px, 9.4vh, 98px);
+    font-size: clamp(2.55rem, 5.2vw, 3.45rem);
   }
 
   .work__cover {
@@ -566,6 +590,7 @@
   .work__deck {
     display: block;
     margin-top: 1.25rem;
+    padding-inline: var(--grid-margin);
   }
 
   .work__view {
@@ -602,23 +627,18 @@
   }
 
   .work-tab__thumb {
-    display: flex;
+    display: block;
     grid-column: 1 / -1;
     grid-row: 1;
-    aspect-ratio: 330 / 300;
+    aspect-ratio: 330 / 420;
     width: 100%;
-    align-items: center;
-    justify-content: center;
-    background: var(--natural-bg);
+    background: var(--paper);
     margin-bottom: 0.45rem;
     overflow: clip;
   }
 
-  .work-tab__seal {
-    display: block;
-    width: 60%;
-    aspect-ratio: 1;
-    --seal-accent: var(--glyph, var(--blue));
+  .work-tab.is-active .work-tab__thumb {
+    animation: cover-in 0.5s var(--ease-bounce) both;
   }
 
   .work-tab__index {
@@ -653,7 +673,7 @@
   }
 
   .annex {
-    margin-top: 2.75rem;
+    margin: 2.75rem var(--grid-margin) 1.25rem;
   }
 
   .annex__legend {
@@ -685,18 +705,22 @@
   }
 
   .work__arrow,
+  .work__ruler-ticks,
+  .work__ruler-mark,
   .work-row,
   .work-row__inner,
   .work-panel,
   .work__cover,
   .work__panel,
   .work-tab__glyph,
+  .work-tab__thumb,
   .annex__sq {
     transition: none !important;
     animation: none !important;
   }
 
-  .work-tab.is-active .work-tab__sub {
+  .work-tab.is-active .work-tab__sub,
+  .work-tab.is-active .work-tab__thumb {
     animation: none !important;
   }
 }
@@ -715,17 +739,21 @@ html[data-motion='reduced'] .work__sticky {
 }
 
 html[data-motion='reduced'] .work__arrow,
+html[data-motion='reduced'] .work__ruler-ticks,
+html[data-motion='reduced'] .work__ruler-mark,
 html[data-motion='reduced'] .work-row,
 html[data-motion='reduced'] .work-row__inner,
 html[data-motion='reduced'] .work-panel,
 html[data-motion='reduced'] .work__cover,
 html[data-motion='reduced'] .work__panel,
 html[data-motion='reduced'] .work-tab__glyph,
+html[data-motion='reduced'] .work-tab__thumb,
 html[data-motion='reduced'] .annex__sq {
   transition: none !important;
   animation: none !important;
 }
 
-html[data-motion='reduced'] .work-tab.is-active .work-tab__sub {
+html[data-motion='reduced'] .work-tab.is-active .work-tab__sub,
+html[data-motion='reduced'] .work-tab.is-active .work-tab__thumb {
   animation: none !important;
 }
