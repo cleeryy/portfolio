@@ -109,7 +109,7 @@ export default function MenuPanel({ open, onClose, onNavigate }: MenuPanelProps)
       ref={panelRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`${ui.brand} — ${pick(ui.menuButton)}`}
+      aria-label={`${ui.brand} · ${pick(ui.menuButton)}`}
       aria-hidden={!open}
       inert={!open}
     >

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Home from './pages/home/Home'
+import Legal from './pages/legal/Legal'
+import { legalDocs } from './content/legal'
 import Header from './chrome/Header'
 import MenuPanel from './chrome/MenuPanel'
 import SiteLoader from './chrome/SiteLoader'
@@ -21,7 +23,7 @@ import { ui } from './ui/copy'
  * shell fixed (preserving scrollTop), slides/rotates it −2.5°, stops Lenis;
  * closing restores scroll, Lenis and focus unless a chapter jump takes over.
  */
-export default function App() {
+function HomeShell() {
   const { pick } = useLang()
   const [menuOpen, setMenuOpen] = useState(false)
   const [locked, setLocked] = useState(false)
@@ -41,6 +43,18 @@ export default function App() {
   useEffect(() => initAnchorHash(), [])
   useEffect(() => initScramble(), [])
   useEffect(() => initColorScramble(), [])
+
+  /* Home keeps its own document title + canonical when rendered directly or
+     after a legal route (the legal page restores these in its cleanup). */
+  useEffect(() => {
+    document.title = 'cleeryy · network, security, work'
+    document
+      .querySelector<HTMLLinkElement>('link[rel="canonical"]')
+      ?.setAttribute('href', 'https://cleeryy.com/')
+    document
+      .querySelector<HTMLMetaElement>('meta[property="og:url"]')
+      ?.setAttribute('content', 'https://cleeryy.com/')
+  }, [])
 
   useEffect(() => {
     return () => {
@@ -195,4 +209,22 @@ export default function App() {
       <Cursor />
     </>
   )
+}
+
+/** Normalise a pathname for the two legal routes (trailing slash tolerated). */
+function legalPath(pathname: string): string {
+  const trimmed = pathname.replace(/\/+$/, '')
+  return trimmed === '' ? '/' : trimmed
+}
+
+/**
+ * One-page app + two direct legal routes. `/mentions-legales` and
+ * `/confidentialite` render the paper legal document; every other path
+ * (including unknown ones) renders the Home sheet.
+ */
+export default function App() {
+  const path = typeof window === 'undefined' ? '/' : legalPath(window.location.pathname)
+  if (path === legalDocs.legal.path) return <Legal doc={legalDocs.legal} />
+  if (path === legalDocs.privacy.path) return <Legal doc={legalDocs.privacy} />
+  return <HomeShell />
 }

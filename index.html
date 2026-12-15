@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-    <title>cleeryy — network, security, work</title>
+    <title>cleeryy · network, security, work</title>
     <meta
       name="description"
       content="Cléry Arque-Ferradou, Toulouse. A segmented home network: 2 Proxmox nodes, 8 segments, 53 guests, 41 services. Defense in layers: CrowdSec, a Wazuh SIEM, Authentik SSO, a Warpgate SSH bastion, nightly PBS backups. TryHackMe top 2%, 8 writeups. Four projects and 20 repositories."
@@ -14,23 +14,27 @@
     <meta name="color-scheme" content="light" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Instrument Sans (400–700, 500 by default) + EB Garamond Italic (400–600).
-         Free Google Fonts; latin + latin-ext (French accents verified). -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Self-hosted typefaces: Instrument Sans (400–700) + EB Garamond Italic
+         (400–600), latin + latin-ext subsets. No request leaves for Google Fonts. -->
     <link
       rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,400..600&amp;family=Instrument+Sans:wght@400..700&amp;display=swap"
+      href="/fonts/instrument-sans-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,400..600&amp;family=Instrument+Sans:wght@400..700&amp;display=swap"
+      rel="preload"
+      href="/fonts/eb-garamond-italic-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="cleeryy" />
-    <meta property="og:title" content="cleeryy — network, security, work" />
+    <meta property="og:title" content="cleeryy · network, security, work" />
     <meta
       property="og:description"
       content="A segmented network he actually operates: 2 nodes, 8 segments, 53 guests, 41 services. CrowdSec, a Wazuh SIEM, Authentik SSO, a Warpgate SSH bastion, PBS backups. TryHackMe top 2%, 8 writeups. Four projects, 20 repositories."
@@ -50,7 +54,7 @@
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://cleeryy.com/og.jpg" />
-    <meta name="twitter:title" content="cleeryy — network, security, work" />
+    <meta name="twitter:title" content="cleeryy · network, security, work" />
     <meta
       name="twitter:description"
       content="One page, eight chapters: cover, in short, lab, services, defense, practice, work, contact — 53 guests, 41 services, 8 writeups, 20 repositories."

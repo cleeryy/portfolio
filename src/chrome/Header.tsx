@@ -80,7 +80,7 @@ export default function Header({ menuOpen, onOpenMenu, onHome, toggleRef }: Head
         className={hop ? 'logo is-hopping' : 'logo'}
         href="#cover"
         onClick={onBrand}
-        aria-label={`${ui.brand} — ${pick(ui.backToTop)}`}
+        aria-label={`${ui.brand} · ${pick(ui.backToTop)}`}
         data-press=""
       >
         <span className="logo__mark" aria-hidden="true" />
@@ -101,7 +101,7 @@ export default function Header({ menuOpen, onOpenMenu, onHome, toggleRef }: Head
       </p>
 
       <p className="header__cell header__cell--place">
-        {place}, France —{' '}
+        {place}, France ·{' '}
         <time className="header__time" dateTime={now.iso}>
           {now.label} CET
         </time>

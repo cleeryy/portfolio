@@ -1,0 +1,327 @@
+/* ============================================================================
+   legal.css — the two legal pages on paper (v22)
+   ----------------------------------------------------------------------------
+   Same grid margins (30px / 20px), paper + ink, flash squares. Minimal header
+   (wordmark to `/`, Toulouse clock, EN/FR switch), big sans title, serif
+   italic lead, ruled blocks with a square glyph and label in parentheses,
+   readable 16px body column (~62ch), notice, rule-link actions, footer.
+   ========================================================================== */
+
+.legal-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  --focus-ring: var(--blue);
+}
+
+/* Minimal header */
+.legal-header {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  align-items: center;
+  padding: 2rem var(--grid-margin) 0;
+}
+
+.legal-header__brand {
+  grid-column: 1 / 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-self: start;
+  min-height: 44px;
+  margin-block: -0.75rem;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: var(--weight-sans);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.legal-header__mark {
+  display: block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--pink);
+}
+
+.legal-header__word {
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.legal-header__clock {
+  grid-column: 6 / 11;
+  margin: 0;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  white-space: nowrap;
+}
+
+.legal-header__clock time {
+  opacity: 0.65;
+}
+
+.legal-header__lang {
+  grid-column: 11 / 13;
+  justify-self: end;
+}
+
+/* Document */
+.legal {
+  flex: 1 1 auto;
+  width: 100%;
+  padding: clamp(64px, 8.5vw, 118px) var(--grid-margin) clamp(64px, 8vw, 104px);
+}
+
+.legal__head {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+}
+
+.legal__label {
+  grid-column: 1 / 13;
+  margin: 0 0 0.9rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink-65);
+}
+
+.legal__title {
+  grid-column: 1 / 12;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: var(--weight-sans);
+  font-size: clamp(3rem, 8vw, 7rem);
+  line-height: 0.88;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+  max-width: 16ch;
+  overflow-wrap: break-word;
+}
+
+.legal__lead {
+  grid-column: 1 / 9;
+  margin: clamp(1.1rem, 2vw, 1.6rem) 0 0;
+  max-width: 34ch;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: var(--weight-serif);
+  font-size: clamp(1.3rem, 2.3vw, 2rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.legal__updated {
+  grid-column: 1 / 13;
+  margin: 1.2rem 0 0;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink-65);
+}
+
+/* Ruled blocks */
+.legal__blocks {
+  margin-top: clamp(3rem, 6vw, 5.25rem);
+}
+
+.legal__block {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  padding: 1.55rem 0 1.65rem;
+  border-top: 1px solid var(--ink-rule);
+}
+
+.legal__block-head {
+  grid-column: 1 / 4;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  align-self: start;
+  padding-top: 0.12rem;
+  min-width: 0;
+}
+
+.legal__square {
+  display: block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--glyph, var(--blue));
+}
+
+.legal__block-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: var(--weight-sans);
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  letter-spacing: 0;
+  color: var(--ink-65);
+}
+
+.legal__block-body {
+  grid-column: 4 / 11;
+  min-width: 0;
+  max-width: 62ch;
+}
+
+.legal__block-body p {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+.legal__block-body p + p {
+  margin-top: 0.75rem;
+}
+
+.legal__list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+
+.legal__list li {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.legal__list li + li {
+  margin-top: 0.35rem;
+}
+
+.legal__list li::marker {
+  color: var(--ink-45);
+}
+
+.legal__notice {
+  margin: 0;
+  padding: 1.1rem 0 1.35rem;
+  border-top: 1px solid var(--ink-rule);
+  max-width: 62ch;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink-65);
+}
+
+/* Actions */
+.legal__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  row-gap: 1.25rem;
+  max-width: 44rem;
+  margin-top: clamp(2.25rem, 4.5vw, 3.5rem);
+}
+
+.legal__action {
+  width: 100%;
+  font-size: var(--text-label);
+}
+
+.legal .rule-link:hover .arrow[data-dir='left'],
+.legal .rule-link:focus-visible .arrow[data-dir='left'] {
+  transform: translateX(-0.35rem);
+}
+
+/* Footer line */
+.legal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding: 1.25rem var(--grid-margin) 1.75rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink);
+}
+
+.legal-footer__copy {
+  opacity: 0.65;
+}
+
+@media (max-width: 1023px) {
+  .legal__block-body {
+    grid-column: 4 / 13;
+  }
+}
+
+@media (max-width: 767px) {
+  .legal-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    row-gap: 0.35rem;
+    padding: 1.25rem var(--grid-margin) 0;
+  }
+
+  .legal-header__brand {
+    order: 1;
+    margin-block: 0;
+  }
+
+  .legal-header__lang {
+    order: 2;
+  }
+
+  .legal-header__clock {
+    order: 3;
+    flex: 0 0 100%;
+    margin-top: 0.25rem;
+  }
+
+  .legal {
+    padding: 3.5rem var(--grid-margin) 4.5rem;
+  }
+
+  .legal__title {
+    grid-column: 1 / 13;
+    font-size: clamp(2.55rem, 11.5vw, 3.5rem);
+    max-width: none;
+  }
+
+  .legal__lead {
+    grid-column: 1 / 13;
+    font-size: 1.3rem;
+  }
+
+  .legal__block {
+    display: block;
+    padding: 1.25rem 0 1.35rem;
+  }
+
+  .legal__block-head {
+    margin-bottom: 0.7rem;
+  }
+
+  .legal__block-body {
+    max-width: none;
+  }
+
+  .legal__notice {
+    max-width: none;
+  }
+
+  .legal__actions {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.4rem;
+  }
+
+  .legal-footer {
+    padding: 1.25rem var(--grid-margin) 1.5rem;
+  }
+}

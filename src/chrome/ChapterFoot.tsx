@@ -2,6 +2,7 @@ import { chapterRef, chapters } from '../lib/chapters'
 import type { ChapterId } from '../lib/chapters'
 import { ui } from '../ui/copy'
 import { useLang } from '../lib/i18n'
+import LegalLinks from '../ui/LegalLinks'
 
 const YEAR = 2026
 
@@ -11,17 +12,22 @@ type ChapterFootProps = {
   note?: string
 }
 
-/** Footer line: © year (+ credit) left, `02 / 08` right. */
+/** Footer line: © year (+ credit) + legal links left, `02 / 08` right. */
 export default function ChapterFoot({ chapter, credit = false, note }: ChapterFootProps) {
   const { pick } = useLang()
   return (
     <footer className="chapter-foot">
-      <span>
-        © {YEAR}
-        {credit ? ` — ${pick(ui.credit)}` : ''}
+      <div className="chapter-foot__meta">
+        <span className="chapter-foot__copy">
+          © {YEAR}
+          {credit ? ` · ${pick(ui.credit)}` : ''}
+        </span>
+        {note ? <span className="chapter-foot__copy">{note}</span> : null}
+        <LegalLinks />
+      </div>
+      <span className="chapter-foot__index">
+        {`${chapterRef(chapter)} / ${String(chapters.length).padStart(2, '0')}`}
       </span>
-      {note ? <span>{note}</span> : null}
-      <span>{`${chapterRef(chapter)} / ${String(chapters.length).padStart(2, '0')}`}</span>
     </footer>
   )
 }

@@ -1,4 +1,4 @@
-type ArrowDir = 'right' | 'up' | 'down' | 'external'
+type ArrowDir = 'right' | 'left' | 'up' | 'down' | 'external'
 
 type ArrowProps = {
   dir?: ArrowDir
@@ -7,6 +7,7 @@ type ArrowProps = {
 
 const PATHS: Record<ArrowDir, string> = {
   right: 'M1 6h10M7 2l4 4-4 4',
+  left: 'M11 6H1M5 2 1 6l4 4',
   up: 'M6 11V1M2 5l4-4 4 4',
   down: 'M6 1v10M2 7l4 4 4-4',
   external: 'M2.5 9.5 9.5 2.5M4 2.5h5.5V8',

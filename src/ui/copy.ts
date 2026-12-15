@@ -28,6 +28,7 @@ export const ui = {
   backToTop: { en: 'back to the top', fr: 'retour en haut' } as Bi,
   credit: { en: 'designed and coded by cleeryy', fr: 'conçu et codé par cleeryy' } as Bi,
   language: { en: 'Language', fr: 'Langue' } as Bi,
+  legalNav: { en: 'legal pages', fr: 'pages légales' } as Bi,
   availability: { en: 'Availability', fr: 'Disponibilité' } as Bi,
   sayHello: { en: 'Say hello', fr: 'Dire bonjour' } as Bi,
   menuElsewhere: { en: 'Elsewhere', fr: 'Ailleurs' } as Bi,
