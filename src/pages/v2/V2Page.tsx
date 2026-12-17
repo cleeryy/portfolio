@@ -12,9 +12,6 @@ import { ui } from '../../ui/copy'
 import Cover from '../../sections/cover/Cover'
 import Statement from '../../sections/statement/Statement'
 import type { StickerPlanEntry, WordFx } from '../../sections/statement/Statement'
-import Lab from '../../sections/lab/Lab'
-import Services from '../../sections/services/Services'
-import Defense from '../../sections/defense/Defense'
 import Practice from '../../sections/practice/Practice'
 import Contact from '../../sections/contact/Contact'
 import Header from '../../chrome/Header'
@@ -23,23 +20,28 @@ import PageFx from '../../chrome/PageFx'
 import Cursor from '../../chrome/Cursor'
 import { statementV2 } from '../../content/v2'
 import V2Intro from './V2Intro'
+import V2Lab from './V2Lab'
+import V2Services from './V2Services'
+import V2Defense from './V2Defense'
 import V2Work from './V2Work'
 import { initHoverSound, setSoundEnabled, useSoundEnabled } from './sound'
 import './v2.css'
 
 /* ============================================================================
-   V2Page — /v2 preview, part 1 (v24): chrome + intro + personal statement + Work
+   V2Page — /v2 preview (v24–v25): chrome + intro + statement + visual chapters
    ----------------------------------------------------------------------------
-   The "all the v24 modifications" page, built incrementally. Same shell and
-   the same eight chapters/ids as Home in the same order: Cover, Statement
-   (statementV2 words/title, same scrub + 8 stickers), Lab, Services, Defense,
-   Practice, V2Work (variant C carousel polished, no sticky), Contact. Home at
-   `/` is untouched; this route only adds:
+   The "all the v24/v25 modifications" page, built incrementally. Same shell
+   and the same eight chapters/ids as Home in the same order: Cover, Statement
+   (statementV2 words/title, same scrub + 8 stickers), V2Lab (architecture
+   diagram from infra.ts), V2Services (bento modules, organic hover card,
+   in-place expansion), V2Defense (ink band, 6-layer chain + 4 visual cards),
+   Practice, V2Work (variant C carousel polished, no sticky), Contact. Home
+   at `/` is untouched; this route only adds:
    - the CLÉRY intro then 8-pixel assembly (V2Intro, ≤1.5 s, skipped reduced);
    - the fixed film-grain overlay (.v2-grain, below the menu sheet);
    - the arrow-on-dot cursor (html.v2 + Cursor still drawing the dot/halo);
    - the hover click sound + Menu sound toggle and home link (sound.ts);
-   - the personal statement (statementV2) and the Work carousel (V2Work).
+   - the personal statement, diagram, bento, defense cards and Work carousel.
    ========================================================================== */
 
 const V2_STICKERS: StickerPlanEntry[] = [
@@ -289,9 +291,9 @@ export default function V2Page() {
             <main id="top">
               <Cover />
               <Statement {...V2_STATEMENT} />
-              <Lab />
-              <Services />
-              <Defense />
+              <V2Lab />
+              <V2Services />
+              <V2Defense />
               <Practice />
               <V2Work />
               <Contact />

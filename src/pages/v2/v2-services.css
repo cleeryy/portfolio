@@ -1,0 +1,569 @@
+/* ============================================================================
+   v2-services.css — chapter 04 on /v2: compact bento modules, organic hover
+   card (fixed, GSAP quickTo lag + FLIP-like scale), fixed readout, in-place
+   full-row expansion. Desktop 8 cols, tablet 4, mobile 2.
+   ========================================================================== */
+
+.v2svc {
+  padding-bottom: 112px;
+}
+
+.v2svc__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.5rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ink-rule);
+}
+
+.v2svc__counter {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin: 0;
+  flex: none;
+}
+
+.v2svc__count {
+  font-size: clamp(2.2rem, 3.4vw, 3rem);
+  line-height: 0.85;
+  letter-spacing: var(--tracking-number);
+}
+
+.v2svc__unit {
+  font-size: var(--text-label);
+}
+
+.v2svc__total {
+  font-size: var(--text-label);
+}
+
+.v2svc__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.15rem 0.3rem;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.v2svc__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid transparent;
+  color: var(--ink-65);
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  white-space: nowrap;
+  transition:
+    color var(--duration-micro) var(--ease-out),
+    border-color var(--duration-micro) var(--ease-out);
+}
+
+.v2svc__chip:hover,
+.v2svc__chip:focus-visible {
+  color: var(--ink);
+}
+
+.v2svc__chip[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.v2svc__chip-sq {
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  opacity: 0.45;
+  transform: scale(0.85);
+  transition:
+    opacity var(--duration-micro) var(--ease-out),
+    transform var(--duration-spring) var(--ease-bounce);
+}
+
+.v2svc__chip:hover .v2svc__chip-sq,
+.v2svc__chip:focus-visible .v2svc__chip-sq,
+.v2svc__chip[aria-pressed='true'] .v2svc__chip-sq {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.v2svc__chip-n {
+  font-size: 1rem;
+  opacity: 0.7;
+}
+
+/* Fixed ruled readout — always there for touch / keyboard / screen readers. */
+.v2svc__readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 0.25rem 0.65rem;
+  min-height: 4.6rem;
+  margin: 0 0 1.2rem;
+  padding: 0.5rem 0 0.65rem;
+  border-bottom: 1px solid var(--ink-rule);
+  overflow: hidden;
+}
+
+.v2svc__readout-icon {
+  --icon-size: 1.5rem;
+  align-self: center;
+}
+
+.v2svc__readout-name {
+  font-size: 1.0625rem;
+  line-height: 1.2;
+}
+
+.v2svc__readout-group {
+  font-size: 0.875rem;
+}
+
+.v2svc__readout-line {
+  display: -webkit-box;
+  flex: 1 1 16rem;
+  min-width: 10rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink-65);
+}
+
+.v2svc__readout-tag {
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.v2svc__readout-hint {
+  font-size: var(--text-label);
+}
+
+/* Groups */
+.v2svc__group {
+  margin-bottom: 1.7rem;
+}
+
+.v2svc__group:last-child {
+  margin-bottom: 0;
+}
+
+.v2svc__group-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.5rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--ink-rule);
+}
+
+.v2svc__group-ref {
+  font-size: 0.9375rem;
+  color: var(--ink-65);
+}
+
+.v2svc__group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: var(--weight-sans);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.v2svc__group-sq {
+  display: block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+}
+
+.v2svc__group-count {
+  margin-left: auto;
+  font-size: 0.875rem;
+}
+
+.v2svc__grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  align-items: stretch;
+}
+
+/* Module cell */
+.v2svc__cell {
+  display: flex;
+  min-width: 0;
+}
+
+.v2svc__mod {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  min-height: 74px;
+  padding: 9px;
+  background: var(--paper);
+  border: 1px solid var(--ink-rule);
+  color: var(--ink);
+  text-align: left;
+  transition: border-color var(--duration-micro) var(--ease-out);
+}
+
+.v2svc__cell:not(.is-expanded) .v2svc__mod:hover,
+.v2svc__cell:not(.is-expanded) .v2svc__mod:focus-visible {
+  border-color: var(--ink);
+}
+
+.v2svc__cell.is-expanded {
+  grid-column: 1 / -1;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 12px 14px 12px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+.v2svc__cell.is-expanded .v2svc__mod {
+  flex: none;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0;
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+}
+
+.v2svc__mod-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.v2svc__mod-icon {
+  --icon-size: 26px;
+}
+
+.v2svc__mod-name {
+  min-width: 0;
+  font-size: 0.84375rem;
+  font-weight: var(--weight-sans);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.v2svc__mod-mark {
+  margin-left: auto;
+  flex: none;
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--ink-65);
+}
+
+.v2svc__cell.is-expanded .v2svc__mod-main {
+  gap: 12px;
+}
+
+.v2svc__cell.is-expanded .v2svc__mod-icon {
+  --icon-size: 40px;
+}
+
+.v2svc__cell.is-expanded .v2svc__mod-name {
+  font-size: clamp(1.3rem, 2.1vw, 1.8rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.v2svc__cell.is-expanded .v2svc__mod-mark {
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.v2svc__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ink-line);
+  animation: v2svc-detail-in 0.28s var(--ease-out) both;
+}
+
+@keyframes v2svc-detail-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.v2svc__detail-line {
+  max-width: 54ch;
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.v2svc__detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 1.75rem;
+}
+
+.v2svc__detail-pair {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+}
+
+.v2svc__detail-pair .label {
+  opacity: 0.65;
+}
+
+.v2svc__tag {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  color: var(--ink-65);
+  white-space: nowrap;
+}
+
+.v2svc__detail-desc {
+  max-width: 56ch;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink-65);
+}
+
+.v2svc__detail-hint {
+  opacity: 0.65;
+}
+
+/* Cursor hover card */
+.v2svc__card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  max-width: min(20rem, calc(100vw - 24px));
+  color: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.16s var(--ease-out),
+    visibility 0s 0.16s;
+  will-change: transform;
+}
+
+.v2svc__card[data-on='true'] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.16s var(--ease-out),
+    visibility 0s;
+}
+
+.v2svc__card-scale {
+  position: relative;
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+
+.v2svc__card-layer {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.8rem 0.85rem;
+}
+
+.v2svc__card-layer.is-current {
+  animation: v2svc-card-in 0.22s var(--ease-out) both;
+}
+
+.v2svc__card-layer.is-leaving {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: v2svc-card-out 0.2s ease both;
+}
+
+@keyframes v2svc-card-in {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes v2svc-card-out {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.v2svc__card-icon {
+  --icon-size: 40px;
+}
+
+.v2svc__card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.v2svc__card-name {
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.v2svc__card-line {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--ink-65);
+}
+
+.v2svc__card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding-top: 0.35rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--ink-65);
+}
+
+.v2svc__card-tag {
+  white-space: nowrap;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .v2svc__card {
+    display: none;
+  }
+}
+
+@media (max-width: 1099px) {
+  .v2svc__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .v2svc {
+    padding-bottom: 88px;
+  }
+
+  .v2svc__toolbar {
+    align-items: flex-start;
+  }
+
+  .v2svc__filters {
+    flex: 0 0 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    margin-left: 0;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .v2svc__filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .v2svc__chip {
+    flex: none;
+  }
+
+  .v2svc__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .v2svc__mod {
+    min-height: 70px;
+    padding: 8px;
+  }
+
+  .v2svc__mod-name {
+    font-size: 0.8125rem;
+  }
+
+  .v2svc__cell.is-expanded {
+    padding: 10px 12px;
+  }
+
+  .v2svc__cell.is-expanded .v2svc__mod-name {
+    font-size: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2svc__chip,
+  .v2svc__chip-sq,
+  .v2svc__mod,
+  .v2svc__card {
+    transition: none !important;
+  }
+
+  .v2svc__detail,
+  .v2svc__card-layer.is-current,
+  .v2svc__card-layer.is-leaving {
+    animation: none !important;
+  }
+}
+
+html[data-motion='reduced'] .v2svc__chip,
+html[data-motion='reduced'] .v2svc__chip-sq,
+html[data-motion='reduced'] .v2svc__mod,
+html[data-motion='reduced'] .v2svc__card {
+  transition: none !important;
+}
+
+html[data-motion='reduced'] .v2svc__detail,
+html[data-motion='reduced'] .v2svc__card-layer.is-current,
+html[data-motion='reduced'] .v2svc__card-layer.is-leaving {
+  animation: none !important;
+}

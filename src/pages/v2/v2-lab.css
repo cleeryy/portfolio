@@ -1,0 +1,633 @@
+/* ============================================================================
+   v2-lab.css — chapter 03 on /v2: interactive homelab architecture diagram
+   ----------------------------------------------------------------------------
+   Paper diagram: zones as grid areas (Internet → Edge → Proxmox → VPS /
+   Storage / Toulouse), framed node boxes, 44px service chips with paper
+   backgrounds. SVG flow layer sits under the DOM map so lines pass behind
+   chips/headers and stay visible between them. Desktop: diagram 9 cols +
+   sticky side panel 3 cols. ≤1099: panel sticks above the full-width map.
+   ≤1023: 2-col map (left zones | Proxmox), aside row. ≤767: single stack,
+   base flows hidden until a lens is active (filter or selection).
+   ========================================================================== */
+
+.v2lab {
+  padding-bottom: 110px;
+}
+
+.v2lab__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  margin-top: 1.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--ink-rule);
+}
+
+.v2lab__meta-note,
+.v2lab__meta-counts {
+  margin: 0;
+}
+
+.v2lab__meta-counts {
+  white-space: nowrap;
+}
+
+.v2lab__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.2rem;
+  margin: 0.4rem 0 1.35rem;
+}
+
+.v2lab__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid transparent;
+  color: var(--ink-65);
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  white-space: nowrap;
+  transition:
+    color var(--duration-micro) var(--ease-out),
+    border-color var(--duration-micro) var(--ease-out);
+}
+
+.v2lab__filter:hover,
+.v2lab__filter:focus-visible {
+  color: var(--ink);
+}
+
+.v2lab__filter[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.v2lab__filter-sq {
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  opacity: 0.45;
+  transform: scale(0.85);
+  transition:
+    opacity var(--duration-micro) var(--ease-out),
+    transform var(--duration-spring) var(--ease-bounce);
+}
+
+.v2lab__filter:hover .v2lab__filter-sq,
+.v2lab__filter:focus-visible .v2lab__filter-sq,
+.v2lab__filter[aria-pressed='true'] .v2lab__filter-sq {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.v2lab__filter-n {
+  font-size: 1rem;
+  opacity: 0.7;
+}
+
+/* Body: panel + stage */
+.v2lab__body {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  align-items: start;
+}
+
+.v2lab__stage {
+  position: relative;
+  grid-column: 1 / 10;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.v2lab__flows {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.v2lab__flow {
+  fill: none;
+  stroke: var(--flow, var(--ink));
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.18;
+  transition:
+    opacity var(--duration-micro) var(--ease-out),
+    stroke-width var(--duration-micro) var(--ease-out);
+}
+
+.v2lab__flow-dot {
+  fill: var(--flow, var(--ink));
+  opacity: 0;
+  transition: opacity var(--duration-micro) var(--ease-out);
+}
+
+.v2lab__stage[data-lens='true'] .v2lab__flow-group[data-lit='false'] .v2lab__flow {
+  opacity: 0.035;
+}
+
+.v2lab__flow-group[data-lit='true'] .v2lab__flow {
+  opacity: 0.95;
+  stroke-width: 1.8;
+}
+
+.v2lab__flow-group[data-lit='true'] .v2lab__flow-dot {
+  opacity: 0.95;
+}
+
+/* Map */
+.v2lab__map {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) minmax(0, 12rem);
+  grid-template-areas:
+    'internet proxmox aside'
+    'edge proxmox aside';
+  column-gap: 16px;
+  row-gap: 16px;
+  align-items: start;
+}
+
+.v2lab__zone {
+  min-width: 0;
+}
+
+.v2lab__zone--internet {
+  grid-area: internet;
+}
+
+.v2lab__zone--edge {
+  grid-area: edge;
+}
+
+.v2lab__zone--proxmox {
+  grid-area: proxmox;
+}
+
+.v2lab__aside {
+  grid-area: aside;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.v2lab__zone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 3px;
+  border-top: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+}
+
+.v2lab__zone-head[data-hot='true'],
+.v2lab__node-head[data-hot='true'] {
+  outline: 1px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.v2lab__zone-head[data-pinned='true'],
+.v2lab__node-head[data-pinned='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.v2lab__zone-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  font-size: 0.8125rem;
+  font-weight: var(--weight-sans);
+  line-height: 1.2;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.v2lab__zone-sq {
+  display: block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+}
+
+.v2lab__zone-count {
+  flex: none;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.v2lab__solo-note {
+  margin: 6px 0 0;
+  padding: 10px;
+  border: 1px solid var(--ink-rule);
+  background: var(--paper);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--ink-65);
+}
+
+.v2lab__nodes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.v2lab__zone--proxmox .v2lab__nodes {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.25fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.v2lab__node {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--ink-rule);
+}
+
+.v2lab__node[data-hot='true'] {
+  border-color: var(--ink);
+}
+
+.v2lab__node-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  min-height: 44px;
+  padding: 2px 2px 4px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+}
+
+.v2lab__node-static {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 2px 4px;
+  background: var(--paper);
+}
+
+.v2lab__node-name {
+  display: block;
+  max-width: 100%;
+  font-size: 0.875rem;
+  font-weight: var(--weight-sans);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.v2lab__node-sub {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  color: var(--ink-65);
+}
+
+.v2lab__node--empty .v2lab__node-sub {
+  -webkit-line-clamp: 2;
+}
+
+.v2lab__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.v2lab__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 1px solid var(--ink-line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.15;
+  text-align: left;
+  transition:
+    opacity var(--duration-micro) var(--ease-out),
+    border-color var(--duration-micro) var(--ease-out);
+}
+
+.v2lab__chip-icon {
+  --icon-size: 18px;
+}
+
+.v2lab__chip-sq {
+  display: block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+}
+
+.v2lab__chip-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.v2lab__chip[data-dim='true'] {
+  opacity: 0.4;
+}
+
+.v2lab__chip:hover,
+.v2lab__chip[data-hot='true'] {
+  border-color: var(--ink);
+}
+
+.v2lab__chip[data-pinned='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+/* Side panel */
+.v2lab__panel {
+  grid-column: 10 / 13;
+  grid-row: 1;
+  position: sticky;
+  top: 110px;
+  align-self: start;
+  min-width: 0;
+  min-height: 18rem;
+  padding-left: 1.1rem;
+  border-left: 1px solid var(--ink-rule);
+}
+
+.v2lab__panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.55rem;
+}
+
+.v2lab__panel-icon {
+  --icon-size: 32px;
+}
+
+.v2lab__panel-name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: var(--weight-sans);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.v2lab__panel-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.v2lab__panel-line {
+  margin: 0 0 0.65rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink);
+}
+
+.v2lab__panel-lead {
+  margin: 0 0 0.75rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink-65);
+}
+
+.v2lab__panel-stats {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.v2lab__facts {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0 0 0.55rem;
+}
+
+.v2lab__facts div {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr);
+  column-gap: 0.5rem;
+  align-items: baseline;
+}
+
+.v2lab__facts dt {
+  margin: 0;
+  font-size: 0.8125rem;
+  opacity: 0.65;
+}
+
+.v2lab__facts dd {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.v2lab__state {
+  display: inline-block;
+  margin: 0 0 0.65rem;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--ink);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.v2lab__panel-types {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--ink-line);
+}
+
+.v2lab__types-label {
+  font-size: 0.8125rem;
+}
+
+.v2lab__ftypes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+}
+
+.v2lab__ftype {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.v2lab__ftype-sq {
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+}
+
+.v2lab__ftype-n {
+  opacity: 0.65;
+}
+
+.v2lab__panel-none {
+  font-size: 0.8125rem;
+}
+
+/* ≤1099: panel sticks above the full-width map */
+@media (max-width: 1099px) {
+  .v2lab__panel {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    top: 136px;
+    z-index: 6;
+    height: auto;
+    min-height: 0;
+    overflow-y: auto;
+    margin-bottom: 12px;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--ink-rule);
+    background: var(--paper);
+  }
+
+  .v2lab__panel[data-active='true'] {
+    height: 15.5rem;
+  }
+
+  .v2lab__stage {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+
+/* ≤1023: 2-column map then aside row */
+@media (max-width: 1023px) {
+  .v2lab__map {
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+    grid-template-areas:
+      'internet proxmox'
+      'edge proxmox'
+      'aside aside';
+  }
+
+  .v2lab__aside {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .v2lab {
+    padding-bottom: 88px;
+  }
+
+  .v2lab__panel {
+    top: 136px;
+  }
+
+  .v2lab__filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .v2lab__filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .v2lab__filter {
+    flex: none;
+  }
+
+  .v2lab__map {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'internet'
+      'edge'
+      'proxmox'
+      'aside';
+    row-gap: 14px;
+  }
+
+  .v2lab__aside {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .v2lab__zone--proxmox .v2lab__nodes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v2lab__flow-group .v2lab__flow {
+    opacity: 0;
+  }
+
+  .v2lab__flow-group[data-lit='true'] .v2lab__flow {
+    opacity: 0.9;
+    stroke-width: 1.6;
+  }
+
+  .v2lab__flow-group[data-lit='true'] .v2lab__flow-dot {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2lab__filter,
+  .v2lab__filter-sq,
+  .v2lab__flow,
+  .v2lab__flow-dot,
+  .v2lab__chip {
+    transition: none !important;
+  }
+}
+
+html[data-motion='reduced'] .v2lab__filter,
+html[data-motion='reduced'] .v2lab__filter-sq,
+html[data-motion='reduced'] .v2lab__flow,
+html[data-motion='reduced'] .v2lab__flow-dot,
+html[data-motion='reduced'] .v2lab__chip {
+  transition: none !important;
+}

@@ -1,0 +1,251 @@
+/* ============================================================================
+   v2-defense.css — chapter 05 on /v2: ink band, chain + four visual cards
+   ========================================================================== */
+
+.v2def {
+  padding-bottom: 112px;
+  overflow: clip;
+}
+
+.v2def__stage {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  row-gap: 2rem;
+  align-items: start;
+  margin-top: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.v2def__chain-wrap {
+  grid-column: 1 / 6;
+  min-width: 0;
+}
+
+.v2def__chain-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--paper-rule);
+}
+
+.v2def__chain-title,
+.v2def__chain-hint {
+  margin: 0;
+  color: var(--paper-65);
+  opacity: 1;
+}
+
+.v2def__chain-hint {
+  font-size: 0.875rem;
+}
+
+.v2def__chain {
+  position: relative;
+  margin: 0;
+  padding: 0.35rem 0 0.2rem;
+}
+
+.v2def__layer {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.1rem 9px minmax(0, 1fr);
+  column-gap: 0.8rem;
+  align-items: center;
+  padding: 0.2rem 0;
+  color: var(--paper-65);
+  transition: color var(--duration-micro) var(--ease-out);
+}
+
+.v2def__layer[data-on='true'] {
+  color: var(--paper);
+}
+
+.v2def__layer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(2.9rem + 4px);
+  width: 1px;
+  background: var(--paper-rule);
+}
+
+.v2def__layer:first-child::before {
+  top: 50%;
+}
+
+.v2def__layer:last-child::before {
+  bottom: 50%;
+}
+
+.v2def__num {
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  color: var(--paper-65);
+  font-variant-numeric: tabular-nums;
+}
+
+.v2def__node {
+  display: block;
+  width: 9px;
+  height: 9px;
+  background: var(--glyph, var(--yellow));
+  opacity: 0.3;
+  transform: scale(0.8);
+  transition:
+    opacity var(--duration-micro) var(--ease-out),
+    transform var(--duration-spring) var(--ease-bounce);
+}
+
+.v2def__layer[data-on='true'] .v2def__node {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.v2def__layer-btn {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+}
+
+.v2def__layer-label {
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.v2def__readout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 4.4rem;
+  margin: 0.75rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--paper-rule);
+}
+
+.v2def__readout-label {
+  font-size: var(--text-intro);
+  line-height: var(--leading-base);
+  letter-spacing: var(--tracking-intro);
+  color: var(--paper);
+}
+
+.v2def__readout-note {
+  max-width: 44ch;
+  font-size: var(--text-label);
+  line-height: 1.4;
+  color: var(--paper-65);
+}
+
+.v2def__cards {
+  grid-column: 6 / 13;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  row-gap: 1.85rem;
+  min-width: 0;
+}
+
+.v2def__card {
+  min-width: 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--paper-rule);
+}
+
+.v2def__card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.v2def__sq {
+  width: 8px;
+  height: 8px;
+  background: var(--glyph, var(--yellow));
+}
+
+.v2def__card-title {
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: var(--weight-sans);
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--paper-65);
+}
+
+.v2def__figure {
+  margin: 0;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: var(--weight-sans);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: var(--paper);
+  text-wrap: balance;
+}
+
+.v2def__line {
+  margin: 0.55rem 0 0;
+  max-width: 32ch;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--paper-80);
+}
+
+@media (max-width: 1024px) {
+  .v2def__chain-wrap,
+  .v2def__cards {
+    grid-column: 1 / 13;
+  }
+
+  .v2def__cards {
+    margin-top: 0.25rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .v2def__stage {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.5rem;
+    margin-top: 1.4rem;
+  }
+
+  .v2def__chain-wrap,
+  .v2def__cards {
+    grid-column: 1;
+  }
+
+  .v2def__cards {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.5rem;
+  }
+
+  .v2def__readout {
+    min-height: 0;
+  }
+
+  .v2def__figure {
+    font-size: clamp(1.75rem, 8.4vw, 2.35rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2def__layer,
+  .v2def__node {
+    transition: none !important;
+  }
+}
+
+html[data-motion='reduced'] .v2def__layer,
+html[data-motion='reduced'] .v2def__node {
+  transition: none !important;
+}
