@@ -18,6 +18,7 @@ import type { ChapterId } from './lib/chapters'
 import { ui } from './ui/copy'
 
 const Preview = lazy(() => import('./pages/preview/Preview'))
+const V2Page = lazy(() => import('./pages/v2/V2Page'))
 
 /**
  * The shell: loader, fixed header inside a sliding paper sheet, pixel-trail
@@ -220,10 +221,10 @@ function legalPath(pathname: string): string {
 }
 
 /**
- * One-page app + two direct legal routes + the temporary preview route.
+ * One-page app + two direct legal routes + the temporary preview routes.
  * `/mentions-legales` and `/confidentialite` render the paper legal document,
- * `/apercu-projets` the v23 comparison page; every other path (including
- * unknown ones) renders the Home sheet.
+ * `/apercu-projets` the v23 comparison page, `/v2` the v24 preview page;
+ * every other path (including unknown ones) renders the Home sheet.
  */
 export default function App() {
   const path = typeof window === 'undefined' ? '/' : legalPath(window.location.pathname)
@@ -233,6 +234,13 @@ export default function App() {
     return (
       <Suspense fallback={null}>
         <Preview />
+      </Suspense>
+    )
+  }
+  if (path === '/v2') {
+    return (
+      <Suspense fallback={null}>
+        <V2Page />
       </Suspense>
     )
   }

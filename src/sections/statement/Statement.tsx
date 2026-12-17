@@ -2,8 +2,10 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLang } from '../../lib/i18n'
+import type { Bi } from '../../lib/i18n'
 import { useReducedMotion } from '../../lib/motion'
 import { site } from '../../content/site'
+import type { StatementWord } from '../../content/site'
 import { chapterRef } from '../../lib/chapters'
 import { ui } from '../../ui/copy'
 import Reveal from '../../ui/Reveal'
@@ -38,11 +40,15 @@ gsap.registerPlugin(ScrollTrigger)
    Mobile: the sticky block is designed to fit 390×844; if the content is
    taller than the viewport, `checkFit()` adds `statement--flow`, which drops
    the sticky and lets the section scroll naturally (same scrub, same map).
+
+   v24: the mechanic is reusable — props accept another word list, title,
+   sticker plan and extra-entrance map (the /v2 preview passes `statementV2`);
+   with no props the Home chapter renders exactly as before.
    ========================================================================== */
 
 const WORDS = site.statement.words
 
-type StickerPlanEntry = {
+export type StickerPlanEntry = {
   kind: StickerKind
   /** Inserted after this token index (FR/EN aligned). */
   after: number
@@ -60,11 +66,7 @@ const STICKER_PLAN: StickerPlanEntry[] = [
   { kind: 'bolt', after: 54 }, // TryHackMe, [bolt] CTF,
 ]
 
-const STICKER_AFTER = new Map<number, StickerKind>(
-  STICKER_PLAN.map((entry) => [entry.after, entry.kind]),
-)
-
-type WordFx = 'slide-left' | 'slide-right' | 'flip'
+export type WordFx = 'slide-left' | 'slide-right' | 'flip'
 
 /** Deterministic extra entrance per token index (FR/EN token grid aligned). */
 const WORD_FX: Record<number, WordFx> = {
@@ -76,6 +78,13 @@ const WORD_FX: Record<number, WordFx> = {
   55: 'flip', // CTF,
 }
 
+export type StatementProps = {
+  words?: StatementWord[]
+  title?: Bi
+  stickerPlan?: StickerPlanEntry[]
+  wordFx?: Record<number, WordFx>
+}
+
 const MOBILE_QUERY = '(max-width: 767px)'
 /** Must match the mobile sticky paddings in statement.css. */
 const MOBILE_TOP = 138
@@ -84,13 +93,21 @@ const MOBILE_BOTTOM = 62
 const WORD_DUR = 0.036
 const STICKER_DUR = 0.055
 
-export default function Statement() {
+export default function Statement({
+  words = WORDS,
+  title: titlePair = site.statement.title,
+  stickerPlan = STICKER_PLAN,
+  wordFx = WORD_FX,
+}: StatementProps = {}) {
   const { pick, lang } = useLang()
   const reduced = useReducedMotion()
-  const title = pick(site.statement.title)
+  const title = pick(titlePair)
   const sectionRef = useRef<HTMLElement | null>(null)
   const innerRef = useRef<HTMLDivElement | null>(null)
   const [flow, setFlow] = useState(false)
+  const stickerAfter = new Map<number, StickerKind>(
+    stickerPlan.map((entry) => [entry.after, entry.kind]),
+  )
 
   useLayoutEffect(() => {
     const section = sectionRef.current
@@ -130,9 +147,9 @@ export default function Statement() {
     const step = count > 1 ? (1 - WORD_DUR - 0.02) / (count - 1) : 0
 
     wordEls.forEach((el, index) => {
-      const word = WORDS[index]
+      const word = words[index]
       if (!word) return
-      const fx = WORD_FX[index]
+      const fx = wordFx[index]
       const x = fx === 'slide-left' ? -22 : fx === 'slide-right' ? 22 : 0
       const pos = index * step
 
@@ -206,7 +223,7 @@ export default function Statement() {
       }
     })
 
-    STICKER_PLAN.forEach((entry, index) => {
+    stickerPlan.forEach((entry, index) => {
       const el = stickerEls[index]
       if (!el) return
       const pos = Math.min(0.96, (entry.after + 0.55) * step)
@@ -253,7 +270,7 @@ export default function Statement() {
       tl.kill()
       gsap.set(all, { clearProps: 'all' })
     }
-  }, [lang, reduced])
+  }, [lang, reduced, words, stickerPlan, wordFx])
 
   // A layout change (flow fallback) moves the end of the trigger.
   useEffect(() => {
@@ -287,7 +304,7 @@ export default function Statement() {
           </div>
 
           <p className="statement__text">
-            {WORDS.map((word, index) => {
+            {words.map((word, index) => {
               const classes = [
                 'statement__word',
                 word.strong ? 'statement__word--strong' : '',
@@ -295,7 +312,7 @@ export default function Statement() {
               ]
                 .filter(Boolean)
                 .join(' ')
-              const sticker = STICKER_AFTER.get(index)
+              const sticker = stickerAfter.get(index)
               return (
                 <Fragment key={index}>
                   <span
@@ -310,7 +327,7 @@ export default function Statement() {
                       <Sticker kind={sticker} />
                     </>
                   ) : null}
-                  {index < WORDS.length - 1 ? ' ' : null}
+                  {index < words.length - 1 ? ' ' : null}
                 </Fragment>
               )
             })}

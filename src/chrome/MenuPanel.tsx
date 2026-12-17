@@ -11,10 +11,19 @@ import { ui } from '../ui/copy'
 import LangSwitch from '../ui/LangSwitch'
 import './menu.css'
 
+export type MenuPanelExtras = {
+  /** v2 only: sound toggle row (already localised). */
+  sound: { label: string; enabled: boolean; onToggle: () => void }
+  /** v2 only: discreet link back to the live Home page. */
+  home: { label: string; text: string; href: string }
+}
+
 type MenuPanelProps = {
   open: boolean
   onClose: (restoreFocus?: boolean) => void
   onNavigate: (id: ChapterId, origin?: { x: number; y: number }) => void
+  /** Optional extra meta rows (used by /v2); Home passes nothing. */
+  extras?: MenuPanelExtras
 }
 
 const PAD2 = (value: number) => String(value).padStart(2, '0')
@@ -26,7 +35,7 @@ const PAD2 = (value: number) => String(value).padStart(2, '0')
  * under reduced motion). Dialog semantics, focus trap, Esc, inert while
  * closed; the scrim and the close button restore focus.
  */
-export default function MenuPanel({ open, onClose, onNavigate }: MenuPanelProps) {
+export default function MenuPanel({ open, onClose, onNavigate, extras }: MenuPanelProps) {
   const { pick, lang } = useLang()
   const panelRef = useRef<HTMLElement | null>(null)
   const closeRef = useRef<HTMLButtonElement | null>(null)
@@ -230,6 +239,31 @@ export default function MenuPanel({ open, onClose, onNavigate }: MenuPanelProps)
             </span>
           </dd>
         </div>
+        {extras ? (
+          <>
+            <div style={{ '--j': 4 } as CSSProperties}>
+              <dt>{extras.sound.label}</dt>
+              <dd>
+                <button
+                  type="button"
+                  className="panel__sound"
+                  aria-pressed={extras.sound.enabled}
+                  onClick={extras.sound.onToggle}
+                >
+                  {extras.sound.enabled ? 'on' : 'off'}
+                </button>
+              </dd>
+            </div>
+            <div style={{ '--j': 5 } as CSSProperties}>
+              <dt>{extras.home.label}</dt>
+              <dd>
+                <a className="panel__mail" href={extras.home.href} onClick={() => onClose(false)}>
+                  {extras.home.text}
+                </a>
+              </dd>
+            </div>
+          </>
+        ) : null}
       </dl>
 
       <span className="sr-only" aria-live="polite">

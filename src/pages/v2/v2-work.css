@@ -1,0 +1,252 @@
+/* ============================================================================
+   v2-work.css — chapter 07 on /v2: variant C carousel, polished
+   ----------------------------------------------------------------------------
+   Horizontal snap track inside the chapter margins. Slides: poster (310px on
+   a ~760px slide) + copy column. Trailing padding lets the last slide align
+   at the left edge so scrollLeft = index × step; the GSAP ticker converts that
+   continuous position into --v2-slot / --v2-fade per slide (panel moves on Y
+   and fades, no transition). Reduced motion: panels are plain final text.
+   ========================================================================== */
+
+.v2work {
+  position: relative;
+}
+
+.v2work__rail {
+  --v2-slide: min(760px, 78vw);
+  --v2-gap: clamp(1.25rem, 2.8vw, 2.5rem);
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  min-width: 0;
+}
+
+.v2work__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--ink-rule);
+}
+
+.v2work__counter {
+  margin: 0;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.v2work__counter span {
+  opacity: 0.65;
+}
+
+.v2work__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.v2work__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  transition:
+    background-color 0.25s var(--ease-out),
+    color 0.25s var(--ease-out),
+    opacity 0.25s var(--ease-out);
+}
+
+.v2work__btn .arrow {
+  width: 1rem;
+  height: 1rem;
+}
+
+.v2work__btn:hover:not(:disabled),
+.v2work__btn:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.v2work__btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.v2work__track {
+  position: relative;
+  display: flex;
+  gap: var(--v2-gap);
+  margin: 0;
+  padding: 0.35rem 0 0.75rem;
+  padding-right: calc(100% - var(--v2-slide));
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.v2work__track::-webkit-scrollbar {
+  display: none;
+}
+
+.v2work__track:focus-visible {
+  outline-offset: 4px;
+}
+
+.v2work__slide {
+  --v2-slot: 0;
+  --v2-fade: 1;
+  flex: 0 0 var(--v2-slide);
+  width: var(--v2-slide);
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: grid;
+  grid-template-columns: minmax(0, 310px) minmax(0, 1fr);
+  column-gap: clamp(1.5rem, 2.8vw, 2.5rem);
+  align-items: start;
+}
+
+.v2work__poster {
+  width: 100%;
+  aspect-ratio: 330 / 420;
+  background: var(--paper);
+  outline: 1px solid var(--ink-rule);
+  overflow: clip;
+}
+
+.v2work__panel {
+  min-width: 0;
+  transform: translate3d(0, calc(var(--v2-slot) * 42px), 0);
+  opacity: var(--v2-fade);
+  will-change: transform, opacity;
+}
+
+.v2work__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.45rem;
+  margin: 0 0 0.65rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink-65);
+  opacity: 1;
+}
+
+.v2work__sq {
+  display: block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--blue);
+}
+
+.v2work__name {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: var(--weight-sans);
+  font-size: clamp(2.6rem, 4.2vw, 4rem);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.v2work__claim {
+  margin: 0.85rem 0 0;
+  max-width: 30ch;
+  font-size: clamp(1.3rem, 1.8vw, 1.65rem);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.v2work__meta {
+  --pairs-label: 5rem;
+  margin-top: 1.1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--ink-line);
+  max-width: 26rem;
+}
+
+.v2work__repo {
+  margin-top: 0.85rem;
+  width: min(18rem, 100%);
+}
+
+/* Annex sits flush with the chapter margins inside .chapter padding. */
+.v2work .annex {
+  margin: 4rem 0 2rem;
+}
+
+@media (max-width: 900px) {
+  .v2work__slide {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.1rem;
+  }
+
+  .v2work__poster {
+    width: 100%;
+    max-width: 340px;
+  }
+}
+
+@media (max-width: 767px) {
+  .v2work__rail {
+    --v2-slide: 86vw;
+    margin-top: 0;
+  }
+
+  .v2work__poster {
+    max-width: 100%;
+  }
+
+  .v2work__name {
+    font-size: clamp(2.4rem, 11vw, 3.4rem);
+  }
+
+  .v2work__claim {
+    max-width: 32ch;
+    font-size: 1.25rem;
+  }
+
+  .v2work__meta {
+    --pairs-label: 4.5rem;
+  }
+
+  .v2work .annex {
+    margin: 2.75rem 0 1.25rem;
+  }
+}
+
+/* Reduced motion: text in its final state, no transforms. */
+@media (prefers-reduced-motion: reduce) {
+  .v2work__panel {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .v2work__btn {
+    transition: none !important;
+  }
+}
+
+html[data-motion='reduced'] .v2work__panel {
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+html[data-motion='reduced'] .v2work__btn {
+  transition: none !important;
+}
