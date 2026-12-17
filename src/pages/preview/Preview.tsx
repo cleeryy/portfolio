@@ -14,13 +14,14 @@ import MetaPairs from '../../ui/MetaPairs'
 import RuleLink from '../../ui/RuleLink'
 import Arrow from '../../ui/Arrow'
 import ProjectPoster from '../../ui/ProjectPoster'
+import VariantD from './VariantD'
 import Cursor from '../../chrome/Cursor'
 import './preview.css'
 
 /* ============================================================================
-   Preview — /apercu-projets (temporary, v23)
+   Preview — /apercu-projets (temporary, v24)
    ----------------------------------------------------------------------------
-   Three takes on the Projects chapter, one under the other, so they can be
+   Four takes on the Projects chapter, one under the other, so they can be
    compared on the live site. The real Home chapter (#work) is untouched and
    this page is not linked from it. Real content only: `inventory.projects.rows`
    + `site.work.projectLabels`, posters reused from `ProjectPoster`.
@@ -31,6 +32,9 @@ import './preview.css'
        dialog (Esc, scrim click, close button, focus return and trap built in).
    C — horizontal scroll-snap carousel: swipe/trackpad, prev/next, arrows,
        counter 01 / 04. No pin, no scrub.
+   D — WebGL 3D ring of poster cards + liquid transition shader (three loaded
+       on demand near the viewport); static poster grid fallback for reduced
+       motion / no WebGL.
    Reduced motion: no reveal / transitions, static final states.
    ========================================================================== */
 
@@ -44,10 +48,10 @@ const accentFor = (project: Project) => FLASH[PROJECT_COLORS[project.slug] ?? 'b
 const COPY = {
   pageTitle: { en: 'Preview — Projects chapter', fr: 'Aperçu — chapitre Projets' } as Bi,
   kicker: { en: 'preview', fr: 'aperçu' } as Bi,
-  title: { en: 'Projects — three takes', fr: 'Projets — trois variantes' } as Bi,
+  title: { en: 'Projects — four takes', fr: 'Projets — quatre variantes' } as Bi,
   lead: {
-    en: '3 takes on the Projects chapter: nothing is final, none of this touches the live site.',
-    fr: '3 variantes du chapitre Projets, rien n’est définitif, aucune ne touche le site actuel.',
+    en: '4 takes on the Projects chapter: nothing is final, none of this touches the live site.',
+    fr: '4 variantes du chapitre Projets, rien n’est définitif, aucune ne touche le site actuel.',
   } as Bi,
   variant: { en: 'take', fr: 'variante' } as Bi,
   aTitle: { en: 'Four stacked sections', fr: 'Quatre sections empilées' } as Bi,
@@ -65,6 +69,16 @@ const COPY = {
     en: 'Snap scroll, arrows, keyboard and counter.',
     fr: 'Défilement aimanté, flèches, clavier et compteur.',
   } as Bi,
+  dTitle: { en: '3D carousel (shader)', fr: 'Carrousel 3D (shader)' } as Bi,
+  dDesc: {
+    en: 'WebGL ring of poster cards; drag or arrows, liquid shader morph between two projects.',
+    fr: 'Anneau WebGL d’affiches ; glisser ou flèches, morphing liquide entre deux projets.',
+  } as Bi,
+  dNote: {
+    en: 'Current posters are provisional test supports; they are not final artwork.',
+    fr: 'Les affiches actuelles sont des supports de test provisoires : elles ne sont pas validées.',
+  } as Bi,
+  noteLabel: { en: 'note', fr: 'note' } as Bi,
   openSheet: { en: 'open the sheet', fr: 'ouvrir la fiche' } as Bi,
   prev: { en: 'previous project', fr: 'projet précédent' } as Bi,
   next: { en: 'next project', fr: 'projet suivant' } as Bi,
@@ -679,6 +693,21 @@ export default function Preview() {
               desc={pick(COPY.cDesc)}
             />
             <VariantC />
+          </article>
+
+          <article className="pv-block" aria-labelledby="pv-d-title">
+            <VariantHead
+              id="pv-d-title"
+              letter="D"
+              accent={FLASH.cyan}
+              title={pick(COPY.dTitle)}
+              desc={pick(COPY.dDesc)}
+            />
+            <p className="pvD__note">
+              <span className="pvD__note-label label">{pick(COPY.noteLabel)}</span>
+              <span>{pick(COPY.dNote)}</span>
+            </p>
+            <VariantD />
           </article>
         </main>
       </div>

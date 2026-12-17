@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Home from './pages/home/Home'
 import Legal from './pages/legal/Legal'
-import Preview from './pages/preview/Preview'
 import { legalDocs } from './content/legal'
 import Header from './chrome/Header'
 import MenuPanel from './chrome/MenuPanel'
@@ -17,6 +16,8 @@ import { getLenis } from './lib/scroll'
 import { effectiveReduced } from './lib/motion'
 import type { ChapterId } from './lib/chapters'
 import { ui } from './ui/copy'
+
+const Preview = lazy(() => import('./pages/preview/Preview'))
 
 /**
  * The shell: loader, fixed header inside a sliding paper sheet, pixel-trail
@@ -228,6 +229,12 @@ export default function App() {
   const path = typeof window === 'undefined' ? '/' : legalPath(window.location.pathname)
   if (path === legalDocs.legal.path) return <Legal doc={legalDocs.legal} />
   if (path === legalDocs.privacy.path) return <Legal doc={legalDocs.privacy} />
-  if (path === '/apercu-projets') return <Preview />
+  if (path === '/apercu-projets') {
+    return (
+      <Suspense fallback={null}>
+        <Preview />
+      </Suspense>
+    )
+  }
   return <HomeShell />
 }

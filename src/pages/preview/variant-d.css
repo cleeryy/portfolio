@@ -1,0 +1,423 @@
+/* ============================================================================
+   variant-d.css — variant D, 3D shader carousel (v24, preview only)
+   ----------------------------------------------------------------------------
+   Fixed-height paper stage (no CLS when WebGL boots): canvas or static poster
+   grid fallback, counter/hint/44px controls bar, DOM project panel below.
+   ========================================================================== */
+
+.pvD {
+  --pv-accent: var(--blue);
+}
+
+.pvD__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.7rem;
+  max-width: 70ch;
+  margin: 0 0 clamp(1.25rem, 2.6vw, 2rem);
+  padding-left: 0.85rem;
+  border-left: 1px solid var(--ink-rule);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: var(--weight-serif);
+  font-size: clamp(1.05rem, 1.4vw, 1.24rem);
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  color: var(--ink-65);
+}
+
+.pvD__note-label {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  letter-spacing: 0;
+  opacity: 0.7;
+}
+
+/* Stage */
+.pvD__viewer {
+  position: relative;
+  width: 100%;
+  height: clamp(360px, 38vw, 500px);
+  overflow: clip;
+  border-top: 1px solid var(--ink-rule);
+  border-bottom: 1px solid var(--ink-rule);
+  background: var(--paper);
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.pvD__viewer:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.pvD__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.pvD[data-mode='webgl'] .pvD__canvas {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pvD[data-mode='webgl'] .pvD__viewer[data-dragging='true'] .pvD__canvas {
+  cursor: grabbing;
+}
+
+/* Fallback: idle/loading, no WebGL, reduced motion */
+.pvD__fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.75rem);
+  align-items: center;
+  padding: clamp(0.75rem, 2vw, 1.25rem) 0;
+}
+
+.pvD__thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0;
+  color: var(--ink);
+  opacity: 0.55;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.pvD__thumb-poster {
+  display: block;
+  width: 100%;
+  max-width: 230px;
+  aspect-ratio: 330 / 420;
+  overflow: clip;
+  outline: 1px solid transparent;
+  outline-offset: 4px;
+  transition:
+    transform 0.5s var(--ease-bounce-soft),
+    outline-color 0.3s var(--ease-out);
+}
+
+.pvD__thumb-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-sans);
+  font-weight: var(--weight-sans);
+  font-size: clamp(1rem, 1.4vw, 1.28rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.pvD__thumb-sq {
+  display: block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--pv-accent, var(--blue));
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.pvD__thumb.is-active {
+  opacity: 1;
+}
+
+.pvD__thumb.is-active .pvD__thumb-poster {
+  transform: translateY(-4px);
+  outline-color: var(--ink);
+}
+
+.pvD__thumb.is-active .pvD__thumb-sq {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .pvD__thumb:hover .pvD__thumb-poster {
+    transform: translateY(-4px);
+  }
+
+  .pvD__thumb:hover .pvD__thumb-name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+  }
+}
+
+.pvD__thumb:focus-visible .pvD__thumb-poster {
+  transform: translateY(-4px);
+}
+
+.pvD__thumb:focus-visible .pvD__thumb-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+/* Bar */
+.pvD__bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1.25rem;
+  padding: 0.85rem 0 0.8rem;
+  border-bottom: 1px solid var(--ink-rule);
+}
+
+.pvD__counter {
+  margin: 0;
+  justify-self: start;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.pvD__counter span {
+  opacity: 0.65;
+}
+
+.pvD__hint {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pvD__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: end;
+}
+
+.pvD__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  transition:
+    background-color 0.25s var(--ease-out),
+    color 0.25s var(--ease-out);
+}
+
+.pvD__btn .arrow {
+  width: 1rem;
+  height: 1rem;
+}
+
+.pvD__btn:hover,
+.pvD__btn:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* DOM panel */
+.pvD__panel {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  padding-top: clamp(1.5rem, 2.8vw, 2.4rem);
+}
+
+.pvD__panel-head {
+  grid-column: 1 / 8;
+  min-width: 0;
+}
+
+.pvD__panel-body {
+  grid-column: 8 / 13;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.95rem;
+  min-width: 0;
+  padding-top: 0.25rem;
+}
+
+.pvD__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.45rem;
+  margin: 0 0 0.8rem;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink-65);
+  opacity: 1;
+}
+
+.pvD__sq {
+  display: block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--pv-accent, var(--blue));
+}
+
+.pvD__name {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: var(--weight-sans);
+  font-size: clamp(3.2rem, 7.4vw, 6.75rem);
+  line-height: 0.85;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.pvD__claim {
+  margin: clamp(0.8rem, 1.6vw, 1.2rem) 0 0;
+  max-width: 30ch;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: var(--weight-serif);
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.pvD__proof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.65rem;
+  width: 100%;
+  margin: 0;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--ink-rule);
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+}
+
+.pvD__proof .label {
+  opacity: 0.65;
+}
+
+.pvD__meta {
+  --pairs-label: 5rem;
+  width: 100%;
+  max-width: 26rem;
+}
+
+.pvD__repo {
+  width: min(18rem, 100%);
+}
+
+/* Hidden SVG sources used for WebGL texture rasterisation */
+.pvD__sources {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  .pvD__panel {
+    display: flex;
+    flex-direction: column;
+    row-gap: 1.5rem;
+  }
+
+  .pvD__panel-head,
+  .pvD__panel-body {
+    width: 100%;
+  }
+
+  .pvD__name {
+    font-size: clamp(3rem, 9vw, 4.8rem);
+  }
+}
+
+@media (max-width: 767px) {
+  .pvD__viewer {
+    height: 470px;
+  }
+
+  .pvD__fallback {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem 1rem;
+    align-content: center;
+    padding: 1rem 0;
+  }
+
+  .pvD__thumb-poster {
+    max-width: 132px;
+  }
+
+  .pvD__thumb-name {
+    font-size: 1rem;
+  }
+
+  .pvD__bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.35rem;
+  }
+
+  .pvD__counter {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .pvD__controls {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .pvD__hint {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .pvD__name {
+    font-size: clamp(2.9rem, 12vw, 3.8rem);
+  }
+
+  .pvD__claim {
+    max-width: 32ch;
+    font-size: 1.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pvD__thumb,
+  .pvD__thumb-poster,
+  .pvD__thumb-sq,
+  .pvD__btn {
+    transition: none !important;
+  }
+}
+
+html[data-motion='reduced'] .pvD__thumb,
+html[data-motion='reduced'] .pvD__thumb-poster,
+html[data-motion='reduced'] .pvD__thumb-sq,
+html[data-motion='reduced'] .pvD__btn {
+  transition: none !important;
+}
