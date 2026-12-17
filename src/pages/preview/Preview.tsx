@@ -32,9 +32,9 @@ import './preview.css'
        dialog (Esc, scrim click, close button, focus return and trap built in).
    C — horizontal scroll-snap carousel: swipe/trackpad, prev/next, arrows,
        counter 01 / 04. No pin, no scrub.
-   D — WebGL 3D ring of poster cards + liquid transition shader (three loaded
-       on demand near the viewport); static poster grid fallback for reduced
-       motion / no WebGL.
+   D — WebGL 3D drum of poster cards on a paper stage, turned by a damped
+       spring (drag, arrows, keyboard); three loaded on demand near the
+       viewport; static poster grid fallback for reduced motion / no WebGL.
    Reduced motion: no reveal / transitions, static final states.
    ========================================================================== */
 
@@ -69,14 +69,14 @@ const COPY = {
     en: 'Snap scroll, arrows, keyboard and counter.',
     fr: 'Défilement aimanté, flèches, clavier et compteur.',
   } as Bi,
-  dTitle: { en: '3D carousel (shader)', fr: 'Carrousel 3D (shader)' } as Bi,
+  dTitle: { en: '3D carousel', fr: 'Carrousel 3D' } as Bi,
   dDesc: {
-    en: 'WebGL ring of poster cards; drag or arrows, liquid shader morph between two projects.',
-    fr: 'Anneau WebGL d’affiches ; glisser ou flèches, morphing liquide entre deux projets.',
+    en: 'Ring of four posters in a paper space; drag, arrows or keys, damped turn, text follows the card.',
+    fr: 'Anneau de quatre affiches dans un espace papier\u00a0; glisser, flèches ou clavier, rotation amortie, texte synchrone.',
   } as Bi,
   dNote: {
     en: 'Current posters are provisional test supports; they are not final artwork.',
-    fr: 'Les affiches actuelles sont des supports de test provisoires : elles ne sont pas validées.',
+    fr: 'Les affiches actuelles sont des supports de test provisoires\u00a0: elles ne sont pas validées.',
   } as Bi,
   noteLabel: { en: 'note', fr: 'note' } as Bi,
   openSheet: { en: 'open the sheet', fr: 'ouvrir la fiche' } as Bi,

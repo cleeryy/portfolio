@@ -1,12 +1,17 @@
 /* ============================================================================
-   variant-d.css — variant D, 3D shader carousel (v24, preview only)
+   variant-d.css — variant D, 3D carousel drum (v24, preview only)
    ----------------------------------------------------------------------------
    Fixed-height paper stage (no CLS when WebGL boots): canvas or static poster
    grid fallback, counter/hint/44px controls bar, DOM project panel below.
+   In WebGL mode the engine writes --d-shift (ring offset, -0.5..0.5) and
+   --d-fade (1 at rest → 0 at the midpoint switch) each frame; panel lines
+   translate/fade from those so the copy follows the cards.
    ========================================================================== */
 
 .pvD {
   --pv-accent: var(--blue);
+  --d-shift: 0;
+  --d-fade: 1;
 }
 
 .pvD__note {
@@ -245,6 +250,9 @@
 .pvD__panel-head {
   grid-column: 1 / 8;
   min-width: 0;
+  transform: translate3d(0, calc(var(--d-shift) * -22px), 0);
+  opacity: var(--d-fade);
+  will-change: transform, opacity;
 }
 
 .pvD__panel-body {
@@ -255,6 +263,9 @@
   gap: 0.95rem;
   min-width: 0;
   padding-top: 0.25rem;
+  transform: translate3d(0, calc(var(--d-shift) * -14px), 0);
+  opacity: var(--d-fade);
+  will-change: transform, opacity;
 }
 
 .pvD__kicker {

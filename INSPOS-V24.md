@@ -84,3 +84,5 @@ un style, un texte ni un asset.
 3. Glyphes autour du curseur (glyphblue) sur la couverture ?
 4. Frise slider (Wuraola) pour le parcours ?
 5. Règle textes solidaires du slider (Eduard Bodak) appliquée aux carrousels.
+
+- **awwwards.com** — https://www.awwwards.com/ : la référence mondiale du web design (site du jour, collections, palmarès) — la barre de qualité et les tendances d'interaction, sans copier un site.

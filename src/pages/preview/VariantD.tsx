@@ -15,11 +15,14 @@ import type { DCarouselHandle } from './VariantDWebgl'
 import './variant-d.css'
 
 /* ============================================================================
-   VariantD — 3D shader carousel experiment (v24, preview only)
+   VariantD — 3D carousel experiment (v24, preview only)
    ----------------------------------------------------------------------------
    Four real projects (inventory.projects.rows) whose current ProjectPoster
    artwork is used as provisional card textures. The WebGL module and three
    are loaded by dynamic import only after the block approaches the viewport.
+   The WebGL drum is the source of truth for the active project: the DOM panel
+   and counter update from the continuous ring position (nearest project at
+   the midpoint, panel lines translated/faded through --d-shift/--d-fade).
    Reduced motion or no WebGL: a static poster grid + the same DOM panel and
    controls, no 3D loop, no three download. The canvas is aria-hidden; the
    name, claim, proof, meta and repo link live in the DOM panel.
@@ -77,6 +80,7 @@ export default function VariantD() {
   const [mode, setMode] = useState<'idle' | 'loading' | 'webgl' | 'fallback'>('idle')
   const [webglOk] = useState(() => supportsWebGL())
   const activeRef = useRef(active)
+  const rootRef = useRef<HTMLDivElement | null>(null)
   const viewerRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const sourcesRef = useRef<HTMLDivElement | null>(null)
@@ -111,11 +115,14 @@ export default function VariantD() {
         if (cancelled) return
         const canvas = canvasRef.current
         const sources = sourcesRef.current
-        if (!canvas || !sources) throw new Error('Missing canvas or poster sources')
+        const fxRoot = rootRef.current
+        if (!canvas || !sources || !fxRoot) throw new Error('Missing canvas, root or poster sources')
+        const initial = wrapIndex(activeRef.current)
         const controller = await module.initDCarousel({
           canvas,
+          fxRoot,
           sources,
-          initialActive: activeRef.current,
+          initialActive: initial,
           count: TOTAL,
           onIndexChange: (index) => {
             if (!cancelled) setActive(wrapIndex(index))
@@ -126,6 +133,8 @@ export default function VariantD() {
           return
         }
         controllerRef.current = controller
+        const wanted = wrapIndex(activeRef.current)
+        if (wanted !== initial) controller.goTo(wanted)
         setMode('webgl')
       } catch {
         if (!cancelled) setMode('fallback')
@@ -158,12 +167,6 @@ export default function VariantD() {
     }
   }, [reduced, webglOk])
 
-  /* Keep the WebGL focus in sync with the React active state. */
-  useEffect(() => {
-    if (viewMode !== 'webgl') return
-    controllerRef.current?.select(active)
-  }, [active, viewMode])
-
   /* Re-rasterise the card textures when the copy language changes. */
   useEffect(() => {
     if (lastLangRef.current === lang) return
@@ -171,22 +174,36 @@ export default function VariantD() {
     if (viewMode === 'webgl') void controllerRef.current?.refreshTextures()
   }, [lang, viewMode])
 
-  const goBy = (delta: number) => setActive((current) => wrapIndex(current + delta))
-  const goTo = (index: number) => setActive(wrapIndex(index))
+  const stepBy = (delta: number) => {
+    const controller = controllerRef.current
+    if (viewMode === 'webgl' && controller) {
+      controller.step(delta)
+      return
+    }
+    setActive((current) => wrapIndex(current + delta))
+  }
+
+  const goTo = (index: number) => {
+    const controller = controllerRef.current
+    if (viewMode === 'webgl' && controller) {
+      controller.goTo(index)
+      return
+    }
+    setActive(wrapIndex(index))
+  }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    let next: number | null = null
-    if (event.key === 'ArrowLeft') next = wrapIndex(active - 1)
-    else if (event.key === 'ArrowRight') next = wrapIndex(active + 1)
-    else if (event.key === 'Home') next = 0
-    else if (event.key === 'End') next = TOTAL - 1
-    if (next === null) return
+    if (event.key === 'ArrowLeft') stepBy(-1)
+    else if (event.key === 'ArrowRight') stepBy(1)
+    else if (event.key === 'Home') goTo(0)
+    else if (event.key === 'End') goTo(TOTAL - 1)
+    else return
     event.preventDefault()
-    setActive(next)
   }
 
   return (
     <div
+      ref={rootRef}
       className="pvD"
       data-mode={viewMode}
       style={{ '--pv-accent': accentFor(project) } as CSSProperties}
@@ -204,7 +221,7 @@ export default function VariantD() {
         <canvas ref={canvasRef} className="pvD__canvas" aria-hidden="true" />
 
         {viewMode !== 'webgl' ? (
-          <div className="pvD__fallback" aria-label={pick(COPY.dChoose)}>
+          <div className="pvD__fallback" role="group" aria-label={pick(COPY.dChoose)}>
             {PROJECTS.map((item, index) => {
               const selected = index === active
               return (
@@ -244,7 +261,7 @@ export default function VariantD() {
             className="pvD__btn"
             aria-label={pick(COPY.dPrev)}
             aria-controls="pv-d-viewer"
-            onClick={() => goBy(-1)}
+            onClick={() => stepBy(-1)}
           >
             <Arrow dir="left" />
           </button>
@@ -253,7 +270,7 @@ export default function VariantD() {
             className="pvD__btn"
             aria-label={pick(COPY.dNext)}
             aria-controls="pv-d-viewer"
-            onClick={() => goBy(1)}
+            onClick={() => stepBy(1)}
           >
             <Arrow dir="right" />
           </button>

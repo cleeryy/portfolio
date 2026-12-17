@@ -1,13 +1,12 @@
 import type {
   BufferGeometry,
   CanvasTexture,
-  DataTexture,
+  Fog,
   Group,
   Mesh,
   MeshBasicMaterial,
   PerspectiveCamera,
   Scene,
-  ShaderMaterial,
   Texture,
   WebGLRenderer,
 } from 'three'
@@ -20,48 +19,91 @@ import posterCss from '../../ui/poster.css?raw'
    `three` itself is imported dynamically inside `initDCarousel`, so neither
    the Home entry nor the preview chunk carries it until the 3D block is near.
 
-   Scene: 4 poster cards on a curved ring (90° orbit step, camera slightly
-   angled, active card centered and facing camera), paper fog for depth.
-   Transition: a full-card GLSL shader crossfades two poster textures through
-   a seamless procedural displacement map, with RGB shift, zoom warp and a
-   gentle sine ripple; the active slot shows the morph while the ring turns
-   underneath, then hands back to the card. Drag = horizontal focus + inertia
-   + snap; wheel/touch vertical scroll stays native (touch-action: pan-y).
-   Every GPU resource is disposed on unmount; the loop stops off-screen or
-   when the tab is hidden.
+   Motion model: a calm paper drum. Four poster cards sit 90° apart on a
+   vertical-axis ring; the camera watches from slightly above the active card.
+   The ring position follows its target with an exact critically damped spring
+   (plus a tiny wind-up impulse on explicit steps). Drag feeds the position
+   1:1 and hands its projected velocity to the spring on release; pointer
+   parallax moves the camera with MathUtils.damp. No transition shader: the
+   ring itself turning is the transition. Each card yaws/lifts/scales from its
+   continuous slot, paper fog fades the far cards into the paper background,
+   and the DOM panel is driven from the same continuous position
+   (--d-shift / --d-fade + nearest-index callbacks) so text never lags the
+   card. `THREE.Timer` + `renderer.setAnimationLoop` drive every frame; the
+   loop stops off-screen or when the tab is hidden, and every GPU resource is
+   disposed on unmount.
    ========================================================================== */
 
 export type DCarouselOptions = {
   canvas: HTMLCanvasElement
+  /** Root `.pvD` element receiving --d-shift / --d-fade each frame. */
+  fxRoot: HTMLElement
   /** Hidden container holding the 4 ProjectPoster SVGs (DOM order). */
   sources: HTMLElement
   initialActive: number
   count: number
+  /** Fires when the nearest project to the continuous ring position changes. */
   onIndexChange: (index: number) => void
 }
 
 export type DCarouselHandle = {
-  select: (index: number) => void
+  step: (delta: number) => void
+  goTo: (index: number) => void
   refreshTextures: () => Promise<void>
   dispose: () => void
 }
 
+type DragState = {
+  id: number
+  startX: number
+  startY: number
+  lastX: number
+  lastT: number
+  velPx: number
+  startPos: number
+  axis: 'x' | 'y' | null
+  captured: boolean
+}
+
+const PAPER_COLOR = 0xf4f3ee
+const INK_COLOR = 0x0e0e0e
 const CARD_W = 2.4
 const CARD_H = CARD_W * (420 / 330)
 const STEP = Math.PI / 2
-const FACE = 0.48
-const CAM_DIST = 6.35
-const CAM_BASE_X = 0.55
-const CAM_BASE_Y = 0.55
-const FOV = 32
+const FACE = 0.52
+const FOV = 30
+const FRAME_BORDER = 0.016
+const SCALE_MIN = 0.92
+const LIFT_Y = 0.035
+const LIFT_Z = 0.16
+const CAM_ABOVE = 0.95
+const OMEGA = 10
+const SETTLE_EPS = 0.005
+const SETTLE_VEL = 0.05
+const ANTICIPATION = 0.32
+const PROJECTION = 0.12
+const MAX_VELOCITY = 5.5
+const PARALLAX_X = 0.5
+const PARALLAX_Y = 0.24
 const TEX_W = 660
 const TEX_H = 840
-const MORPH_DUR = 0.78
-const SNAP_DUR = 0.46
+const SHADOW_OPACITY = 0.5
+
+type SceneProfile = { radius: number; distance: number }
+const PROFILES: Array<SceneProfile & { maxAspect: number }> = [
+  { maxAspect: 1.1, radius: 2.6, distance: 8.8 },
+  { maxAspect: 2.2, radius: 2.9, distance: 7.8 },
+  { maxAspect: Infinity, radius: 3.05, distance: 7.4 },
+]
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
-const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2)
-const easeOut = (p: number) => 1 - Math.pow(1 - p, 3)
+
+function profileFor(aspect: number): SceneProfile {
+  const found = PROFILES.find((item) => aspect <= item.maxAspect) ?? PROFILES[PROFILES.length - 1]
+  const tanHalf = Math.tan((FOV * Math.PI) / 360)
+  const minDistance = (CARD_W * 1.3) / (2 * tanHalf * aspect)
+  return { radius: found.radius, distance: Math.max(found.distance, minDistance) }
+}
 
 /* -------------------------------------------------------------------------- */
 /* Poster rasterisation (SVG markup → embedded fonts/CSS → 660×840 canvas)     */
@@ -168,390 +210,323 @@ async function rasteriseAll(sources: HTMLElement, count: number): Promise<HTMLCa
 }
 
 /* -------------------------------------------------------------------------- */
-/* Procedural displacement map (seamless periodic value noise)                 */
+/* Soft contact shadow (elliptical ink gradient, alpha only)                   */
 /* -------------------------------------------------------------------------- */
 
-function makeDisplacementData(THREE: typeof import('three'), size = 128): DataTexture {
-  const data = new Uint8Array(size * size * 4)
-  const hash = (ix: number, iy: number, period: number, seed: number): number => {
-    const x = ((ix % period) + period) % period
-    const y = ((iy % period) + period) % period
-    let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041)
-    h = Math.imul(h ^ (h >>> 13), 1274126177)
-    h ^= h >>> 16
-    return (h >>> 0) / 4294967295
+function makeShadowTexture(THREE: typeof import('three')): CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 128
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    ctx.clearRect(0, 0, 256, 128)
+    ctx.save()
+    ctx.translate(128, 64)
+    ctx.scale(1, 0.5)
+    const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, 128)
+    grad.addColorStop(0, 'rgba(14, 14, 14, 0.55)')
+    grad.addColorStop(0.55, 'rgba(14, 14, 14, 0.22)')
+    grad.addColorStop(1, 'rgba(14, 14, 14, 0)')
+    ctx.fillStyle = grad
+    ctx.fillRect(-256, -256, 512, 512)
+    ctx.restore()
   }
-  const noise = (nx: number, ny: number, period: number, seed: number): number => {
-    const x = nx * period
-    const y = ny * period
-    const xi = Math.floor(x)
-    const yi = Math.floor(y)
-    const xf = x - xi
-    const yf = y - yi
-    const u = xf * xf * (3 - 2 * xf)
-    const v = yf * yf * (3 - 2 * yf)
-    const a = hash(xi, yi, period, seed)
-    const b = hash(xi + 1, yi, period, seed)
-    const c = hash(xi, yi + 1, period, seed)
-    const d = hash(xi + 1, yi + 1, period, seed)
-    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
-  }
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const nx = x / size
-      const ny = y / size
-      const r =
-        noise(nx, ny, 6, 11) * 0.65 + noise(nx, ny, 12, 23) * 0.35
-      const g =
-        noise(nx, ny, 6, 37) * 0.65 + noise(nx, ny, 12, 51) * 0.35
-      const index = (y * size + x) * 4
-      data[index] = Math.round(clamp(r, 0, 1) * 255)
-      data[index + 1] = Math.round(clamp(g, 0, 1) * 255)
-      data[index + 2] = 128
-      data[index + 3] = 255
-    }
-  }
-  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat)
-  texture.wrapS = THREE.RepeatWrapping
-  texture.wrapT = THREE.RepeatWrapping
-  texture.minFilter = THREE.LinearFilter
-  texture.magFilter = THREE.LinearFilter
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
   texture.needsUpdate = true
   return texture
 }
 
-const VERTEX_SHADER = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+function disposeMaterial(material: MeshBasicMaterial): void {
+  for (const value of Object.values(material) as unknown[]) {
+    const texture = value as Texture | null
+    if (texture?.isTexture) texture.dispose()
   }
-`
-
-const FRAGMENT_SHADER = /* glsl */ `
-  uniform sampler2D uTexture;
-  uniform sampler2D uTexture2;
-  uniform sampler2D uDisplacement;
-  uniform float uProgress;
-  uniform float uTime;
-  varying vec2 vUv;
-
-  vec3 rgbShift(sampler2D tex, vec2 uv, float shift) {
-    vec2 uvR = clamp(uv + vec2(shift, 0.0), 0.0, 1.0);
-    vec2 uvG = clamp(uv, 0.0, 1.0);
-    vec2 uvB = clamp(uv - vec2(shift, 0.0), 0.0, 1.0);
-    return vec3(texture2D(tex, uvR).r, texture2D(tex, uvG).g, texture2D(tex, uvB).b);
-  }
-
-  void main() {
-    float p = clamp(uProgress, 0.0, 1.0);
-    float bump = sin(p * 3.141592653589793);
-    vec2 uv = vUv;
-
-    // Zoom / scale warp around the poster centre.
-    float zoom = 1.0 + 0.06 * bump;
-    uv = (uv - 0.5) / zoom + 0.5;
-
-    // Slight sine ripple, stronger mid-morph.
-    uv += vec2(
-      sin(uv.y * 16.0 + uTime * 1.8) * 0.006,
-      cos(uv.x * 13.0 + uTime * 1.4) * 0.006
-    ) * bump;
-
-    // Seamless displacement map, scrolling slightly with progress.
-    vec2 dUv = uv * vec2(1.4, 1.8) + vec2(0.0, p * 0.35);
-    vec2 disp = texture2D(uDisplacement, dUv).rg * 2.0 - 1.0;
-    vec2 off = disp * 0.10 * bump;
-
-    vec2 uvA = clamp(uv + off * (1.0 - p), 0.0, 1.0);
-    vec2 uvB = clamp(uv - off * p, 0.0, 1.0);
-    float shift = 0.018 * bump;
-
-    vec3 colA = rgbShift(uTexture, uvA, shift);
-    vec3 colB = rgbShift(uTexture2, uvB, shift);
-
-    float blend = clamp(p + (disp.x * 0.6 - disp.y * 0.4) * 0.35 * bump, 0.0, 1.0);
-    float mixF = smoothstep(0.0, 1.0, blend);
-    vec3 col = mix(colA, colB, mixF);
-
-    // Subtle glass glint.
-    float glint = 0.045 * bump * (0.5 + 0.5 * sin((uv.y * 24.0 + uv.x * 9.0) + uTime * 2.0));
-    col += vec3(glint);
-
-    gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-    #include <colorspace_fragment>
-  }
-`
+  material.dispose()
+}
 
 /* -------------------------------------------------------------------------- */
 /* Controller                                                                  */
 /* -------------------------------------------------------------------------- */
 
 export async function initDCarousel(options: DCarouselOptions): Promise<DCarouselHandle> {
-  const THREE = await import('three')
-  const { canvas, sources, count, onIndexChange } = options
+  const { canvas, fxRoot, sources, count } = options
+  const [THREE, canvases] = await Promise.all([import('three'), rasteriseAll(sources, count)])
 
   const viewer = canvas.parentElement
-  const initialWidth = Math.max(1, viewer?.clientWidth ?? canvas.clientWidth ?? 1)
-  const initialHeight = Math.max(1, viewer?.clientHeight ?? canvas.clientHeight ?? 1)
+  const initialWidth = Math.max(1, viewer?.clientWidth || canvas.clientWidth || 1)
+  const initialHeight = Math.max(1, viewer?.clientHeight || canvas.clientHeight || 1)
 
   const renderer: WebGLRenderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
-    alpha: true,
+    alpha: false,
     powerPreference: 'high-performance',
   })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-  renderer.setClearColor(0x000000, 0)
+  renderer.setClearColor(PAPER_COLOR, 1)
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.NoToneMapping
   renderer.setSize(initialWidth, initialHeight, false)
 
   const scene: Scene = new THREE.Scene()
-  const paperColor = 0xf4f3ee
-  scene.fog = new THREE.Fog(paperColor, 8.8, 16)
-  const camera: PerspectiveCamera = new THREE.PerspectiveCamera(FOV, initialWidth / initialHeight, 0.1, 60)
+  scene.background = new THREE.Color(PAPER_COLOR)
+  const fog: Fog = new THREE.Fog(PAPER_COLOR, 10, 16)
+  scene.fog = fog
+  const camera: PerspectiveCamera = new THREE.PerspectiveCamera(FOV, initialWidth / initialHeight, 0.1, 80)
 
   const cardGeometry: BufferGeometry = new THREE.PlaneGeometry(CARD_W, CARD_H)
-  const frameGeometry: BufferGeometry = new THREE.PlaneGeometry(CARD_W + 0.045, CARD_H + 0.045)
-  const frameMaterial: MeshBasicMaterial = new THREE.MeshBasicMaterial({ color: 0xd2cec2 })
+  const frameGeometry: BufferGeometry = new THREE.PlaneGeometry(
+    CARD_W + FRAME_BORDER * 2,
+    CARD_H + FRAME_BORDER * 2,
+  )
+  const shadowGeometry: BufferGeometry = new THREE.PlaneGeometry(CARD_W * 1.45, CARD_H * 0.3)
+  const frameMaterial: MeshBasicMaterial = new THREE.MeshBasicMaterial({ color: INK_COLOR })
+  const shadowMaterial: MeshBasicMaterial = new THREE.MeshBasicMaterial({
+    map: makeShadowTexture(THREE),
+    transparent: true,
+    opacity: SHADOW_OPACITY,
+    depthWrite: false,
+  })
 
-  const textures: Texture[] = []
-  const cards: Array<{ group: Group; poster: Mesh; mat: MeshBasicMaterial }> = []
-  const cardsGroup: Group = new THREE.Group()
-  scene.add(cardsGroup)
-
-  const makeTexture = (sourceCanvas: HTMLCanvasElement): CanvasTexture => {
-    const texture = new THREE.CanvasTexture(sourceCanvas)
+  const maxAnisotropy = renderer.capabilities.getMaxAnisotropy()
+  const makeTexture = (source: HTMLCanvasElement): CanvasTexture => {
+    const texture = new THREE.CanvasTexture(source)
     texture.colorSpace = THREE.SRGBColorSpace
-    texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
+    texture.anisotropy = maxAnisotropy
     texture.needsUpdate = true
     return texture
   }
 
-  const makeCardsFromCanvases = (canvases: HTMLCanvasElement[]) => {
-    canvases.forEach((source, index) => {
-      const texture = makeTexture(source)
-      textures[index] = texture
-      const existing = cards[index]
-      if (existing) {
-        existing.mat.map = texture
-        existing.mat.needsUpdate = true
-      } else {
-        const group = new THREE.Group()
-        const frame = new THREE.Mesh(frameGeometry, frameMaterial)
-        frame.position.z = -0.018
-        const mat = new THREE.MeshBasicMaterial({ map: texture })
-        const poster = new THREE.Mesh(cardGeometry, mat)
-        group.add(frame, poster)
-        cardsGroup.add(group)
-        cards[index] = { group, poster, mat }
-      }
-    })
-  }
+  const cardsGroup: Group = new THREE.Group()
+  cardsGroup.updateMatrix()
+  cardsGroup.matrixAutoUpdate = false
+  scene.add(cardsGroup)
 
-  const disposeTextures = (list: Texture[]) => {
-    list.forEach((texture) => texture.dispose())
-  }
-
-  const displacement = makeDisplacementData(THREE)
-  const morphMaterial: ShaderMaterial = new THREE.ShaderMaterial({
-    uniforms: {
-      uTexture: { value: null as Texture | null },
-      uTexture2: { value: null as Texture | null },
-      uDisplacement: { value: displacement },
-      uProgress: { value: 0 },
-      uTime: { value: 0 },
-    },
-    vertexShader: VERTEX_SHADER,
-    fragmentShader: FRAGMENT_SHADER,
+  const cards: Array<{ group: Group; material: MeshBasicMaterial }> = []
+  canvases.forEach((source) => {
+    const group = new THREE.Group()
+    const shadowMesh: Mesh = new THREE.Mesh(shadowGeometry, shadowMaterial)
+    shadowMesh.rotation.x = -Math.PI / 2
+    shadowMesh.position.set(0, -CARD_H / 2 - 0.02, 0.12)
+    shadowMesh.updateMatrix()
+    shadowMesh.matrixAutoUpdate = false
+    const frameMesh: Mesh = new THREE.Mesh(frameGeometry, frameMaterial)
+    frameMesh.position.z = -0.006
+    frameMesh.updateMatrix()
+    frameMesh.matrixAutoUpdate = false
+    const material: MeshBasicMaterial = new THREE.MeshBasicMaterial({ map: makeTexture(source) })
+    const posterMesh: Mesh = new THREE.Mesh(cardGeometry, material)
+    posterMesh.updateMatrix()
+    posterMesh.matrixAutoUpdate = false
+    group.add(shadowMesh, frameMesh, posterMesh)
+    cardsGroup.add(group)
+    cards.push({ group, material })
   })
 
-  const overlayGroup: Group = new THREE.Group()
-  overlayGroup.visible = false
-  const overlayFrame = new THREE.Mesh(frameGeometry, frameMaterial)
-  overlayFrame.position.z = -0.018
-  const overlayMesh = new THREE.Mesh(cardGeometry, morphMaterial)
-  overlayGroup.add(overlayFrame, overlayMesh)
-  scene.add(overlayGroup)
-
-  let ringRadius = 4.3
-  let focus = ((options.initialActive % count) + count) % count
-  let currentActive = ((options.initialActive % count) + count) % count
-  let focusTween: { from: number; to: number; t: number; dur: number; ease: (p: number) => number } | null = null
-  let morph: { from: number; to: number; t: number; dur: number } | null = null
+  /* State */
+  let position = ((options.initialActive % count) + count) % count
+  let target = position
+  let velocity = 0
+  let ringRadius = 3.05
+  let camDistance = 7.4
+  let camX = 0
+  let camY = 0
+  let parX = 0
+  let parY = 0
+  let lastElapsed = 0
+  let lastNearest = ((Math.round(position) % count) + count) % count
+  let lastShift = ''
+  let lastFade = ''
   let disposed = false
-  let raf = 0
-  let lastFrame = 0
+  let viewW = 0
+  let viewH = 0
+  let lastDpr = 0
   let inView = true
   let pageVisible = !document.hidden
-  let clock = 0
+  let running = false
+  let refreshSeq = 0
+  let drag: DragState | null = null
 
-  const nearestCongruent = (index: number, reference: number) => {
-    const k = Math.round((reference - index) / count)
-    return index + k * count
-  }
+  const timer = new THREE.Timer()
+  timer.connect(document)
 
-  const updateCards = () => {
+  /* Visual sync: cards from the continuous position, camera from damped parallax */
+  const applyCards = () => {
     for (let i = 0; i < cards.length; i += 1) {
       const card = cards[i]
-      const angle = (i - focus) * STEP
-      const wrapped = Math.atan2(Math.sin(angle), Math.cos(angle))
-      card.group.position.set(Math.sin(angle) * ringRadius, 0, Math.cos(angle) * ringRadius)
-      card.group.rotation.set(0, wrapped * FACE, 0)
+      const raw = i - position
+      const slot = raw - count * Math.round(raw / count)
+      const angle = slot * STEP
+      const near = 1 - Math.min(1, Math.abs(slot))
+      const lift = near * near * (3 - 2 * near)
+      card.group.position.set(
+        Math.sin(angle) * ringRadius,
+        lift * LIFT_Y,
+        Math.cos(angle) * ringRadius + lift * LIFT_Z,
+      )
+      card.group.rotation.y = angle * FACE
+      card.group.scale.setScalar(SCALE_MIN + (1 - SCALE_MIN) * lift)
     }
   }
 
-  const updateCamera = (time: number) => {
-    const swayX = Math.sin(time * 0.33) * 0.08
-    const swayY = Math.cos(time * 0.27) * 0.05
-    camera.position.set(CAM_BASE_X + swayX, CAM_BASE_Y + swayY, ringRadius + CAM_DIST)
+  const applyCamera = (elapsed: number) => {
+    const swayX = Math.sin(elapsed * 0.22) * 0.045
+    const swayY = Math.cos(elapsed * 0.17) * 0.028
+    camera.position.set(camX + swayX, CAM_ABOVE + camY + swayY, camDistance + ringRadius)
     camera.lookAt(0, 0, ringRadius)
+  }
+
+  const applyPanel = () => {
+    const rounded = Math.round(position)
+    const nearest = ((rounded % count) + count) % count
+    if (nearest !== lastNearest) {
+      lastNearest = nearest
+      options.onIndexChange(nearest)
+    }
+    const offset = position - rounded
+    const rawFade = 1 - Math.min(1, Math.abs(offset) * 2)
+    const fade = rawFade * rawFade * (3 - 2 * rawFade)
+    const shiftText = offset.toFixed(4)
+    if (shiftText !== lastShift) {
+      lastShift = shiftText
+      fxRoot.style.setProperty('--d-shift', shiftText)
+    }
+    const fadeText = fade.toFixed(3)
+    if (fadeText !== lastFade) {
+      lastFade = fadeText
+      fxRoot.style.setProperty('--d-fade', fadeText)
+    }
+  }
+
+  /* Critically damped spring: x(t) = (x0 + (v0 + w x0) t) e^(-wt) */
+  const stepSpring = (dt: number) => {
+    const dx = position - target
+    if (Math.abs(dx) < SETTLE_EPS && Math.abs(velocity) < SETTLE_VEL) {
+      position = target
+      velocity = 0
+      return
+    }
+    const decay = Math.exp(-OMEGA * dt)
+    const blend = velocity + OMEGA * dx
+    position = target + (dx + blend * dt) * decay
+    velocity = (velocity - OMEGA * blend * dt) * decay
+  }
+
+  const advance = (dt: number, elapsed: number) => {
+    lastElapsed = elapsed
+    if (!drag) stepSpring(dt)
+    camX = THREE.MathUtils.damp(camX, parX, 3.4, dt)
+    camY = THREE.MathUtils.damp(camY, parY, 3.4, dt)
+    applyCards()
+    applyCamera(elapsed)
+    applyPanel()
+  }
+
+  /* Render loop (renderer.setAnimationLoop + THREE.Timer) */
+  const stopLoop = () => {
+    if (!running) return
+    running = false
+    renderer.setAnimationLoop(null)
+  }
+
+  const animate = () => {
+    if (disposed) return
+    timer.update()
+    if (!inView || !pageVisible) {
+      stopLoop()
+      return
+    }
+    const dt = Math.min(timer.getDelta(), 0.05)
+    advance(dt, timer.getElapsed())
+    renderer.render(scene, camera)
+  }
+
+  const startLoop = () => {
+    if (disposed || running || !inView || !pageVisible) return
+    running = true
+    timer.reset()
+    renderer.setAnimationLoop(animate)
   }
 
   const layout = () => {
     if (disposed) return
-    const width = Math.max(1, viewer?.clientWidth ?? canvas.clientWidth ?? 1)
-    const height = Math.max(1, viewer?.clientHeight ?? canvas.clientHeight ?? 1)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    const width = Math.max(1, Math.round(viewer?.clientWidth || canvas.clientWidth || 1))
+    const height = Math.max(1, Math.round(viewer?.clientHeight || canvas.clientHeight || 1))
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    if (width === viewW && height === viewH && dpr === lastDpr) return
+    viewW = width
+    viewH = height
+    lastDpr = dpr
+    renderer.setPixelRatio(dpr)
     renderer.setSize(width, height, false)
     const aspect = width / height
     camera.aspect = aspect
     camera.updateProjectionMatrix()
-    ringRadius = aspect < 1 ? 1.85 : aspect < 1.6 ? 3.25 : 4.3
-    overlayGroup.position.set(0, 0, ringRadius)
-    updateCards()
-    updateCamera(clock)
-  }
-
-  const draw = (dt: number) => {
-    clock += dt
-    if (focusTween) {
-      focusTween.t += dt
-      const p = Math.min(1, focusTween.t / focusTween.dur)
-      focus = focusTween.from + (focusTween.to - focusTween.from) * focusTween.ease(p)
-      if (p >= 1) {
-        focus = focusTween.to
-        focusTween = null
-      }
-    }
-    if (morph) {
-      morph.t += dt
-      const p = Math.min(1, morph.t / morph.dur)
-      const eased = easeInOut(p)
-      morphMaterial.uniforms.uProgress.value = eased
-      morphMaterial.uniforms.uTime.value = clock
-      if (p >= 1) {
-        const target = focusTween?.to ?? focus
-        focus = target
-        focusTween = null
-        morph = null
-        overlayGroup.visible = false
-        cardsGroup.visible = true
-        updateCards()
-      }
-    }
-    updateCamera(clock)
+    const profile = profileFor(aspect)
+    ringRadius = profile.radius
+    camDistance = profile.distance
+    fog.near = camDistance + ringRadius * 0.36
+    fog.far = camDistance + ringRadius * 1.95
+    applyCards()
+    applyCamera(lastElapsed)
+    applyPanel()
     renderer.render(scene, camera)
   }
 
-  const frame = (now: number) => {
-    raf = 0
-    if (disposed || !inView || !pageVisible) return
-    const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0.016
-    lastFrame = now
-    draw(dt)
-    raf = requestAnimationFrame(frame)
-  }
+  /* Selection: buttons, keyboard and programmatic jumps request a target */
+  const atRest = () => Math.abs(position - target) < 0.05 && Math.abs(velocity) < 0.4
 
-  const start = () => {
-    if (disposed || raf || !inView || !pageVisible) return
-    lastFrame = 0
-    raf = requestAnimationFrame(frame)
-  }
-
-  const stop = () => {
-    if (raf) {
-      cancelAnimationFrame(raf)
-      raf = 0
+  function requestTarget(next: number) {
+    if (disposed || next === target) return
+    if (atRest() && Math.abs(next - target) === 1) {
+      velocity -= Math.sign(next - target) * ANTICIPATION
     }
+    target = next
+    startLoop()
   }
 
-  const renderOnce = () => {
-    if (disposed) return
-    updateCamera(clock)
-    renderer.render(scene, camera)
+  const step = (delta: number) => {
+    if (disposed || drag) return
+    const rounds = Math.trunc(delta)
+    if (rounds === 0) return
+    requestTarget(Math.round(target) + rounds)
   }
 
-  /* Selection (also from React state changes / buttons / keys) */
-  const select = (nextIndex: number) => {
-    if (disposed) return
-    const next = ((nextIndex % count) + count) % count
-    if (next === currentActive) return
-    const previous = currentActive
-    currentActive = next
-    focusTween = {
-      from: focus,
-      to: nearestCongruent(next, focus),
-      t: 0,
-      dur: MORPH_DUR,
-      ease: easeInOut,
-    }
-    morph = { from: previous, to: next, t: 0, dur: MORPH_DUR }
-    morphMaterial.uniforms.uTexture.value = textures[previous] ?? textures[next] ?? null
-    morphMaterial.uniforms.uTexture2.value = textures[next] ?? null
-    morphMaterial.uniforms.uProgress.value = 0
-    cardsGroup.visible = false
-    overlayGroup.visible = true
-    start()
+  const goTo = (index: number) => {
+    if (disposed || drag) return
+    const wrapped = ((Math.round(index) % count) + count) % count
+    const current = Math.round(target)
+    const next = wrapped + count * Math.round((current - wrapped) / count)
+    requestTarget(next)
   }
 
   /* Textures refresh (language switch) */
   const refreshTextures = async () => {
     if (disposed) return
+    const seq = ++refreshSeq
     try {
-      const canvases = await rasteriseAll(sources, count)
-      if (disposed) return
-      const old = [...textures]
-      makeCardsFromCanvases(canvases)
-      if (morph) {
-        morphMaterial.uniforms.uTexture.value = textures[morph.from] ?? null
-        morphMaterial.uniforms.uTexture2.value = textures[morph.to] ?? null
-      }
-      disposeTextures(old)
-      renderOnce()
+      const fresh = await rasteriseAll(sources, count)
+      if (disposed || seq !== refreshSeq) return
+      cards.forEach((card, index) => {
+        const source = fresh[index]
+        if (!source) return
+        const nextTexture = makeTexture(source)
+        const previous = card.material.map
+        card.material.map = nextTexture
+        card.material.needsUpdate = true
+        previous?.dispose()
+      })
+      if (!running) renderer.render(scene, camera)
     } catch {
       /* keep the previous textures if a redraw ever fails */
     }
   }
 
-  /* Pointer drag: horizontal intent, pointer capture, inertia, snap */
-  type DragState = {
-    id: number
-    pointerType: string
-    startX: number
-    startY: number
-    lastX: number
-    lastT: number
-    startFocus: number
-    axis: 'x' | 'y' | null
-    captured: boolean
-    velocity: number
-  }
-  let drag: DragState | null = null
+  /* Pointer drag: horizontal intent, pointer capture, projected inertia snap */
+  const pxPerSlide = () => clamp((viewW || 800) * 0.36, 210, 460)
 
-  const pxPerSlide = () => {
-    const width = viewer?.clientWidth ?? 800
-    return clamp(width * 0.55, 190, 430)
-  }
-
-  const setDraggingAttr = (on: boolean) => {
-    if (!viewer) return
-    if (on) viewer.setAttribute('data-dragging', 'true')
-    else viewer.removeAttribute('data-dragging')
-  }
-
-  const capture = (pointerId: number) => {
+  const capturePointer = (pointerId: number) => {
     try {
       canvas.setPointerCapture(pointerId)
       return true
@@ -560,10 +535,24 @@ export async function initDCarousel(options: DCarouselOptions): Promise<DCarouse
     }
   }
 
-  const finishDrag = (cancelled: boolean) => {
-    if (!drag) return
+  const setDragging = (on: boolean) => {
+    if (!viewer) return
+    if (on) viewer.setAttribute('data-dragging', 'true')
+    else viewer.removeAttribute('data-dragging')
+  }
+
+  function detachDragListeners() {
+    window.removeEventListener('pointermove', onDragMove)
+    window.removeEventListener('pointerup', onDragUp)
+    window.removeEventListener('pointercancel', onDragCancel)
+    window.removeEventListener('blur', onWindowBlur)
+  }
+
+  function releaseDrag() {
+    if (!drag) return null
     const state = drag
     drag = null
+    detachDragListeners()
     if (state.captured) {
       try {
         canvas.releasePointerCapture(state.id)
@@ -571,50 +560,28 @@ export async function initDCarousel(options: DCarouselOptions): Promise<DCarouse
         /* already released */
       }
     }
-    setDraggingAttr(false)
-    if (state.axis !== 'x') return
-    const velSlides = -state.velocity / pxPerSlide()
-    const projected = focus + (cancelled ? 0 : velSlides * 0.16)
-    const targetInt = Math.round(projected)
-    const targetMod = ((targetInt % count) + count) % count
-    if (targetMod !== currentActive) {
-      onIndexChange(targetMod)
-    } else {
-      // Snap back to the nearest copy of the current project.
-      focusTween = {
-        from: focus,
-        to: nearestCongruent(currentActive, focus),
-        t: 0,
-        dur: SNAP_DUR,
-        ease: easeOut,
-      }
-      start()
-    }
+    setDragging(false)
+    return state
   }
 
-  const onPointerDown = (event: PointerEvent) => {
-    if (disposed || morph || drag) return
-    if (event.pointerType === 'mouse' && event.button !== 0) return
-    if (event.pointerType !== 'touch') event.preventDefault()
-    viewer?.focus({ preventScroll: true })
-    focusTween = null
-    const captured = event.pointerType === 'mouse' ? capture(event.pointerId) : false
-    drag = {
-      id: event.pointerId,
-      pointerType: event.pointerType,
-      startX: event.clientX,
-      startY: event.clientY,
-      lastX: event.clientX,
-      lastT: performance.now(),
-      startFocus: focus,
-      axis: null,
-      captured,
-      velocity: 0,
+  function finishDrag(cancelled: boolean) {
+    const state = releaseDrag()
+    if (!state) return
+    if (state.axis !== 'x' || cancelled) {
+      target = Math.round(position)
+      velocity = 0
+      startLoop()
+      return
     }
-    start()
+    const fresh = performance.now() - state.lastT <= 120
+    const vPx = fresh ? clamp(state.velPx, -3000, 3000) : 0
+    const vCards = clamp(-vPx / pxPerSlide(), -MAX_VELOCITY, MAX_VELOCITY)
+    velocity = vCards
+    target = Math.round(position + vCards * PROJECTION)
+    startLoop()
   }
 
-  const onPointerMove = (event: PointerEvent) => {
+  function onDragMove(event: PointerEvent) {
     if (!drag || event.pointerId !== drag.id) return
     const dx = event.clientX - drag.startX
     const dy = event.clientY - drag.startY
@@ -622,59 +589,97 @@ export async function initDCarousel(options: DCarouselOptions): Promise<DCarouse
       if (Math.hypot(dx, dy) < 6) return
       if (Math.abs(dx) > Math.abs(dy) * 1.15) {
         drag.axis = 'x'
-        if (!drag.captured) drag.captured = capture(event.pointerId)
-        setDraggingAttr(true)
+        setDragging(true)
+        if (!drag.captured) drag.captured = capturePointer(event.pointerId)
       } else {
-        drag.axis = 'y'
-        if (drag.captured) {
-          try {
-            canvas.releasePointerCapture(drag.id)
-          } catch {
-            /* ignore */
-          }
-          drag.captured = false
+        // Vertical intent: hand the gesture back to the native page scroll.
+        const state = releaseDrag()
+        if (state) {
+          target = Math.round(position)
+          velocity = 0
         }
         return
       }
     }
     if (drag.axis !== 'x') return
     if (event.cancelable) event.preventDefault()
-    focus = drag.startFocus - dx / pxPerSlide()
     const now = performance.now()
     const dt = now - drag.lastT
     if (dt > 0) {
-      const vx = (event.clientX - drag.lastX) / dt
-      drag.velocity = drag.velocity * 0.45 + vx * 0.55
+      const instant = clamp(((event.clientX - drag.lastX) / dt) * 1000, -3000, 3000)
+      drag.velPx =
+        dt > 120 ? instant : THREE.MathUtils.damp(drag.velPx, instant, 16, Math.min(dt / 1000, 0.05))
       drag.lastX = event.clientX
       drag.lastT = now
     }
-    updateCards()
+    position = drag.startPos - dx / pxPerSlide()
+    startLoop()
   }
 
-  const onPointerUp = (event: PointerEvent) => {
+  function onDragUp(event: PointerEvent) {
     if (!drag || event.pointerId !== drag.id) return
     finishDrag(false)
   }
 
-  const onPointerCancel = (event: PointerEvent) => {
+  function onDragCancel(event: PointerEvent) {
     if (!drag || event.pointerId !== drag.id) return
     finishDrag(true)
   }
 
-  canvas.addEventListener('pointerdown', onPointerDown)
-  canvas.addEventListener('pointermove', onPointerMove, { passive: false })
-  canvas.addEventListener('pointerup', onPointerUp)
-  canvas.addEventListener('pointercancel', onPointerCancel)
+  function onWindowBlur() {
+    if (drag) finishDrag(true)
+  }
 
-  /* Visibility / intersection: pause the loop off-screen or hidden */
+  function onPointerDown(event: PointerEvent) {
+    if (disposed || drag) return
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    if (event.pointerType !== 'touch') event.preventDefault()
+    const captured = event.pointerType === 'mouse' ? capturePointer(event.pointerId) : false
+    target = position
+    velocity = 0
+    drag = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastT: performance.now(),
+      velPx: 0,
+      startPos: position,
+      axis: null,
+      captured,
+    }
+    window.addEventListener('pointermove', onDragMove, { passive: false })
+    window.addEventListener('pointerup', onDragUp)
+    window.addEventListener('pointercancel', onDragCancel)
+    window.addEventListener('blur', onWindowBlur)
+    startLoop()
+  }
+
+  /* Pointer parallax tilt (mouse only, damped in the loop) */
+  function onViewerPointerMove(event: PointerEvent) {
+    if (drag || event.pointerType !== 'mouse' || !viewer) return
+    const rect = viewer.getBoundingClientRect()
+    if (rect.width === 0 || rect.height === 0) return
+    const nx = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1, -1, 1)
+    const ny = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1, -1, 1)
+    parX = nx * PARALLAX_X
+    parY = -ny * PARALLAX_Y
+  }
+
+  function onViewerPointerLeave() {
+    parX = 0
+    parY = 0
+  }
+
+  /* Observers & listeners */
   const intersectionObserver =
     typeof IntersectionObserver !== 'undefined'
       ? new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
               inView = entry.isIntersecting
-              if (inView) start()
-              else stop()
+              if (inView) startLoop()
+              else stopLoop()
             }
           },
           { threshold: 0.01 },
@@ -682,70 +687,52 @@ export async function initDCarousel(options: DCarouselOptions): Promise<DCarouse
       : null
   intersectionObserver?.observe(viewer ?? canvas)
 
-  const onVisibility = () => {
+  function onVisibilityChange() {
     pageVisible = !document.hidden
-    if (pageVisible) start()
-    else stop()
+    if (pageVisible) startLoop()
+    else stopLoop()
   }
-  document.addEventListener('visibilitychange', onVisibility)
+  document.addEventListener('visibilitychange', onVisibilityChange)
+
+  function onWindowResize() {
+    layout()
+  }
+  window.addEventListener('resize', onWindowResize)
 
   const resizeObserver =
-    typeof ResizeObserver !== 'undefined' && viewer
-      ? new ResizeObserver(() => layout())
-      : null
+    typeof ResizeObserver !== 'undefined' && viewer ? new ResizeObserver(() => layout()) : null
   if (resizeObserver && viewer) resizeObserver.observe(viewer)
-  const onResize = () => layout()
-  window.addEventListener('resize', onResize)
 
-  /* Initial textures */
-  const canvases = await rasteriseAll(sources, count)
-  if (disposed) {
-    disposeTextures(textures)
-    renderer.dispose()
-    throw new Error('disposed')
-  }
-  makeCardsFromCanvases(canvases)
-  layout()
-  updateCards()
-  renderOnce()
-  start()
+  canvas.addEventListener('pointerdown', onPointerDown)
+  viewer?.addEventListener('pointermove', onViewerPointerMove)
+  viewer?.addEventListener('pointerleave', onViewerPointerLeave)
 
   const dispose = () => {
     if (disposed) return
     disposed = true
-    stop()
+    stopLoop()
     intersectionObserver?.disconnect()
     resizeObserver?.disconnect()
-    document.removeEventListener('visibilitychange', onVisibility)
-    window.removeEventListener('resize', onResize)
+    document.removeEventListener('visibilitychange', onVisibilityChange)
+    window.removeEventListener('resize', onWindowResize)
+    viewer?.removeEventListener('pointermove', onViewerPointerMove)
+    viewer?.removeEventListener('pointerleave', onViewerPointerLeave)
     canvas.removeEventListener('pointerdown', onPointerDown)
-    canvas.removeEventListener('pointermove', onPointerMove)
-    canvas.removeEventListener('pointerup', onPointerUp)
-    canvas.removeEventListener('pointercancel', onPointerCancel)
-    if (drag?.captured) {
-      try {
-        canvas.releasePointerCapture(drag.id)
-      } catch {
-        /* ignore */
-      }
-    }
-    drag = null
-    setDraggingAttr(false)
-    cards.forEach((card) => {
-      card.mat.dispose()
-    })
-    disposeTextures(textures)
+    releaseDrag()
+    timer.dispose()
+    cards.forEach((card) => disposeMaterial(card.material))
+    disposeMaterial(frameMaterial)
+    disposeMaterial(shadowMaterial)
     cardGeometry.dispose()
     frameGeometry.dispose()
-    frameMaterial.dispose()
-    morphMaterial.dispose()
-    displacement.dispose()
+    shadowGeometry.dispose()
+    fxRoot.style.removeProperty('--d-shift')
+    fxRoot.style.removeProperty('--d-fade')
     renderer.dispose()
   }
 
-  return {
-    select,
-    refreshTextures,
-    dispose,
-  }
+  layout()
+  startLoop()
+
+  return { step, goTo, refreshTextures, dispose }
 }
