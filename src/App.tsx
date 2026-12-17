@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Home from './pages/home/Home'
 import Legal from './pages/legal/Legal'
+import Preview from './pages/preview/Preview'
 import { legalDocs } from './content/legal'
 import Header from './chrome/Header'
 import MenuPanel from './chrome/MenuPanel'
@@ -218,13 +219,15 @@ function legalPath(pathname: string): string {
 }
 
 /**
- * One-page app + two direct legal routes. `/mentions-legales` and
- * `/confidentialite` render the paper legal document; every other path
- * (including unknown ones) renders the Home sheet.
+ * One-page app + two direct legal routes + the temporary preview route.
+ * `/mentions-legales` and `/confidentialite` render the paper legal document,
+ * `/apercu-projets` the v23 comparison page; every other path (including
+ * unknown ones) renders the Home sheet.
  */
 export default function App() {
   const path = typeof window === 'undefined' ? '/' : legalPath(window.location.pathname)
   if (path === legalDocs.legal.path) return <Legal doc={legalDocs.legal} />
   if (path === legalDocs.privacy.path) return <Legal doc={legalDocs.privacy} />
+  if (path === '/apercu-projets') return <Preview />
   return <HomeShell />
 }
