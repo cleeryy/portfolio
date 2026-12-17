@@ -19,6 +19,7 @@ import { ui } from './ui/copy'
 
 const Preview = lazy(() => import('./pages/preview/Preview'))
 const V2Page = lazy(() => import('./pages/v2/V2Page'))
+const Inspirations = lazy(() => import('./pages/inspirations/Inspirations'))
 
 /**
  * The shell: loader, fixed header inside a sliding paper sheet, pixel-trail
@@ -241,6 +242,13 @@ export default function App() {
     return (
       <Suspense fallback={null}>
         <V2Page />
+      </Suspense>
+    )
+  }
+  if (path === '/inspirations') {
+    return (
+      <Suspense fallback={null}>
+        <Inspirations />
       </Suspense>
     )
   }

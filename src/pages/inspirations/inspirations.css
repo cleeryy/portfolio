@@ -1,0 +1,152 @@
+/* ============================================================================
+   inspirations.css — /inspirations list-specific styles
+   ----------------------------------------------------------------------------
+   The paper-document shell (legal-page, legal-header, legal__, legal-footer)
+   lives in ../legal/legal.css and is reused as is. This file only adds the
+   derived counts line, the reference list inside each group block, and the
+   previews nav line. Static, one column, 44px tap targets, 390 first-class.
+   ========================================================================== */
+
+.inspirations__counts {
+  grid-column: 1 / 13;
+  margin: 0.35rem 0 0;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink-65);
+}
+
+/* Reference list ----------------------------------------------------------- */
+.inspirations__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inspirations__entry {
+  padding: 0 0 1.1rem;
+}
+
+.inspirations__entry:last-child {
+  padding-bottom: 0;
+}
+
+.inspirations__entry + .inspirations__entry {
+  padding-top: 1.05rem;
+  border-top: 1px solid var(--ink-rule);
+}
+
+.inspirations__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  min-height: 44px;
+  margin-block: -0.7rem;
+  font-family: var(--font-sans);
+  font-weight: var(--weight-sans);
+  font-size: 1rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.inspirations__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--ink-45);
+  transition: text-decoration-color var(--duration-micro) var(--ease-out);
+}
+
+.inspirations__arrow {
+  color: var(--ink-65);
+}
+
+@media (hover: hover) {
+  .inspirations__link:hover .inspirations__name {
+    text-decoration-color: var(--ink);
+  }
+
+  .inspirations__link:hover .inspirations__arrow {
+    transform: translate(0.2rem, -0.15rem);
+  }
+}
+
+.inspirations__link:focus-visible .inspirations__name {
+  text-decoration-color: var(--ink);
+}
+
+.inspirations__link:focus-visible .inspirations__arrow {
+  transform: translate(0.2rem, -0.15rem);
+}
+
+.inspirations__what {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+.inspirations__take {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-65);
+}
+
+.inspirations__take-label {
+  font-weight: var(--weight-sans);
+}
+
+/* Previews + back nav ------------------------------------------------------ */
+.inspirations__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  max-width: 44rem;
+  margin-top: clamp(2.25rem, 4.5vw, 3.5rem);
+}
+
+.inspirations__previews {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.85rem;
+  margin: 0;
+  font-size: var(--text-label);
+  line-height: var(--leading-base);
+  color: var(--ink);
+}
+
+.inspirations__previews-label {
+  color: var(--ink-65);
+}
+
+.inspirations__preview-link {
+  display: inline-block;
+  padding-block: calc((44px - 1.35em) / 2);
+  margin-block: calc((1.35em - 44px) / 2);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--ink-45);
+  transition: text-decoration-color var(--duration-micro) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .inspirations__preview-link:hover {
+    text-decoration-color: var(--ink);
+  }
+}
+
+.inspirations__preview-link:focus-visible {
+  text-decoration-color: var(--ink);
+}
